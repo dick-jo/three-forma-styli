@@ -105,6 +105,7 @@ export interface GapSystem {
 	unit?: string;
 	min: number | 'min';
 	s: number | 'min';
+	base: number | 'min';
 	l: number | 'min';
 	max: number | 'min';
 }
@@ -307,6 +308,7 @@ export interface BorderRadiusSystem {
 	unit?: string;
 	min: number | 'min';
 	s: number | 'min';
+	base: number | 'min';
 	l: number | 'min';
 	max: number | 'min';
 }
@@ -391,16 +393,15 @@ export interface MotionCompositeBase {
 }
 
 /**
- * A named alternative inherits omitted easing and delay decisions from base.
- * Duration may also be inherited, although a variant normally changes it.
+ * A semantic strength inherits omitted motion decisions from base.
  */
-export type MotionCompositeVariant = Partial<MotionCompositeBase>;
+export type MotionRangeValue = Partial<MotionCompositeBase>;
 
 /**
  * A reduced-motion override may resolve duration or delay to literal zero.
  * Omitted fields preserve the corresponding authored composite decision.
  */
-export interface ReducedMotionCompositeVariant {
+export interface ReducedMotionRangeValue {
 	duration?: 0 | TimeReference;
 	easing?: string;
 	delay?: 0 | TimeReference;
@@ -409,23 +410,28 @@ export interface ReducedMotionCompositeVariant {
 /**
  * Reduced-motion is an explicit semantic decision, not a global duration
  * multiplier. A composite can preserve its motion when it is essential, or
- * provide a base override inherited by every variant. Individual variants may
+ * provide a base override inherited by every range position. Individual positions may
  * override that reduced value or opt back into their original motion.
  */
 export type ReducedMotionComposite =
 	| 'preserve'
 	| {
-			base: ReducedMotionCompositeVariant;
-			variants?: Record<string, ReducedMotionCompositeVariant | 'preserve'>;
+			base: ReducedMotionRangeValue;
+			range?: Partial<
+				Record<
+					Exclude<import('./grammar.js').StrengthRangeIdentity, 'base'>,
+					ReducedMotionRangeValue | 'preserve'
+				>
+			>;
 	  };
 
 export interface MotionComposite {
 	/** Unsuffixed/default fragment, emitted as --motion-{composite}. */
 	base: MotionCompositeBase;
-	/** Arbitrarily named alternatives such as min, lo, hi and max. */
-	variants?: Record<string, MotionCompositeVariant>;
-	/** Optional review order containing base and every variant exactly once. */
-	displayOrder?: string[];
+	/** Ordered semantic strengths around base. */
+	range?: Partial<
+		Record<Exclude<import('./grammar.js').StrengthRangeIdentity, 'base'>, MotionRangeValue>
+	>;
 	/** Required behavior for the user's reduced-motion preference. */
 	reducedMotion: ReducedMotionComposite;
 }
@@ -464,10 +470,10 @@ export interface TextShadowLayer extends ShadowLayerBase {}
 export interface ShadowComposite<Layer extends ShadowLayerBase> {
 	/** Ordered layers; earlier layers are painted on top, matching CSS. */
 	base: readonly Layer[];
-	/** Arbitrarily named complete alternatives such as min, lo, hi and max. */
-	variants?: Record<string, readonly Layer[]>;
-	/** Optional review order containing base and every variant exactly once. */
-	displayOrder?: string[];
+	/** Ordered semantic strengths around base. Each authored position is complete. */
+	range?: Partial<
+		Record<Exclude<import('./grammar.js').StrengthRangeIdentity, 'base'>, readonly Layer[]>
+	>;
 }
 
 /**

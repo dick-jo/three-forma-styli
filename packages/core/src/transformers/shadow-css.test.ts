@@ -25,7 +25,7 @@ const ir = generate({
 		box: {
 			elevation: {
 				base: [{ x: 0, y: 1, blur: 4, color: { color: 'ink', alpha: 'lo' } }],
-				variants: {
+				range: {
 					max: [{ x: 0, y: 8, blur: 24, color: { color: 'ink', alpha: 'lo' } }],
 				},
 			},

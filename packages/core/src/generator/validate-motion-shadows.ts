@@ -1,4 +1,5 @@
 import type { PartialDesignSystem, TimeReference } from '../types.js';
+import { STRENGTH_RANGE_POSITIONS } from '../grammar.js';
 import {
 	ValidationError,
 	tokenNamePattern,
@@ -7,6 +8,27 @@ import {
 	validateFiniteNumber,
 	validateNamedModes,
 } from './validation-shared.js';
+
+const strengthRangePositions = STRENGTH_RANGE_POSITIONS.filter(
+	(position): position is Exclude<(typeof STRENGTH_RANGE_POSITIONS)[number], 'base'> =>
+		position !== 'base'
+);
+
+function validateStrengthRange(value: unknown, path: string): Record<string, unknown> {
+	if (value === undefined) return {};
+	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+		throw new ValidationError(`${path} must be an object`);
+	}
+	const range = value as Record<string, unknown>;
+	validateAllowedKeys(range, path, new Set(strengthRangePositions));
+	if (range.lo !== undefined && range.min === undefined) {
+		throw new ValidationError(`${path}.lo requires min`);
+	}
+	if (range.hi !== undefined && range.max === undefined) {
+		throw new ValidationError(`${path}.hi requires max`);
+	}
+	return range;
+}
 
 function validateTimeTokens(
 	tokens: { unit: string; base: number; min: number; range: number },
@@ -170,40 +192,29 @@ export function validateMotionPartial(
 				`motion.composites.${compositeName}.reducedMotion is required; use "preserve" for essential motion or author a reduced override`
 			);
 		}
-		if ('base' in (composite.variants ?? {})) {
-			throw new ValidationError(
-				`motion.composites.${compositeName}.variants must not contain reserved name "base"`
+		const compositePath = `motion.composites.${compositeName}`;
+		validateAllowedKeys(
+			composite as unknown as Record<string, unknown>,
+			compositePath,
+			new Set(['base', 'range', 'reducedMotion'])
+		);
+		const range = validateStrengthRange(composite.range, `${compositePath}.range`);
+		validateMotionValue(composite.base, `${compositePath}.base`, composite.base, motion, time, {
+			allowZeroDuration: false,
+			requireField: false,
+		});
+		for (const [position, rangeValue] of Object.entries(range)) {
+			validateMotionValue(
+				rangeValue,
+				`${compositePath}.range.${position}`,
+				composite.base,
+				motion,
+				time,
+				{
+					allowZeroDuration: false,
+					requireField: true,
+				}
 			);
-		}
-		for (const variantName of Object.keys(composite.variants ?? {})) {
-			if (!tokenNamePattern.test(variantName)) {
-				throw new ValidationError(
-					`motion.composites.${compositeName}.variants name "${variantName}" is not CSS-token safe`
-				);
-			}
-		}
-		if (composite.displayOrder) {
-			const expected = ['base', ...Object.keys(composite.variants ?? {})].sort();
-			const received = [...composite.displayOrder].sort();
-			if (
-				expected.length !== received.length ||
-				expected.some((name, index) => name !== received[index])
-			) {
-				throw new ValidationError(
-					`motion.composites.${compositeName}.displayOrder must contain base and every variant exactly once`
-				);
-			}
-		}
-
-		for (const [variantName, variant] of [
-			['base', composite.base] as const,
-			...Object.entries(composite.variants ?? {}),
-		]) {
-			const path = `motion.composites.${compositeName}.${variantName}`;
-			validateMotionValue(variant, path, composite.base, motion, time, {
-				allowZeroDuration: false,
-				requireField: false,
-			});
 		}
 
 		if (composite.reducedMotion !== 'preserve') {
@@ -216,44 +227,34 @@ export function validateMotionPartial(
 					`motion.composites.${compositeName}.reducedMotion must be "preserve" or an object`
 				);
 			}
-			const reducedAllowed = new Set(['base', 'variants']);
-			for (const key of Object.keys(composite.reducedMotion)) {
-				if (!reducedAllowed.has(key)) {
-					throw new ValidationError(
-						`motion.composites.${compositeName}.reducedMotion contains unknown field "${key}"`
-					);
-				}
-			}
+			const reducedPath = `${compositePath}.reducedMotion`;
+			validateAllowedKeys(
+				composite.reducedMotion as unknown as Record<string, unknown>,
+				reducedPath,
+				new Set(['base', 'range'])
+			);
 			validateMotionValue(
 				composite.reducedMotion.base,
-				`motion.composites.${compositeName}.reducedMotion.base`,
+				`${reducedPath}.base`,
 				composite.base,
 				motion,
 				time,
 				{ allowZeroDuration: true, requireField: true }
 			);
-			if (
-				composite.reducedMotion.variants !== undefined &&
-				(!composite.reducedMotion.variants ||
-					typeof composite.reducedMotion.variants !== 'object' ||
-					Array.isArray(composite.reducedMotion.variants))
-			) {
-				throw new ValidationError(
-					`motion.composites.${compositeName}.reducedMotion.variants must be an object`
-				);
-			}
-			for (const [variantName, override] of Object.entries(
-				composite.reducedMotion.variants ?? {}
-			)) {
-				if (!composite.variants?.[variantName]) {
+			const reducedRange = validateStrengthRange(
+				composite.reducedMotion.range,
+				`${reducedPath}.range`
+			);
+			for (const [position, override] of Object.entries(reducedRange)) {
+				if (!range[position]) {
 					throw new ValidationError(
-						`motion.composites.${compositeName}.reducedMotion.variants references unknown variant "${variantName}"`
+						`${reducedPath}.range references unavailable range position "${position}"`
 					);
 				}
 				if (override === 'preserve') continue;
 				validateMotionValue(
 					override,
-					`motion.composites.${compositeName}.reducedMotion.variants.${variantName}`,
+					`${reducedPath}.range.${position}`,
 					composite.base,
 					motion,
 					time,
@@ -294,31 +295,17 @@ export function validateShadowsPartial(
 			if (!composite || typeof composite !== 'object' || Array.isArray(composite)) {
 				throw new ValidationError(`${path} must be an object`);
 			}
-			if ('base' in (composite.variants ?? {})) {
-				throw new ValidationError(`${path}.variants must not contain reserved name "base"`);
-			}
-			for (const variantName of Object.keys(composite.variants ?? {})) {
-				if (!tokenNamePattern.test(variantName)) {
-					throw new ValidationError(`${path}.variants name "${variantName}" is not CSS-token safe`);
-				}
-			}
-			if (composite.displayOrder) {
-				const expected = ['base', ...Object.keys(composite.variants ?? {})].sort();
-				const received = [...composite.displayOrder].sort();
-				if (
-					expected.length !== received.length ||
-					expected.some((name, index) => name !== received[index])
-				) {
-					throw new ValidationError(
-						`${path}.displayOrder must contain base and every variant exactly once`
-					);
-				}
-			}
-			for (const [variantName, layers] of [
+			validateAllowedKeys(
+				composite as unknown as Record<string, unknown>,
+				path,
+				new Set(['base', 'range'])
+			);
+			const range = validateStrengthRange(composite.range, `${path}.range`);
+			for (const [position, layers] of [
 				['base', composite.base] as const,
-				...Object.entries(composite.variants ?? {}),
+				...Object.entries(range),
 			]) {
-				const layerPath = `${path}.${variantName}`;
+				const layerPath = position === 'base' ? `${path}.base` : `${path}.range.${position}`;
 				if (!Array.isArray(layers) || layers.length === 0) {
 					throw new ValidationError(`${layerPath} must contain at least one layer`);
 				}

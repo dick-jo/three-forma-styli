@@ -34,8 +34,8 @@ function recipeBlocks(
 	const property = kind === 'box' ? 'box-shadow' : 'text-shadow';
 	return [
 		[selector(kind, name, 'base', config), composite.base.token],
-		...Object.entries(composite.variants).map(([variant, value]) => [
-			selector(kind, name, variant, config),
+		...Object.entries(composite.range).map(([position, value]) => [
+			selector(kind, name, position, config),
 			value.token,
 		]),
 	].map(([currentSelector, token]) => `${currentSelector} {\n  ${property}: var(--${token});\n}`);
@@ -69,11 +69,11 @@ export function toShadowCssModuleTypes(ir: IR): string {
 	const names = [
 		...Object.entries(ir.shadows.box).flatMap(([name, composite]) => [
 			`box-${name}`,
-			...Object.keys(composite.variants).map((variant) => `box-${name}-${variant}`),
+			...Object.keys(composite.range).map((position) => `box-${name}-${position}`),
 		]),
 		...Object.entries(ir.shadows.text).flatMap(([name, composite]) => [
 			`text-${name}`,
-			...Object.keys(composite.variants).map((variant) => `text-${name}-${variant}`),
+			...Object.keys(composite.range).map((position) => `text-${name}-${position}`),
 		]),
 	];
 	return [

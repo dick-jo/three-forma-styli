@@ -49,7 +49,7 @@ export const gap: DesignSystem['gap'] = {
 	modes: ['default', 'small', 'large'].map((name) => ({
 		name,
 		isDefault: name === 'default' || undefined,
-		tokens: { spacingMode: name, min: 'min', s: 1, l: 2, max: 3 },
+		tokens: { spacingMode: name, min: 'min', s: 1, base: 2, l: 3, max: 4 },
 	})),
 };
 
@@ -58,7 +58,7 @@ export const border: DesignSystem['border'] = {
 		modes: ['default', 'small', 'large'].map((name) => ({
 			name,
 			isDefault: name === 'default' || undefined,
-			tokens: { spacingMode: name, unit: 'px', min: 'min', s: 1, l: 2, max: 3 },
+			tokens: { spacingMode: name, unit: 'px', min: 'min', s: 1, base: 2, l: 3, max: 4 },
 		})),
 	},
 	width: {

@@ -8,7 +8,7 @@ export const shadows: NonNullable<DesignSystem['shadows']> = {
 				{ x: 0, y: 1, blur: 2, color: { color: 'shadow', alpha: 'lo' } },
 				{ x: 0, y: 6, blur: 18, spread: -4, color: { color: 'shadow', alpha: 'lo-x' } },
 			],
-			variants: {
+			range: {
 				min: [{ x: 0, y: 1, blur: 2, color: { color: 'shadow', alpha: 'lo-x' } }],
 				lo: [
 					{ x: 0, y: 1, blur: 2, color: { color: 'shadow', alpha: 'lo' } },
@@ -23,14 +23,13 @@ export const shadows: NonNullable<DesignSystem['shadows']> = {
 					{ x: 0, y: 20, blur: 48, spread: -8, color: { color: 'shadow', alpha: 'lo' } },
 				],
 			},
-			displayOrder: ['min', 'lo', 'base', 'hi', 'max'],
 		},
 		glow: {
 			base: [
 				{ x: 0, y: 0, blur: 3, color: { color: 'pri', alpha: 'lo' } },
 				{ x: 0, y: 0, blur: 16, color: { color: 'pri', alpha: 'lo-x' } },
 			],
-			variants: {
+			range: {
 				min: [{ x: 0, y: 0, blur: 3, color: { color: 'pri', alpha: 'lo-x' } }],
 				lo: [{ x: 0, y: 0, blur: 8, color: { color: 'pri', alpha: 'lo-x' } }],
 				hi: [
@@ -42,7 +41,6 @@ export const shadows: NonNullable<DesignSystem['shadows']> = {
 					{ x: 0, y: 0, blur: 40, color: { color: 'pri', alpha: 'lo' } },
 				],
 			},
-			displayOrder: ['min', 'lo', 'base', 'hi', 'max'],
 		},
 	},
 	text: {
@@ -51,7 +49,7 @@ export const shadows: NonNullable<DesignSystem['shadows']> = {
 				{ x: 0, y: 0, blur: 2, color: { color: 'pri', alpha: 'lo' } },
 				{ x: 0, y: 0, blur: 10, color: { color: 'pri', alpha: 'lo-x' } },
 			],
-			variants: {
+			range: {
 				min: [{ x: 0, y: 0, blur: 2, color: { color: 'pri', alpha: 'lo-x' } }],
 				lo: [{ x: 0, y: 0, blur: 5, color: { color: 'pri', alpha: 'lo-x' } }],
 				hi: [
@@ -63,7 +61,6 @@ export const shadows: NonNullable<DesignSystem['shadows']> = {
 					{ x: 0, y: 0, blur: 24, color: { color: 'pri', alpha: 'lo' } },
 				],
 			},
-			displayOrder: ['min', 'lo', 'base', 'hi', 'max'],
 		},
 	},
 };

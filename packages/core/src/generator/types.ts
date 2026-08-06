@@ -60,13 +60,13 @@ export interface TokenMetadata {
 	/** For motion tokens: which semantic composite owns this token. */
 	motionComposite?: string;
 
-	/** For motion tokens: base or an authored variant name. */
-	motionVariant?: string;
+	/** For motion tokens: one fixed strength-range position. */
+	motionRange?: import('../grammar.js').StrengthRangeIdentity;
 
 	/** For shadow tokens: grammar, author composite, and base/variant identity. */
 	shadowKind?: 'box' | 'text';
 	shadowComposite?: string;
-	shadowVariant?: string;
+	shadowRange?: import('../grammar.js').StrengthRangeIdentity;
 }
 
 /**
@@ -212,11 +212,18 @@ export interface MotionContract {
 		string,
 		{
 			base: MotionContractValue;
-			variants: Record<string, MotionContractValue>;
-			displayOrder: string[];
+			range: Partial<
+				Record<Exclude<import('../grammar.js').StrengthRangeIdentity, 'base'>, MotionContractValue>
+			>;
+			rangeOrder: import('../grammar.js').StrengthRangeIdentity[];
 			reducedMotion: {
 				base: ReducedMotionContractValue;
-				variants: Record<string, ReducedMotionContractValue>;
+				range: Partial<
+					Record<
+						Exclude<import('../grammar.js').StrengthRangeIdentity, 'base'>,
+						ReducedMotionContractValue
+					>
+				>;
 			};
 		}
 	>;
@@ -244,8 +251,10 @@ export interface ShadowContractValue {
 
 export interface ShadowContractComposite {
 	base: ShadowContractValue;
-	variants: Record<string, ShadowContractValue>;
-	displayOrder: string[];
+	range: Partial<
+		Record<Exclude<import('../grammar.js').StrengthRangeIdentity, 'base'>, ShadowContractValue>
+	>;
+	rangeOrder: import('../grammar.js').StrengthRangeIdentity[];
 }
 
 export interface ShadowContract {

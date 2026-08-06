@@ -13,6 +13,7 @@ import type {
 	ShadowGeneratorResult,
 	TokenValue,
 } from './types.js';
+import { STRENGTH_RANGE_POSITIONS } from '../grammar.js';
 
 function dimension(value: number, unit: string): string {
 	return `${Object.is(value, -0) ? 0 : value}${unit}`;
@@ -66,16 +67,16 @@ function layerValue(
 function shadowValue(
 	kind: 'box' | 'text',
 	compositeName: string,
-	variantName: string,
+	position: import('../grammar.js').StrengthRangeIdentity,
 	layers: readonly (BoxShadowLayer | TextShadowLayer)[],
 	system: ShadowSystem,
 	config: GeneratorConfig
 ): { token: TokenValue; contract: ShadowContractValue } {
 	const namespace = config.prefixes.shadow;
 	const name =
-		variantName === 'base'
+		position === 'base'
 			? `${namespace}-${kind}-${compositeName}`
-			: `${namespace}-${kind}-${compositeName}-${variantName}`;
+			: `${namespace}-${kind}-${compositeName}-${position}`;
 	const resolved = layers.map((layer) => layerValue(layer, kind, system.unit, config));
 	const css = resolved.map((layer) => layer.css).join(', ');
 
@@ -87,7 +88,7 @@ function shadowValue(
 			metadata: {
 				shadowKind: kind,
 				shadowComposite: compositeName,
-				shadowVariant: variantName,
+				shadowRange: position,
 			},
 		},
 		contract: {
@@ -109,16 +110,21 @@ function shadowComposites<Layer extends BoxShadowLayer | TextShadowLayer>(
 	for (const [compositeName, composite] of Object.entries(composites ?? {})) {
 		const base = shadowValue(kind, compositeName, 'base', composite.base, system, config);
 		tokens.push(base.token);
-		const variants: Record<string, ShadowContractValue> = {};
-		for (const [variantName, layers] of Object.entries(composite.variants ?? {})) {
-			const variant = shadowValue(kind, compositeName, variantName, layers, system, config);
-			tokens.push(variant.token);
-			variants[variantName] = variant.contract;
+		const range: Record<string, ShadowContractValue> = {};
+		for (const position of STRENGTH_RANGE_POSITIONS) {
+			if (position === 'base') continue;
+			const layers = composite.range?.[position];
+			if (!layers) continue;
+			const value = shadowValue(kind, compositeName, position, layers, system, config);
+			tokens.push(value.token);
+			range[position] = value.contract;
 		}
 		contract[compositeName] = {
 			base: base.contract,
-			variants,
-			displayOrder: composite.displayOrder ?? ['base', ...Object.keys(variants)],
+			range,
+			rangeOrder: STRENGTH_RANGE_POSITIONS.filter(
+				(position) => position === 'base' || range[position]
+			),
 		};
 	}
 	return contract;

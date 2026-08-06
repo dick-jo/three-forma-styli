@@ -264,7 +264,7 @@ describe('toFigmaJson', () => {
 				composites: {
 					hover: {
 						base: { duration: 2, easing: 'standard' },
-						variants: { max: { duration: 3, delay: 1 } },
+						range: { max: { duration: 3, delay: 1 } },
 						reducedMotion: { base: { duration: 0, delay: 0 } },
 					},
 				},
@@ -375,7 +375,7 @@ describe('toFigmaJson', () => {
 					composites: {
 						hover: {
 							base: { duration: 2, easing: 'standard' },
-							variants: { max: { duration: 3, delay: 1 } },
+							range: { max: { duration: 3, delay: 1 } },
 							reducedMotion: { base: { duration: 0, delay: 0 } },
 						},
 					},

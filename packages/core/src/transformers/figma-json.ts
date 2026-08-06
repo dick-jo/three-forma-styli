@@ -376,14 +376,14 @@ function generateDtcg(
 			['text', ir.shadows.text] as const,
 		]) {
 			for (const [compositeName, composite] of Object.entries(composites)) {
-				for (const [variantName, value] of [
+				for (const [position, value] of [
 					['base', composite.base] as const,
-					...Object.entries(composite.variants),
+					...Object.entries(composite.range),
 				]) {
 					const name =
-						variantName === 'base'
+						position === 'base'
 							? `${kind}-${compositeName}`
-							: `${kind}-${compositeName}-${variantName}`;
+							: `${kind}-${compositeName}-${position}`;
 					const layers = value.layers.map((layer) => ({
 						color: `{color.${layer.color.token}}`,
 						offsetX: dimension(layer.x),
@@ -411,15 +411,17 @@ function generateDtcg(
 			easingGroup[name] = { $value: [...easing.value] };
 		}
 		for (const [compositeName, composite] of Object.entries(ir.motion.composites)) {
-			for (const [variantName, value] of [
+			for (const [position, value] of [
 				['base', composite.base] as const,
-				...Object.entries(composite.variants),
+				...Object.entries(composite.range),
 			]) {
-				const name = variantName === 'base' ? compositeName : `${compositeName}-${variantName}`;
+				const name = position === 'base' ? compositeName : `${compositeName}-${position}`;
 				const reduced =
-					variantName === 'base'
+					position === 'base'
 						? composite.reducedMotion.base
-						: composite.reducedMotion.variants[variantName];
+						: composite.reducedMotion.range[
+								position as Exclude<import('../grammar.js').StrengthRangeIdentity, 'base'>
+							]!;
 				transitionGroup[name] = {
 					$value: {
 						duration: { value: value.duration.milliseconds, unit: 'ms' },
@@ -429,7 +431,7 @@ function generateDtcg(
 					$extensions: {
 						[EXTENSION_KEY]: {
 							composite: compositeName,
-							variant: variantName,
+							position,
 							reducedMotion: {
 								behavior: reduced.behavior,
 								value: {

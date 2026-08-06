@@ -1,11 +1,12 @@
-import type { GeneratorConfig, IR, PartialDesignSystem } from '@three-forma-styli/core';
 import {
+	SIZE_RANGE_POSITIONS,
 	resolveIdentityGroups,
 	typographyClassResolverDeclaration,
 	typographyClassResolverJavascript,
 	typographyContractData,
 	typographyContractTypes,
 } from '@three-forma-styli/core';
+import type { GeneratorConfig, IR, PartialDesignSystem } from '@three-forma-styli/core';
 import { projectSystemContract } from '../system-typescript.js';
 import type { ProjectRuntimeColorThemes } from '../project.js';
 
@@ -159,9 +160,9 @@ function tokenCatalogueData(system: PartialDesignSystem, ir: IR, generator: Gene
 		colorGroups: resolveIdentityGroups(colorIdentities, system.colors?.groups),
 		alphaScaleIdentities: Object.keys(system.alpha?.scales ?? {}),
 		spacingIdentities: spacingMode ? numericScaleIdentities(spacingMode.tokens.range) : [],
-		gapIdentities: system.gap ? ['min', 's', 'l', 'max'] : [],
+		gapIdentities: system.gap ? [...SIZE_RANGE_POSITIONS] : [],
 		fontSizeIdentities: typographyMode ? numericScaleIdentities(typographyMode.tokens.range) : [],
-		borderRadiusIdentities: system.border?.radius ? ['min', 's', 'l', 'max'] : [],
+		borderRadiusIdentities: system.border?.radius ? [...SIZE_RANGE_POSITIONS] : [],
 		timeScaleIdentities: (system.time?.scales ?? []).map((scale) => scale.name),
 		motionCompositeIdentities: Object.keys(system.motion?.composites ?? {}),
 		boxShadowCompositeIdentities: Object.keys(system.shadows?.box ?? {}),

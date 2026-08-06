@@ -38,7 +38,7 @@ function system(): PartialDesignSystem {
 							color: { color: 'ink', alpha: 'min' },
 						},
 					],
-					variants: {
+					range: {
 						max: [
 							{ x: 0, y: 2, blur: 4, color: { color: 'ink', alpha: 'hi' } },
 							{
@@ -50,7 +50,6 @@ function system(): PartialDesignSystem {
 							},
 						],
 					},
-					displayOrder: ['base', 'max'],
 				},
 			},
 			text: {
@@ -80,22 +79,22 @@ describe('shadow generation', () => {
 			spread: -4,
 			color: { name: 'ink', alpha: 'min', token: 'clr-ink-a-min' },
 		});
-		expect(ir.shadows?.text.glow?.displayOrder).toEqual(['base']);
+		expect(ir.shadows?.text.glow?.rangeOrder).toEqual(['base']);
 	});
 
-	it('preserves arbitrary names and configurable namespaces', () => {
+	it('preserves arbitrary composite identities and configurable namespaces', () => {
 		const input = system();
 		input.shadows!.box = {
 			floaty: {
 				base: [{ x: 0, y: 2, blur: 8, color: { color: 'ink' } }],
-				variants: {
-					whisper: [{ x: 0, y: 1, blur: 3, color: { color: 'ink', alpha: 'min' } }],
+				range: {
+					min: [{ x: 0, y: 1, blur: 3, color: { color: 'ink', alpha: 'min' } }],
 				},
 			},
 		};
 		const ir = generate(input, { prefixes: { shadow: 'fx' } });
 		expect(ir.tokens['fx-box-floaty']?.value).toContain('var(--clr-ink)');
-		expect(ir.tokens['fx-box-floaty-whisper']?.value).toContain('var(--clr-ink-a-min)');
+		expect(ir.tokens['fx-box-floaty-min']?.value).toContain('var(--clr-ink-a-min)');
 	});
 
 	it('rejects unknown semantic colors and alpha levels', () => {

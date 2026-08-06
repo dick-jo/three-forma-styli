@@ -144,10 +144,9 @@ export default defineTfsProject({
 			composites: {
 				respond: {
 					base: { duration: 1, easing: 'crisp' },
-					variants: {
-						emphatic: { duration: 3, easing: 'reveal' },
+					range: {
+						max: { duration: 3, easing: 'reveal' },
 					},
-					displayOrder: ['base', 'emphatic'],
 					reducedMotion: {
 						base: { duration: 0, delay: 0 },
 					},

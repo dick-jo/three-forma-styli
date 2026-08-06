@@ -51,7 +51,7 @@ function generateRadiusTokensForMode(
 		const resolvedValue = resolveValue(value as number | 'min');
 		tokens.push({
 			family: 'borderRadius',
-			name: `${prefix}-${key}`,
+			name: key === 'base' ? prefix : `${prefix}-${key}`,
 			value: `${resolvedValue}${unit}`,
 			rawValue: resolvedValue,
 			unit,

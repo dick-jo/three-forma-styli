@@ -27,8 +27,9 @@ describe('generateGapTokens', () => {
 				tokens: {
 					min: 'min', // References sp-min
 					s: 1, // References sp-1
-					l: 2, // References sp-2
-					max: 3, // References sp-3
+					base: 2, // References sp-2
+					l: 3, // References sp-3
+					max: 4, // References sp-4
 				},
 			},
 		],
@@ -39,11 +40,13 @@ describe('generateGapTokens', () => {
 
 		const gapMin = result.defaultTokens.find((t) => t.name === 'gap-min');
 		const gapS = result.defaultTokens.find((t) => t.name === 'gap-s');
+		const gapBase = result.defaultTokens.find((t) => t.name === 'gap');
 		const gapL = result.defaultTokens.find((t) => t.name === 'gap-l');
 		const gapMax = result.defaultTokens.find((t) => t.name === 'gap-max');
 
 		expect(gapMin).toBeDefined();
 		expect(gapS).toBeDefined();
+		expect(gapBase).toBeDefined();
 		expect(gapL).toBeDefined();
 		expect(gapMax).toBeDefined();
 	});
@@ -61,6 +64,7 @@ describe('generateGapTokens', () => {
 		const result = generateGapTokens(basicGap, basicSpacing, defaultGeneratorConfig);
 
 		const gapS = result.defaultTokens.find((t) => t.name === 'gap-s');
+		const gapBase = result.defaultTokens.find((t) => t.name === 'gap');
 		const gapL = result.defaultTokens.find((t) => t.name === 'gap-l');
 		const gapMax = result.defaultTokens.find((t) => t.name === 'gap-max');
 
@@ -68,16 +72,18 @@ describe('generateGapTokens', () => {
 		expect(gapS?.value).toBe('8px');
 		expect(gapS?.rawValue).toBe(8);
 		expect(gapS?.reference).toBe('sp-1');
+		expect(gapBase?.value).toBe('16px');
+		expect(gapBase?.reference).toBe('sp-2');
 
-		// l: 2 -> 2 * 8 = 16px
-		expect(gapL?.value).toBe('16px');
-		expect(gapL?.rawValue).toBe(16);
-		expect(gapL?.reference).toBe('sp-2');
+		// l: 3 -> 3 * 8 = 24px
+		expect(gapL?.value).toBe('24px');
+		expect(gapL?.rawValue).toBe(24);
+		expect(gapL?.reference).toBe('sp-3');
 
-		// max: 3 -> 3 * 8 = 24px
-		expect(gapMax?.value).toBe('24px');
-		expect(gapMax?.rawValue).toBe(24);
-		expect(gapMax?.reference).toBe('sp-3');
+		// max: 4 -> 4 * 8 = 32px
+		expect(gapMax?.value).toBe('32px');
+		expect(gapMax?.rawValue).toBe(32);
+		expect(gapMax?.reference).toBe('sp-4');
 	});
 
 	it('uses spacing unit when gap unit not specified', () => {
@@ -87,18 +93,19 @@ describe('generateGapTokens', () => {
 		expect(gapS?.unit).toBe('px');
 	});
 
-	it('respects custom gap unit when specified', () => {
+	it('accepts an explicitly matching gap unit', () => {
 		const gapWithUnit: DesignSystem['gap'] = {
 			modes: [
 				{
 					name: 'default',
 					isDefault: true,
 					tokens: {
-						unit: 'rem',
+						unit: 'px',
 						min: 'min',
 						s: 1,
-						l: 2,
-						max: 3,
+						base: 2,
+						l: 3,
+						max: 4,
 					},
 				},
 			],
@@ -107,8 +114,8 @@ describe('generateGapTokens', () => {
 		const result = generateGapTokens(gapWithUnit, basicSpacing, defaultGeneratorConfig);
 
 		const gapS = result.defaultTokens.find((t) => t.name === 'gap-s');
-		expect(gapS?.unit).toBe('rem');
-		expect(gapS?.value).toBe('8rem'); // Still uses spacing base, but rem unit
+		expect(gapS?.unit).toBe('px');
+		expect(gapS?.value).toBe('8px');
 	});
 
 	it('sets correct family on all tokens', () => {
@@ -158,15 +165,15 @@ describe('generateGapTokens', () => {
 				{
 					name: 'default',
 					isDefault: true,
-					tokens: { min: 'min', s: 1, l: 2, max: 3 },
+					tokens: { min: 'min', s: 1, base: 2, l: 3, max: 4 },
 				},
 				{
 					name: 'small',
-					tokens: { min: 'min', s: 1, l: 2, max: 3 },
+					tokens: { min: 'min', s: 1, base: 2, l: 3, max: 4 },
 				},
 				{
 					name: 'large',
-					tokens: { min: 'min', s: 1, l: 2, max: 3 },
+					tokens: { min: 'min', s: 1, base: 2, l: 3, max: 4 },
 				},
 			],
 		};
@@ -200,7 +207,7 @@ describe('generateGapTokens', () => {
 					{
 						name: 'default',
 						isDefault: true,
-						tokens: { min: 'min', s: 1, l: 2, max: 3 },
+						tokens: { min: 'min', s: 1, base: 2, l: 3, max: 4 },
 					},
 					{
 						name: 'compact',
@@ -208,8 +215,9 @@ describe('generateGapTokens', () => {
 							spacingMode: 'small', // Explicitly use small spacing
 							min: 'min',
 							s: 1,
-							l: 2,
-							max: 3,
+							base: 2,
+							l: 3,
+							max: 4,
 						},
 					},
 				],
@@ -232,11 +240,11 @@ describe('generateGapTokens', () => {
 					{
 						name: 'default',
 						isDefault: true,
-						tokens: { min: 'min', s: 1, l: 2, max: 3 },
+						tokens: { min: 'min', s: 1, base: 2, l: 3, max: 4 },
 					},
 					{
 						name: 'mystery', // No matching spacing mode
-						tokens: { min: 'min', s: 1, l: 2, max: 3 },
+						tokens: { min: 'min', s: 1, base: 2, l: 3, max: 4 },
 					},
 				],
 			};

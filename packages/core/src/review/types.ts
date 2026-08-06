@@ -138,7 +138,7 @@ export interface ShadowReviewCase extends ReviewCaseBase {
 	kind: 'shadow';
 	shadowKind: 'box' | 'text';
 	composite: string;
-	variant: string | null;
+	position: import('../grammar.js').StrengthRangeIdentity;
 	token: string;
 	css: string;
 	unit: string;
@@ -210,7 +210,7 @@ export interface ColorReviewLab {
 export interface MotionReviewCase extends ReviewCaseBase {
 	kind: 'motion';
 	composite: string;
-	variant: string | null;
+	position: import('../grammar.js').StrengthRangeIdentity;
 	token: string;
 	duration: { token: string | null; milliseconds: number };
 	delay: { token: string | null; milliseconds: number };

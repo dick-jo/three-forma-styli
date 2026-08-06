@@ -10,8 +10,9 @@ const BORDER_RADIUS_MODES: Record<string, BorderRadiusMode> = {
 			unit: 'px', // Default unit is pixels
 			min: 'min', // Use spacing min
 			s: 1, // 1x base spacing
-			l: 2, // 2x base spacing
-			max: 3, // 3x base spacing
+			base: 2, // 2x base spacing
+			l: 3, // 3x base spacing
+			max: 4, // 4x base spacing
 		},
 	},
 	small: {
@@ -20,8 +21,9 @@ const BORDER_RADIUS_MODES: Record<string, BorderRadiusMode> = {
 			unit: 'px',
 			min: 'min',
 			s: 1,
-			l: 2,
-			max: 3,
+			base: 2,
+			l: 3,
+			max: 4,
 		},
 	},
 	large: {
@@ -30,8 +32,9 @@ const BORDER_RADIUS_MODES: Record<string, BorderRadiusMode> = {
 			unit: 'px',
 			min: 'min',
 			s: 1,
-			l: 2,
-			max: 3,
+			base: 2,
+			l: 3,
+			max: 4,
 		},
 	},
 };

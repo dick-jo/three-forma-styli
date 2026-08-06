@@ -25,7 +25,7 @@ function system(): PartialDesignSystem {
 			composites: {
 				hover: {
 					base: { duration: 1, easing: 'standard' },
-					variants: {
+					range: {
 						min: { duration: 'min' },
 						max: {
 							duration: { scale: 'ambient', step: 2 },
@@ -33,10 +33,9 @@ function system(): PartialDesignSystem {
 							delay: 1,
 						},
 					},
-					displayOrder: ['min', 'base', 'max'],
 					reducedMotion: {
 						base: { duration: 0, delay: 0 },
-						variants: {
+						range: {
 							max: 'preserve',
 						},
 					},
@@ -64,21 +63,21 @@ describe('motion generation', () => {
 			milliseconds: 100,
 			seconds: 0.1,
 		});
-		expect(ir.motion?.composites.hover?.variants.max?.duration).toMatchObject({
+		expect(ir.motion?.composites.hover?.range.max?.duration).toMatchObject({
 			token: 't-ambient-2',
 			milliseconds: 2000,
 			seconds: 2,
 		});
-		expect(ir.motion?.composites.hover?.displayOrder).toEqual(['min', 'base', 'max']);
+		expect(ir.motion?.composites.hover?.rangeOrder).toEqual(['min', 'base', 'max']);
 		expect(ir.motion?.composites.hover?.reducedMotion.base).toMatchObject({
 			behavior: 'override',
 			duration: { token: null, milliseconds: 0 },
 		});
-		expect(ir.motion?.composites.hover?.reducedMotion.variants.min).toMatchObject({
+		expect(ir.motion?.composites.hover?.reducedMotion.range.min).toMatchObject({
 			behavior: 'override',
 			duration: { token: null, milliseconds: 0 },
 		});
-		expect(ir.motion?.composites.hover?.reducedMotion.variants.max).toMatchObject({
+		expect(ir.motion?.composites.hover?.reducedMotion.range.max).toMatchObject({
 			behavior: 'preserve',
 			duration: { token: 't-ambient-2', milliseconds: 2000 },
 		});
@@ -91,19 +90,25 @@ describe('motion generation', () => {
 		);
 	});
 
-	it('allows arbitrary author composite and variant names', () => {
+	it('allows arbitrary composite identities while enforcing the strength-range grammar', () => {
 		const input = system();
 		input.motion!.composites = {
 			linger: {
 				base: { duration: 2, easing: 'standard' },
-				variants: { whisper: { duration: 'min' } },
+				range: { min: { duration: 'min' } },
 				reducedMotion: 'preserve',
 			},
 		};
 		const ir = generate(input, { prefixes: { motion: 'move' } });
 
 		expect(ir.tokens['move-linger']?.family).toBe('motion');
-		expect(ir.tokens['move-linger-whisper']?.family).toBe('motion');
+		expect(ir.tokens['move-linger-min']?.family).toBe('motion');
+
+		const invalid = system() as PartialDesignSystem & {
+			motion: { composites: { hover: { range: Record<string, unknown> } } };
+		};
+		invalid.motion.composites.hover.range = { whisper: { duration: 'min' } };
+		expect(() => generate(invalid)).toThrow(/range contains unsupported key "whisper"/);
 	});
 
 	it('rejects missing time, unknown easing and invalid scale references', () => {
@@ -122,14 +127,15 @@ describe('motion generation', () => {
 		expect(() => generate(unknownScale)).toThrow(/unknown time scale "cinematic"/);
 	});
 
-	it('rejects invalid Bézier x coordinates and incomplete display order', () => {
+	it('rejects invalid Bézier x coordinates and structurally incomplete ranges', () => {
 		const invalidCurve = system();
 		invalidCurve.motion!.easings.standard = [1.2, 0, 0.38, 0.9];
 		expect(() => generate(invalidCurve)).toThrow(/x coordinates must be between 0 and 1/);
 
-		const invalidOrder = system();
-		invalidOrder.motion!.composites.hover!.displayOrder = ['base'];
-		expect(() => generate(invalidOrder)).toThrow(/displayOrder must contain base/);
+		const incomplete = system();
+		incomplete.motion!.composites.hover!.range!.lo = { duration: 1 };
+		delete incomplete.motion!.composites.hover!.range!.min;
+		expect(() => generate(incomplete)).toThrow(/range\.lo requires min/);
 	});
 
 	it('requires an explicit reduced-motion policy and validates overrides', () => {
@@ -139,13 +145,16 @@ describe('motion generation', () => {
 		).reducedMotion;
 		expect(() => generate(missing)).toThrow(/reducedMotion is required/);
 
-		const unknownVariant = system();
-		if (unknownVariant.motion!.composites.hover!.reducedMotion !== 'preserve') {
-			unknownVariant.motion!.composites.hover!.reducedMotion.variants = {
-				unknown: { duration: 0 },
+		const unavailablePosition = system();
+		if (unavailablePosition.motion!.composites.hover!.reducedMotion !== 'preserve') {
+			unavailablePosition.motion!.composites.hover!.reducedMotion.range = {
+				min: { duration: 0 },
+				lo: { duration: 0 },
 			};
 		}
-		expect(() => generate(unknownVariant)).toThrow(/references unknown variant "unknown"/);
+		expect(() => generate(unavailablePosition)).toThrow(
+			/references unavailable range position "lo"/
+		);
 
 		const empty = system();
 		if (empty.motion!.composites.hover!.reducedMotion !== 'preserve') {
@@ -153,10 +162,10 @@ describe('motion generation', () => {
 		}
 		expect(() => generate(empty)).toThrow(/must override duration, easing, or delay/);
 
-		const invalidVariants = system();
-		if (invalidVariants.motion!.composites.hover!.reducedMotion !== 'preserve') {
-			invalidVariants.motion!.composites.hover!.reducedMotion.variants = [] as never;
+		const invalidRange = system();
+		if (invalidRange.motion!.composites.hover!.reducedMotion !== 'preserve') {
+			invalidRange.motion!.composites.hover!.reducedMotion.range = [] as never;
 		}
-		expect(() => generate(invalidVariants)).toThrow(/reducedMotion\.variants must be an object/);
+		expect(() => generate(invalidRange)).toThrow(/reducedMotion\.range must be an object/);
 	});
 });

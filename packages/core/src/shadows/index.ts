@@ -1,6 +1,6 @@
 export { deriveShadowRange } from './authoring.js';
 export type {
 	DerivedShadowRange,
-	DerivedShadowVariant,
+	DerivedShadowRangeValue,
 	DeriveShadowRangeInput,
 } from './authoring.js';

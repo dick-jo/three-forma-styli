@@ -49,7 +49,7 @@ function generateTokensForMode(
 		const resolvedValue = resolveGapValue(value as number | 'min');
 		tokens.push({
 			family: 'gap',
-			name: `${prefix}-${key}`,
+			name: key === 'base' ? prefix : `${prefix}-${key}`,
 			value: `${resolvedValue}${unit}`,
 			rawValue: resolvedValue,
 			unit,

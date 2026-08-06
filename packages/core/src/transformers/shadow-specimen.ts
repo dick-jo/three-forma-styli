@@ -15,9 +15,9 @@ function escapeHtml(value: string): string {
 }
 
 function samples(kind: 'box' | 'text', composite: ShadowContractComposite): string {
-	return composite.displayOrder
-		.map((variant) => {
-			const value = variant === 'base' ? composite.base : composite.variants[variant]!;
+	return composite.rangeOrder
+		.map((position) => {
+			const value = position === 'base' ? composite.base : composite.range[position]!;
 			const property = kind === 'box' ? 'box-shadow' : 'text-shadow';
 			const preview =
 				kind === 'box'
@@ -25,7 +25,7 @@ function samples(kind: 'box' | 'text', composite: ShadowContractComposite): stri
              <div class="box-stage clipped"><div class="surface" style="${property}:var(--${value.token})">Aa</div></div>`
 					: `<div class="text-stage" style="${property}:var(--${value.token})">Shadow glyph stress Aa 0123</div>`;
 			return `<article class="sample">
-        <header><strong>${escapeHtml(variant)}</strong><code>--${escapeHtml(value.token)}</code><span>${value.layers.length} layer${value.layers.length === 1 ? '' : 's'}</span></header>
+        <header><strong>${escapeHtml(position)}</strong><code>--${escapeHtml(value.token)}</code><span>${value.layers.length} layer${value.layers.length === 1 ? '' : 's'}</span></header>
         <div class="previews">${preview}</div>
         <pre>${escapeHtml(value.css)}</pre>
       </article>`;

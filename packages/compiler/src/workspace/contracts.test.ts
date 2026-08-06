@@ -66,13 +66,19 @@ describe('workspace runtime contracts', () => {
 			},
 			border: {
 				radius: {
-					modes: [{ name: 'default', isDefault: true, tokens: { min: 'min', s: 1, l: 2, max: 3 } }],
+					modes: [
+						{
+							name: 'default',
+							isDefault: true,
+							tokens: { min: 'min', s: 1, base: 2, l: 3, max: 4 },
+						},
+					],
 				},
 				width: { modes: [{ name: 'default', isDefault: true, tokens: { unit: 'px', value: 1 } }] },
 			},
 			spacing: {
 				modes: [
-					{ name: 'default', isDefault: true, tokens: { unit: 'px', base: 8, min: 4, range: 3 } },
+					{ name: 'default', isDefault: true, tokens: { unit: 'px', base: 8, min: 4, range: 4 } },
 				],
 			},
 		};

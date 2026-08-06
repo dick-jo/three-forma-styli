@@ -634,28 +634,39 @@ function shadowCompositeCases(
 	unit: string
 ): ShadowReviewCase[] {
 	const values = [
-		[null, composite.base] as const,
-		...composite.displayOrder
-			.filter((variant) => variant !== 'base')
-			.map((variant) => [variant, composite.variants[variant]] as const),
-	].filter((entry): entry is readonly [string | null, NonNullable<(typeof entry)[1]>] =>
-		Boolean(entry[1])
+		['base', composite.base] as const,
+		...composite.rangeOrder
+			.filter((position) => position !== 'base')
+			.map((position) => [position, composite.range[position]] as const),
+	].filter(
+		(
+			entry
+		): entry is readonly [
+			import('../grammar.js').StrengthRangeIdentity,
+			NonNullable<(typeof entry)[1]>,
+		] => Boolean(entry[1])
 	);
-	return values.map(([variantName, value]) => ({
+	return values.map(([position, value]) => ({
 		kind: 'shadow',
-		id: `shadows--${kind}--${caseIdSegment(name)}--${caseIdSegment(variantName ?? 'base')}`,
-		label: `${kind} / ${name} / ${variantName ?? 'base'}`,
+		id: `shadows--${kind}--${caseIdSegment(name)}--${caseIdSegment(position)}`,
+		label: `${kind} / ${name} / ${position}`,
 		sourcePath: `/shadows/${kind}/${pointerSegment(name)}/${
-			variantName === null ? 'base' : `variants/${pointerSegment(variantName)}`
+			position === 'base' ? 'base' : `range/${pointerSegment(position)}`
 		}`,
 		shadowKind: kind,
 		composite: name,
-		variant: variantName,
+		position,
 		token: value.token,
 		css: value.css,
 		unit,
 		layers: value.layers,
-		controls: shadowLayerControls(kind, name, variantName, value.layers, unit),
+		controls: shadowLayerControls(
+			kind,
+			name,
+			position === 'base' ? null : position,
+			value.layers,
+			unit
+		),
 		capture: capturePolicy({ colorModes: ['*'] }),
 	}));
 }
@@ -676,27 +687,32 @@ function motionCases(ir: IR): MotionReviewCase[] {
 	if (!ir.motion) return [];
 	return Object.entries(ir.motion.composites).flatMap(([compositeName, composite]) => {
 		const values = [
-			[null, composite.base] as const,
-			...composite.displayOrder
-				.filter((variant) => variant !== 'base')
-				.map((variant) => [variant, composite.variants[variant]] as const),
-		].filter((entry): entry is readonly [string | null, NonNullable<(typeof entry)[1]>] =>
-			Boolean(entry[1])
+			['base', composite.base] as const,
+			...composite.rangeOrder
+				.filter((position) => position !== 'base')
+				.map((position) => [position, composite.range[position]] as const),
+		].filter(
+			(
+				entry
+			): entry is readonly [
+				import('../grammar.js').StrengthRangeIdentity,
+				NonNullable<(typeof entry)[1]>,
+			] => Boolean(entry[1])
 		);
-		return values.map(([variantName, value]) => {
+		return values.map(([position, value]) => {
 			const reduced =
-				variantName === null
+				position === 'base'
 					? composite.reducedMotion.base
-					: composite.reducedMotion.variants[variantName];
+					: composite.reducedMotion.range[position]!;
 			return {
 				kind: 'motion',
-				id: `motion--${caseIdSegment(compositeName)}--${caseIdSegment(variantName ?? 'base')}`,
-				label: `${compositeName} / ${variantName ?? 'base'}`,
+				id: `motion--${caseIdSegment(compositeName)}--${caseIdSegment(position)}`,
+				label: `${compositeName} / ${position}`,
 				sourcePath: `/motion/composites/${pointerSegment(compositeName)}/${
-					variantName === null ? 'base' : `variants/${pointerSegment(variantName)}`
+					position === 'base' ? 'base' : `range/${pointerSegment(position)}`
 				}`,
 				composite: compositeName,
-				variant: variantName,
+				position,
 				token: value.token,
 				duration: {
 					token: value.duration.token,

@@ -154,6 +154,7 @@ export function generateTypographySpecimen(
 // Types and authoring grammar
 
 export * from './types.js';
+export * from './grammar.js';
 export {
 	ALPHA_POSITIONS,
 	ALPHA_POSITIONS_WITH_NON,

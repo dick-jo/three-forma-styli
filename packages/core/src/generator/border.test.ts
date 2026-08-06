@@ -27,8 +27,9 @@ describe('generateBorderRadiusTokens', () => {
 				tokens: {
 					min: 'min', // References sp-min
 					s: 1, // References sp-1
-					l: 2, // References sp-2
-					max: 3, // References sp-3
+					base: 2, // References sp-2
+					l: 3, // References sp-3
+					max: 4, // References sp-4
 				},
 			},
 		],
@@ -43,11 +44,13 @@ describe('generateBorderRadiusTokens', () => {
 
 		const bdrMin = result.defaultTokens.find((t) => t.name === 'bdr-min');
 		const bdrS = result.defaultTokens.find((t) => t.name === 'bdr-s');
+		const bdrBase = result.defaultTokens.find((t) => t.name === 'bdr');
 		const bdrL = result.defaultTokens.find((t) => t.name === 'bdr-l');
 		const bdrMax = result.defaultTokens.find((t) => t.name === 'bdr-max');
 
 		expect(bdrMin).toBeDefined();
 		expect(bdrS).toBeDefined();
+		expect(bdrBase).toBeDefined();
 		expect(bdrL).toBeDefined();
 		expect(bdrMax).toBeDefined();
 	});
@@ -73,13 +76,16 @@ describe('generateBorderRadiusTokens', () => {
 		);
 
 		const bdrS = result.defaultTokens.find((t) => t.name === 'bdr-s');
+		const bdrBase = result.defaultTokens.find((t) => t.name === 'bdr');
 		const bdrL = result.defaultTokens.find((t) => t.name === 'bdr-l');
 
 		expect(bdrS?.value).toBe('8px'); // 1 * 8
 		expect(bdrS?.reference).toBe('sp-1');
+		expect(bdrBase?.value).toBe('16px');
+		expect(bdrBase?.reference).toBe('sp-2');
 
-		expect(bdrL?.value).toBe('16px'); // 2 * 8
-		expect(bdrL?.reference).toBe('sp-2');
+		expect(bdrL?.value).toBe('24px'); // 3 * 8
+		expect(bdrL?.reference).toBe('sp-3');
 	});
 
 	it('sets correct family on all tokens', () => {
@@ -129,11 +135,11 @@ describe('generateBorderRadiusTokens', () => {
 				{
 					name: 'default',
 					isDefault: true,
-					tokens: { min: 'min', s: 1, l: 2, max: 3 },
+					tokens: { min: 'min', s: 1, base: 2, l: 3, max: 4 },
 				},
 				{
 					name: 'small',
-					tokens: { min: 'min', s: 1, l: 2, max: 3 },
+					tokens: { min: 'min', s: 1, base: 2, l: 3, max: 4 },
 				},
 			],
 		};

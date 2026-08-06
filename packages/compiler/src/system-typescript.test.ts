@@ -47,7 +47,7 @@ describe('project system TypeScript contract', () => {
 				composites: {
 					hover: {
 						base: { duration: 1, easing: 'standard' },
-						variants: { max: { duration: { scale: 'ambient', step: 2 } } },
+						range: { max: { duration: { scale: 'ambient', step: 2 } } },
 						reducedMotion: { base: { duration: 0, delay: 0 } },
 					},
 				},
@@ -90,7 +90,7 @@ describe('project system TypeScript contract', () => {
 			milliseconds: 100,
 			seconds: 0.1,
 		});
-		expect(contract.motion?.composites.hover?.variants.max?.duration).toMatchObject({
+		expect(contract.motion?.composites.hover?.range.max?.duration).toMatchObject({
 			token: 't-ambient-2',
 			milliseconds: 2000,
 			seconds: 2,

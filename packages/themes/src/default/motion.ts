@@ -2,13 +2,12 @@ import type { DesignSystem, MotionComposite } from '@three-forma-styli/core';
 
 const interactionRange = (easing: string): MotionComposite => ({
 	base: { duration: 2, easing },
-	variants: {
+	range: {
 		min: { duration: 'min' },
 		lo: { duration: 1 },
 		hi: { duration: 3 },
 		max: { duration: 4 },
 	},
-	displayOrder: ['min', 'lo', 'base', 'hi', 'max'],
 	reducedMotion: {
 		base: { duration: 0, delay: 0 },
 	},

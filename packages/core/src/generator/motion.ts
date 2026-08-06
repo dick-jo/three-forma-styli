@@ -1,12 +1,13 @@
 import type {
 	MotionEasing,
 	MotionCompositeBase,
-	MotionCompositeVariant,
-	ReducedMotionCompositeVariant,
+	MotionRangeValue,
+	ReducedMotionRangeValue,
 	MotionSystem,
 	TimeReference,
 	TimeSystem,
 } from '../types.js';
+import { STRENGTH_RANGE_POSITIONS } from '../grammar.js';
 import type {
 	GeneratorConfig,
 	MotionContract,
@@ -65,7 +66,7 @@ function zeroTimeValue(): MotionContractTimeValue {
 
 function resolvedValue(
 	base: MotionCompositeBase,
-	...overrides: Array<MotionCompositeVariant | ReducedMotionCompositeVariant | undefined>
+	...overrides: Array<MotionRangeValue | ReducedMotionRangeValue | undefined>
 ): ResolvedMotionValue {
 	let value: ResolvedMotionValue = {
 		duration: base.duration,
@@ -85,7 +86,7 @@ function resolvedValue(
 
 function resolveValue(
 	compositeName: string,
-	variantName: string,
+	position: import('../grammar.js').StrengthRangeIdentity,
 	value: ResolvedMotionValue,
 	system: MotionSystem,
 	time: TimeSystem,
@@ -94,9 +95,9 @@ function resolveValue(
 ): { tokens: TokenValue[]; contract: MotionContractValue } {
 	const namespace = config.prefixes.motion;
 	const prefix =
-		variantName === 'base'
+		position === 'base'
 			? `${namespace}-${compositeName}`
-			: `${namespace}-${compositeName}-${variantName}`;
+			: `${namespace}-${compositeName}-${position}`;
 	const duration = value.duration === 0 ? zeroTimeValue() : timeValue(value.duration, time, config);
 	const delay = value.delay === 0 ? zeroTimeValue() : timeValue(value.delay, time, config);
 	const easingName = value.easing;
@@ -104,7 +105,7 @@ function resolveValue(
 	const easingToken = `${namespace}-ease-${easingName}`;
 	const metadata = {
 		motionComposite: compositeName,
-		motionVariant: variantName,
+		motionRange: position,
 		motionPreference: preference,
 	};
 	const tokens: TokenValue[] = [
@@ -185,14 +186,17 @@ export function generateMotionTokens(
 		const base = resolveValue(compositeName, 'base', normalBaseValue, system, time, config);
 		defaultTokens.push(...base.tokens);
 
-		const variants: Record<string, MotionContractValue> = {};
-		const normalVariantValues: Record<string, ResolvedMotionValue> = {};
-		for (const [variantName, variant] of Object.entries(composite.variants ?? {})) {
-			const normalValue = resolvedValue(composite.base, variant);
-			const resolved = resolveValue(compositeName, variantName, normalValue, system, time, config);
+		const range: Record<string, MotionContractValue> = {};
+		const normalRangeValues: Record<string, ResolvedMotionValue> = {};
+		for (const position of STRENGTH_RANGE_POSITIONS) {
+			if (position === 'base') continue;
+			const authored = composite.range?.[position];
+			if (!authored) continue;
+			const normalValue = resolvedValue(composite.base, authored);
+			const resolved = resolveValue(compositeName, position, normalValue, system, time, config);
 			defaultTokens.push(...resolved.tokens);
-			variants[variantName] = resolved.contract;
-			normalVariantValues[variantName] = normalValue;
+			range[position] = resolved.contract;
+			normalRangeValues[position] = normalValue;
 		}
 
 		const reducedBaseBehavior = composite.reducedMotion === 'preserve' ? 'preserve' : 'override';
@@ -211,25 +215,29 @@ export function generateMotionTokens(
 		);
 		if (reducedBaseBehavior === 'override') reducedMotionTokens.push(...reducedBase.tokens);
 
-		const reducedVariants: MotionContract['composites'][string]['reducedMotion']['variants'] = {};
-		for (const [variantName, normalValue] of Object.entries(normalVariantValues)) {
+		const reducedRange: MotionContract['composites'][string]['reducedMotion']['range'] = {};
+		for (const [position, normalValue] of Object.entries(normalRangeValues)) {
 			const authored =
 				composite.reducedMotion === 'preserve'
 					? 'preserve'
-					: composite.reducedMotion.variants?.[variantName];
+					: composite.reducedMotion.range?.[
+							position as Exclude<import('../grammar.js').StrengthRangeIdentity, 'base'>
+						];
 			const behavior = authored === 'preserve' ? 'preserve' : 'override';
 			const reducedValue =
 				authored === 'preserve'
 					? normalValue
 					: resolvedValue(
 							composite.base,
-							composite.variants?.[variantName],
+							composite.range?.[
+								position as Exclude<import('../grammar.js').StrengthRangeIdentity, 'base'>
+							],
 							composite.reducedMotion === 'preserve' ? undefined : composite.reducedMotion.base,
 							authored
 						);
 			const resolved = resolveValue(
 				compositeName,
-				variantName,
+				position as Exclude<import('../grammar.js').StrengthRangeIdentity, 'base'>,
 				reducedValue,
 				system,
 				time,
@@ -237,16 +245,21 @@ export function generateMotionTokens(
 				'reduced-motion'
 			);
 			if (behavior === 'override') reducedMotionTokens.push(...resolved.tokens);
-			reducedVariants[variantName] = { ...resolved.contract, behavior };
+			reducedRange[position as Exclude<import('../grammar.js').StrengthRangeIdentity, 'base'>] = {
+				...resolved.contract,
+				behavior,
+			};
 		}
 
 		composites[compositeName] = {
 			base: base.contract,
-			variants,
-			displayOrder: composite.displayOrder ?? ['base', ...Object.keys(variants)],
+			range,
+			rangeOrder: STRENGTH_RANGE_POSITIONS.filter(
+				(position) => position === 'base' || range[position]
+			),
 			reducedMotion: {
 				base: { ...reducedBase.contract, behavior: reducedBaseBehavior },
-				variants: reducedVariants,
+				range: reducedRange,
 			},
 		};
 	}

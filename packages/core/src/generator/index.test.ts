@@ -72,11 +72,11 @@ describe('generate mode identity', () => {
 						{
 							name: 'default',
 							isDefault: true,
-							tokens: { min: 'min', s: 1, l: 2, max: 3 },
+							tokens: { min: 'min', s: 1, base: 2, l: 3, max: 4 },
 						},
 						{
 							name: 'compact',
-							tokens: { min: 'min', s: 1, l: 2, max: 3 },
+							tokens: { min: 'min', s: 1, base: 2, l: 3, max: 4 },
 						},
 					],
 				},

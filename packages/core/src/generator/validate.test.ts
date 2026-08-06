@@ -312,7 +312,14 @@ describe('generator input validation', () => {
 						{
 							name: 'default',
 							isDefault: true,
-							tokens: { spacingMode: 'missing', min: 'min', s: 1, l: 2, max: 3 },
+							tokens: {
+								spacingMode: 'missing',
+								min: 'min',
+								s: 1,
+								base: 2,
+								l: 3,
+								max: 4,
+							},
 						},
 					],
 				},
@@ -327,7 +334,7 @@ describe('generator input validation', () => {
 						{
 							name: 'default',
 							isDefault: true,
-							tokens: { min: 'min', s: 1, l: 2, max: 5 },
+							tokens: { min: 'min', s: 1, base: 2, l: 3, max: 5 },
 						},
 					],
 				},
@@ -344,7 +351,7 @@ describe('generator input validation', () => {
 						{
 							name: 'default',
 							isDefault: true,
-							tokens: { unit: 'rem', min: 'min', s: 1, l: 2, max: 3 },
+							tokens: { unit: 'rem', min: 'min', s: 1, base: 2, l: 3, max: 4 },
 						},
 					],
 				},
@@ -359,12 +366,12 @@ describe('generator input validation', () => {
 						{
 							name: 'default',
 							isDefault: true,
-							tokens: { min: 'min', s: 2, l: 1, max: 3 },
+							tokens: { min: 'min', s: 2, base: 1, l: 3, max: 4 },
 						},
 					],
 				},
 			})
-		).toThrowError(/strictly increasing min \/ s \/ l \/ max range/);
+		).toThrowError(/strictly increasing min \/ s \/ base \/ l \/ max range/);
 	});
 
 	it('rejects generated token collisions caused by authored names or custom prefixes', () => {

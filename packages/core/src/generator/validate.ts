@@ -5,6 +5,7 @@
  */
 
 import { ALPHA_POSITIONS } from '../alpha/index.js';
+import { SIZE_RANGE_POSITIONS } from '../grammar.js';
 import type { AlphaSystem, DesignSystem, PartialDesignSystem } from '../types.js';
 import {
 	ValidationError,
@@ -385,7 +386,7 @@ function validateSpacingDerivedTokens(
 	spacing: NonNullable<PartialDesignSystem['spacing']>,
 	path: string
 ): void {
-	validateAllowedKeys(tokens, path, new Set(['unit', 'spacingMode', 'min', 's', 'l', 'max']));
+	validateAllowedKeys(tokens, path, new Set(['unit', 'spacingMode', ...SIZE_RANGE_POSITIONS]));
 	if (tokens.unit !== undefined) validateCssUnit(tokens.unit, `${path}.unit`);
 	if (tokens.spacingMode !== undefined && typeof tokens.spacingMode !== 'string') {
 		throw new ValidationError(`${path}.spacingMode must be a mode name`);
@@ -409,7 +410,7 @@ function validateSpacingDerivedTokens(
 	}
 
 	const resolvedValues: number[] = [];
-	for (const key of ['min', 's', 'l', 'max'] as const) {
+	for (const key of SIZE_RANGE_POSITIONS) {
 		const value = tokens[key];
 		if (value === 'min') {
 			resolvedValues.push(spacingMode.tokens.min);
@@ -429,7 +430,7 @@ function validateSpacingDerivedTokens(
 	for (let index = 1; index < resolvedValues.length; index += 1) {
 		if (resolvedValues[index]! <= resolvedValues[index - 1]!) {
 			throw new ValidationError(
-				`${path} must resolve to a strictly increasing min / s / l / max range`
+				`${path} must resolve to a strictly increasing min / s / base / l / max range`
 			);
 		}
 	}
