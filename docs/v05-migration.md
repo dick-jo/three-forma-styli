@@ -112,10 +112,23 @@ Replace pre-v0.5 `colorNames` access with `colorIdentities` and
 `RuntimeColorName` with `RuntimeColorIdentity`. Color modes may omit unchanged
 identities, but cannot introduce an identity absent from the default mode.
 
-## 4. Motion composites
+## 4. Gap and border-radius ranges
 
-The ratified cross-domain term is `composite`. Rename the Motion container; its
-values and variant behavior do not otherwise change:
+Gap and border radius now use the same five-position Size Range as semantic
+typography sizes:
+
+```ts
+tokens: { min: 'min', s: 1, base: 2, l: 3, max: 4 }
+```
+
+`base` emits the unsuffixed `--gap` or `--bdr` identity. Existing four-step
+systems must recalibrate deliberately; TFS does not silently alias the former
+`l` or `max` values.
+
+## 5. Motion and shadow ranges
+
+The ratified cross-domain term is `composite`. Ordered strengths use the fixed,
+sparse `min / lo / base / hi / max` Range grammar:
 
 ```ts
 motion: {
@@ -123,7 +136,7 @@ motion: {
   composites: {
     hover: {
       base: { duration: 2, easing: 'standard' },
-      variants: { min: { duration: 'min' }, max: { duration: 4 } },
+      range: { min: { duration: 'min' }, max: { duration: 4 } },
       reducedMotion: { base: { duration: 0, delay: 0 } },
     },
   },
@@ -131,8 +144,10 @@ motion: {
 ```
 
 Replace pre-v0.5 `motion.recipes` access with `motion.composites`.
+Replace ordered `variants` with `range`; remove `displayOrder`. Shadow
+composites make the same change. `base` remains required and unsuffixed.
 
-## 5. Compact generated contracts
+## 6. Compact generated contracts
 
 Enable the token catalogue and disable the detailed system contract for ordinary
 application consumption:

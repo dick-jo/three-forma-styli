@@ -180,13 +180,14 @@ gap: {
 		{
 			name: 'default',
 			isDefault: true,
-			tokens: { min: 'min', s: 1, l: 2, max: 3 }, // References sp-min, sp-1, sp-2, sp-3
+			tokens: { min: 'min', s: 1, base: 2, l: 3, max: 4 },
 		},
 	];
 }
 ```
 
-**Output:** `--gap-min: 4px`, `--gap-s: 8px`, `--gap-l: 16px`, `--gap-max: 24px`
+**Output:** `--gap-min: 4px`, `--gap-s: 8px`, `--gap: 16px`,
+`--gap-l: 24px`, `--gap-max: 32px`
 
 ### Typography
 
@@ -312,7 +313,7 @@ motion: {
   composites: {
     hover: {
       base: { duration: 2, easing: 'standard' },
-      variants: {
+      range: {
         min: { duration: 'min' },
         lo: { duration: 1 },
         hi: { duration: 3 },
@@ -338,9 +339,13 @@ The generated TypeScript contract exposes the same easing tuple and resolved
 millisecond/second values for JavaScript animation libraries. TFS deliberately
 does not attach CSS property names to composites.
 
+The compact token contract also exposes each composite's actual authored range
+and exact helpers such as `motionVariable('hover', 'hi')`; unavailable positions
+fail in TypeScript and at runtime.
+
 Every composite must make one explicit reduced-motion decision. Use
 `reducedMotion: "preserve"` only when the motion itself is essential, or author
-a base reduced override inherited by its variants. Any variant can override
+a base reduced override inherited by its range. Any authored range position can override
 that reduced value or use `"preserve"` independently. TFS emits the resolved
 semantic variables under `@media (prefers-reduced-motion: reduce)` and exposes
 the same standard/reduced values to JavaScript consumers.
@@ -365,7 +370,7 @@ shadows: {
         { x: 0, y: 1, blur: 2, color: { color: 'shadow', alpha: 'lo' } },
         { x: 0, y: 8, blur: 24, spread: -4, color: { color: 'shadow', alpha: 'min' } },
       ],
-      variants: {
+      range: {
         max: [/* another complete ordered layer stack */],
       },
     },
@@ -383,7 +388,9 @@ shadows: {
 
 Semantic color references resolve to existing `--clr-*` alpha tokens, so the
 shadow follows color modes without copying colors into the effect. Generated
-outputs include CSS custom properties, optional global helpers, kebab-case CSS
+contracts expose exact `boxShadowVariable()` and `textShadowVariable()` helpers
+whose accepted range positions are narrowed per composite. Generated outputs
+include CSS custom properties, optional global helpers, kebab-case CSS
 Modules, a typed contract, DTCG shadow composites, and an interactive specimen.
 `deriveShadowRange()` may interpolate matching geometry, but refuses to invent
 layer pairing, inset state, or color identity.

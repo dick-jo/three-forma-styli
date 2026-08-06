@@ -44,19 +44,19 @@ composites, axes, and modes remain authored vocabulary.
 
 ## Capability matrix
 
-| Family / domain      |           Scale |             Range | Composite | Variant |            Groups |                     Axes |                References |
-| -------------------- | --------------: | ----------------: | --------: | ------: | ----------------: | -----------------------: | ------------------------: |
-| Alpha                |             yes |                no |        no |      no |   later if needed |                       no |    source for color ramps |
-| Color                |              no |                no |        no |      no |               yes |                    theme |            consumes Alpha |
-| Spacing              |             yes |                no |        no |      no | not yet justified |                     size |     source for gap/radius |
-| Gap                  |              no |               yes |        no |      no | not yet justified |             follows size |          consumes spacing |
-| Border radius        |              no |               yes |        no |      no | not yet justified |             follows size |          consumes spacing |
-| Border width         | scale or scalar |                no |        no |      no | not yet justified |                 optional |                      none |
-| Typography/font size |             yes |                no |        no |      no | not yet justified |                     size |          source for roles |
-| Typography/role      |              no |               yes |       yes |     yes | not yet justified |         sparse overrides | consumes font size + font |
-| Time                 |             yes |                no |        no |      no | not yet justified |                       no |         source for motion |
-| Motion               |              no | ranges may emerge |       yes |     yes | not yet justified |   environment conditions |             consumes time |
-| Shadow               |              no |               yes |       yes |      no | not yet justified | follows color references |    consumes color + alpha |
+| Family / domain      |           Scale | Range | Composite | Variant |            Groups |                     Axes |                References |
+| -------------------- | --------------: | ----: | --------: | ------: | ----------------: | -----------------------: | ------------------------: |
+| Alpha                |             yes |    no |        no |      no |   later if needed |                       no |    source for color ramps |
+| Color                |              no |    no |        no |      no |               yes |                    theme |            consumes Alpha |
+| Spacing              |             yes |    no |        no |      no | not yet justified |                     size |     source for gap/radius |
+| Gap                  |              no |   yes |        no |      no | not yet justified |             follows size |          consumes spacing |
+| Border radius        |              no |   yes |        no |      no | not yet justified |             follows size |          consumes spacing |
+| Border width         | scale or scalar |    no |        no |      no | not yet justified |                 optional |                      none |
+| Typography/font size |             yes |    no |        no |      no | not yet justified |                     size |          source for roles |
+| Typography/role      |              no |   yes |       yes |     yes | not yet justified |         sparse overrides | consumes font size + font |
+| Time                 |             yes |    no |        no |      no | not yet justified |                       no |         source for motion |
+| Motion               |              no |   yes |       yes |      no | not yet justified |   environment conditions |             consumes time |
+| Shadow               |              no |   yes |       yes |      no | not yet justified | follows color references |    consumes color + alpha |
 
 “Not yet justified” is deliberate. TFS implements generic grouping only where a
 real authoring case establishes the grouping level; it does not expose speculative
@@ -103,6 +103,20 @@ flowchart LR
 - Resolution order is role defaults → size → variant → explicit style/weight.
 - Physical style/weight/features/axes are checked against prepared font facts.
 
+### Semantic size and strength ranges
+
+- Gap and Border radius use `min / s / base / l / max`.
+- Motion and Shadow use `min / lo / base / hi / max`.
+- `base` is always required and emits an unsuffixed token.
+- Ranges are sparse but structurally controlled: `s` requires `min`, `l`
+  requires `max`; `lo` requires `min`, `hi` requires `max`.
+- Motion range values inherit omitted duration/easing/delay decisions from base.
+- Reduced Motion resolves the same authored positions and cannot invent another.
+- Shadow range positions are complete ordered layer composites. Geometry
+  derivation is optional authoring sugar; resolved layers remain visible.
+- Categorical Motion or Shadow variants are deferred until a real coupled
+  alternative cannot be represented as another semantic identity.
+
 ### Groups
 
 - Groups contain domain `identities`, not arbitrary token strings.
@@ -124,7 +138,8 @@ flowchart LR
 ### Generated public surface
 
 - `./tokens` is the compact catalogue: identity tuples, project groups, exact
-  CSS-variable helpers, and complete color-ramp binding.
+  CSS-variable helpers, per-composite Motion/Shadow range capabilities, and
+  complete color-ramp binding.
 - `./typography` is the semantic selection contract and class resolver.
 - detailed resolved source, diagnostics, and derivation evidence belong in the
   manifest and Workbench, not ordinary application imports.
@@ -161,9 +176,6 @@ not dependencies of generated consumer packages.
 
 - The fully generic multi-axis source model and collision-resolution syntax is
   ratified in direction but must not be faked through today’s legacy category IR.
-- Formal ordered-range grammar for Motion and Shadow remains a separate domain
-  audit. v0.5 uses the ratified `composites` name but preserves their existing
-  author-named variants and review ordering rather than inventing new positions.
 - Runtime theme payload policy supports exact input today. Partial payloads need
   an explicit inheritance source and are not silently filled.
 - Grouping levels outside Color require real authoring cases before public APIs.

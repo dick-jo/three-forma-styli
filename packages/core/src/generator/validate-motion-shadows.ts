@@ -14,17 +14,21 @@ const strengthRangePositions = STRENGTH_RANGE_POSITIONS.filter(
 		position !== 'base'
 );
 
-function validateStrengthRange(value: unknown, path: string): Record<string, unknown> {
+function validateStrengthRange(
+	value: unknown,
+	path: string,
+	options: { enforceSparsity?: boolean } = {}
+): Record<string, unknown> {
 	if (value === undefined) return {};
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new ValidationError(`${path} must be an object`);
 	}
 	const range = value as Record<string, unknown>;
 	validateAllowedKeys(range, path, new Set(strengthRangePositions));
-	if (range.lo !== undefined && range.min === undefined) {
+	if (options.enforceSparsity !== false && range.lo !== undefined && range.min === undefined) {
 		throw new ValidationError(`${path}.lo requires min`);
 	}
-	if (range.hi !== undefined && range.max === undefined) {
+	if (options.enforceSparsity !== false && range.hi !== undefined && range.max === undefined) {
 		throw new ValidationError(`${path}.hi requires max`);
 	}
 	return range;
@@ -243,7 +247,8 @@ export function validateMotionPartial(
 			);
 			const reducedRange = validateStrengthRange(
 				composite.reducedMotion.range,
-				`${reducedPath}.range`
+				`${reducedPath}.range`,
+				{ enforceSparsity: false }
 			);
 			for (const [position, override] of Object.entries(reducedRange)) {
 				if (!range[position]) {

@@ -148,13 +148,21 @@ describe('motion generation', () => {
 		const unavailablePosition = system();
 		if (unavailablePosition.motion!.composites.hover!.reducedMotion !== 'preserve') {
 			unavailablePosition.motion!.composites.hover!.reducedMotion.range = {
-				min: { duration: 0 },
-				lo: { duration: 0 },
+				hi: { duration: 0 },
 			};
 		}
 		expect(() => generate(unavailablePosition)).toThrow(
-			/references unavailable range position "lo"/
+			/references unavailable range position "hi"/
 		);
+
+		const independentOverride = system();
+		independentOverride.motion!.composites.hover!.range!.hi = { duration: 1 };
+		if (independentOverride.motion!.composites.hover!.reducedMotion !== 'preserve') {
+			independentOverride.motion!.composites.hover!.reducedMotion.range = {
+				hi: { duration: 0 },
+			};
+		}
+		expect(() => generate(independentOverride)).not.toThrow();
 
 		const empty = system();
 		if (empty.motion!.composites.hover!.reducedMotion !== 'preserve') {

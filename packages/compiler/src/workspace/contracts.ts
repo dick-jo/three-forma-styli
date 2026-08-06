@@ -154,6 +154,10 @@ function tokenCatalogueData(system: PartialDesignSystem, ir: IR, generator: Gene
 		prefixes: {
 			color: generator.prefixes.color,
 			alphaModifier: generator.colorFormat.alphaModifier,
+			gap: generator.prefixes.gap,
+			borderRadius: generator.prefixes.borderRadius,
+			motion: generator.prefixes.motion,
+			shadow: generator.prefixes.shadow,
 		},
 		colorIdentities,
 		alphaIdentities,
@@ -165,8 +169,26 @@ function tokenCatalogueData(system: PartialDesignSystem, ir: IR, generator: Gene
 		borderRadiusIdentities: system.border?.radius ? [...SIZE_RANGE_POSITIONS] : [],
 		timeScaleIdentities: (system.time?.scales ?? []).map((scale) => scale.name),
 		motionCompositeIdentities: Object.keys(system.motion?.composites ?? {}),
+		motionRanges: Object.fromEntries(
+			Object.entries(ir.motion?.composites ?? {}).map(([identity, composite]) => [
+				identity,
+				composite.rangeOrder,
+			])
+		),
 		boxShadowCompositeIdentities: Object.keys(system.shadows?.box ?? {}),
+		boxShadowRanges: Object.fromEntries(
+			Object.entries(ir.shadows?.box ?? {}).map(([identity, composite]) => [
+				identity,
+				composite.rangeOrder,
+			])
+		),
 		textShadowCompositeIdentities: Object.keys(system.shadows?.text ?? {}),
+		textShadowRanges: Object.fromEntries(
+			Object.entries(ir.shadows?.text ?? {}).map(([identity, composite]) => [
+				identity,
+				composite.rangeOrder,
+			])
+		),
 		tokenIdentities,
 	} as const;
 }
@@ -195,8 +217,11 @@ export const spacingIdentities = tokenCatalogue.spacingIdentities;
 export const fontSizeIdentities = tokenCatalogue.fontSizeIdentities;
 export const timeScaleIdentities = tokenCatalogue.timeScaleIdentities;
 export const motionCompositeIdentities = tokenCatalogue.motionCompositeIdentities;
+export const motionRanges = tokenCatalogue.motionRanges;
 export const boxShadowCompositeIdentities = tokenCatalogue.boxShadowCompositeIdentities;
+export const boxShadowRanges = tokenCatalogue.boxShadowRanges;
 export const textShadowCompositeIdentities = tokenCatalogue.textShadowCompositeIdentities;
+export const textShadowRanges = tokenCatalogue.textShadowRanges;
 export const tokenIdentities = tokenCatalogue.tokenIdentities;
 
 export function colorVariable(color, alpha) {
@@ -219,6 +244,38 @@ export function tokenReference(token) {
   return \`var(\${tokenVariable(token)})\`;
 }
 
+function semanticRangeVariable(prefix, identity, position) {
+  return \`--\${prefix}-\${identity}\${position === "base" ? "" : \`-\${position}\`}\`;
+}
+
+export function gapVariable(position) {
+  if (!gapIdentities.includes(position)) throw new Error(\`Unknown gap range position "\${position}".\`);
+  return position === "base" ? \`--\${tokenCatalogue.prefixes.gap}\` : \`--\${tokenCatalogue.prefixes.gap}-\${position}\`;
+}
+
+export function borderRadiusVariable(position) {
+  if (!borderRadiusIdentities.includes(position)) throw new Error(\`Unknown border-radius range position "\${position}".\`);
+  return position === "base" ? \`--\${tokenCatalogue.prefixes.borderRadius}\` : \`--\${tokenCatalogue.prefixes.borderRadius}-\${position}\`;
+}
+
+export function motionVariable(composite, position = "base") {
+  if (!motionCompositeIdentities.includes(composite)) throw new Error(\`Unknown motion composite identity "\${composite}".\`);
+  if (!motionRanges[composite].includes(position)) throw new Error(\`Unknown motion range position "\${position}" for "\${composite}".\`);
+  return semanticRangeVariable(tokenCatalogue.prefixes.motion, composite, position);
+}
+
+export function boxShadowVariable(composite, position = "base") {
+  if (!boxShadowCompositeIdentities.includes(composite)) throw new Error(\`Unknown box-shadow composite identity "\${composite}".\`);
+  if (!boxShadowRanges[composite].includes(position)) throw new Error(\`Unknown box-shadow range position "\${position}" for "\${composite}".\`);
+  return semanticRangeVariable(\`\${tokenCatalogue.prefixes.shadow}-box\`, composite, position);
+}
+
+export function textShadowVariable(composite, position = "base") {
+  if (!textShadowCompositeIdentities.includes(composite)) throw new Error(\`Unknown text-shadow composite identity "\${composite}".\`);
+  if (!textShadowRanges[composite].includes(position)) throw new Error(\`Unknown text-shadow range position "\${position}" for "\${composite}".\`);
+  return semanticRangeVariable(\`\${tokenCatalogue.prefixes.shadow}-text\`, composite, position);
+}
+
 export function colorRampStyle(color, localVariable) {
   if (!/^--[a-z_][a-z0-9_-]*$/i.test(localVariable)) throw new Error("Local variable must be a CSS custom property name beginning with --.");
   return Object.fromEntries([
@@ -239,8 +296,11 @@ export declare const spacingIdentities: typeof tokenCatalogue.spacingIdentities;
 export declare const fontSizeIdentities: typeof tokenCatalogue.fontSizeIdentities;
 export declare const timeScaleIdentities: typeof tokenCatalogue.timeScaleIdentities;
 export declare const motionCompositeIdentities: typeof tokenCatalogue.motionCompositeIdentities;
+export declare const motionRanges: typeof tokenCatalogue.motionRanges;
 export declare const boxShadowCompositeIdentities: typeof tokenCatalogue.boxShadowCompositeIdentities;
+export declare const boxShadowRanges: typeof tokenCatalogue.boxShadowRanges;
 export declare const textShadowCompositeIdentities: typeof tokenCatalogue.textShadowCompositeIdentities;
+export declare const textShadowRanges: typeof tokenCatalogue.textShadowRanges;
 export declare const tokenIdentities: typeof tokenCatalogue.tokenIdentities;
 export type ColorIdentity = typeof colorIdentities[number];
 export type AlphaIdentity = typeof alphaIdentities[number];
@@ -253,14 +313,27 @@ export type SpacingIdentity = typeof spacingIdentities[number];
 export type FontSizeIdentity = typeof fontSizeIdentities[number];
 export type TimeScaleIdentity = typeof timeScaleIdentities[number];
 export type MotionCompositeIdentity = typeof motionCompositeIdentities[number];
+export type MotionRangeIdentityIn<Composite extends MotionCompositeIdentity> = typeof motionRanges[Composite][number];
 export type BoxShadowCompositeIdentity = typeof boxShadowCompositeIdentities[number];
+export type BoxShadowRangeIdentityIn<Composite extends BoxShadowCompositeIdentity> = typeof boxShadowRanges[Composite][number];
 export type TextShadowCompositeIdentity = typeof textShadowCompositeIdentities[number];
+export type TextShadowRangeIdentityIn<Composite extends TextShadowCompositeIdentity> = typeof textShadowRanges[Composite][number];
 export type TokenIdentity = typeof tokenIdentities[number];
 export type ColorVariable<Color extends ColorIdentity, Alpha extends AlphaIdentity | undefined = undefined> = Alpha extends AlphaIdentity ? \`--${data.prefixes.color}-\${Color}-${data.prefixes.alphaModifier}-\${Alpha}\` : \`--${data.prefixes.color}-\${Color}\`;
 export declare function colorVariable<Color extends ColorIdentity, Alpha extends AlphaIdentity | undefined = undefined>(color: Color, alpha?: Alpha): ColorVariable<Color, Alpha>;
 export declare function colorReference<Color extends ColorIdentity, Alpha extends AlphaIdentity | undefined = undefined>(color: Color, alpha?: Alpha): \`var(\${ColorVariable<Color, Alpha>})\`;
 export declare function tokenVariable<Token extends TokenIdentity>(token: Token): \`--\${Token}\`;
 export declare function tokenReference<Token extends TokenIdentity>(token: Token): \`var(--\${Token})\`;
+export type GapVariable<Position extends GapIdentity> = Position extends "base" ? \`--${data.prefixes.gap}\` : \`--${data.prefixes.gap}-\${Position}\`;
+export declare function gapVariable<Position extends GapIdentity>(position: Position): GapVariable<Position>;
+export type BorderRadiusVariable<Position extends BorderRadiusIdentity> = Position extends "base" ? \`--${data.prefixes.borderRadius}\` : \`--${data.prefixes.borderRadius}-\${Position}\`;
+export declare function borderRadiusVariable<Position extends BorderRadiusIdentity>(position: Position): BorderRadiusVariable<Position>;
+export declare function motionVariable<Composite extends MotionCompositeIdentity>(composite: Composite): \`--${data.prefixes.motion}-\${Composite}\`;
+export declare function motionVariable<Composite extends MotionCompositeIdentity, Position extends Exclude<MotionRangeIdentityIn<Composite>, "base">>(composite: Composite, position: Position): \`--${data.prefixes.motion}-\${Composite}-\${Position}\`;
+export declare function boxShadowVariable<Composite extends BoxShadowCompositeIdentity>(composite: Composite): \`--${data.prefixes.shadow}-box-\${Composite}\`;
+export declare function boxShadowVariable<Composite extends BoxShadowCompositeIdentity, Position extends Exclude<BoxShadowRangeIdentityIn<Composite>, "base">>(composite: Composite, position: Position): \`--${data.prefixes.shadow}-box-\${Composite}-\${Position}\`;
+export declare function textShadowVariable<Composite extends TextShadowCompositeIdentity>(composite: Composite): \`--${data.prefixes.shadow}-text-\${Composite}\`;
+export declare function textShadowVariable<Composite extends TextShadowCompositeIdentity, Position extends Exclude<TextShadowRangeIdentityIn<Composite>, "base">>(composite: Composite, position: Position): \`--${data.prefixes.shadow}-text-\${Composite}-\${Position}\`;
 export type ColorRampStyle<Prefix extends \`--\${string}\`> = { [Key in Prefix | \`\${Prefix}-${data.prefixes.alphaModifier}-\${AlphaIdentity}\`]: string };
 export declare function colorRampStyle<Color extends ColorIdentity, Prefix extends \`--\${string}\`>(color: Color, localVariable: Prefix): ColorRampStyle<Prefix>;
 `;

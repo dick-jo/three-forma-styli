@@ -81,6 +81,45 @@ describe('workspace runtime contracts', () => {
 					{ name: 'default', isDefault: true, tokens: { unit: 'px', base: 8, min: 4, range: 4 } },
 				],
 			},
+			gap: {
+				modes: [
+					{
+						name: 'default',
+						isDefault: true,
+						tokens: { min: 'min', s: 1, base: 2, l: 3, max: 4 },
+					},
+				],
+			},
+			time: {
+				scales: [
+					{
+						name: 'default',
+						isDefault: true,
+						tokens: { unit: 'ms', base: 100, min: 50, range: 4 },
+					},
+				],
+			},
+			motion: {
+				easings: { standard: [0.2, 0, 0.38, 0.9] },
+				composites: {
+					hover: {
+						base: { duration: 2, easing: 'standard' },
+						range: { max: { duration: 4 } },
+						reducedMotion: { base: { duration: 0 } },
+					},
+				},
+			},
+			shadows: {
+				unit: 'px',
+				box: {
+					elevation: {
+						base: [{ x: 0, y: 1, blur: 3, color: { color: 'bg', alpha: 'min' } }],
+						range: {
+							max: [{ x: 0, y: 8, blur: 24, color: { color: 'bg', alpha: 'lo' } }],
+						},
+					},
+				},
+			},
 		};
 		const rendered = renderTokensContract(system, generate(system), resolveGeneratorConfig());
 		expect(rendered.declaration).toContain('export type ColorIdentity =');
@@ -93,6 +132,10 @@ describe('workspace runtime contracts', () => {
 			colorGroups: Record<string, readonly string[]>;
 			colorVariable: (color: string, alpha?: string) => string;
 			colorRampStyle: (color: string, local: string) => Record<string, string>;
+			gapVariable: (position: string) => string;
+			borderRadiusVariable: (position: string) => string;
+			motionVariable: (composite: string, position?: string) => string;
+			boxShadowVariable: (composite: string, position?: string) => string;
 		};
 		expect(runtime.alphaScaleIdentities).toEqual(['standard']);
 		expect(runtime.colorGroups.network).toEqual(['network-base']);
@@ -102,6 +145,11 @@ describe('workspace runtime contracts', () => {
 			'--loc-color-a-non': 'var(--clr-bg-a-non)',
 			'--loc-color-a-max': 'var(--clr-bg-a-max)',
 		});
+		expect(runtime.gapVariable('base')).toBe('--gap');
+		expect(runtime.borderRadiusVariable('l')).toBe('--bdr-l');
+		expect(runtime.motionVariable('hover', 'max')).toBe('--motion-hover-max');
+		expect(runtime.boxShadowVariable('elevation')).toBe('--shadow-box-elevation');
+		expect(() => runtime.motionVariable('hover', 'hi')).toThrow('Unknown motion range position');
 		expect(() => runtime.colorVariable('missing')).toThrow('Unknown color identity');
 		expect(
 			typecheck(`${rendered.declaration}
@@ -110,13 +158,19 @@ const network: ColorIdentityIn<'network'> = 'network-base';
 const variable: '--clr-network-base-a-hi' = colorVariable('network-base', 'hi');
 const reference: 'var(--clr-bg)' = colorReference('bg');
 const radius: BorderRadiusIdentity = 's';
+const gap: '--gap' = gapVariable('base');
+const radiusVariable: '--bdr-l' = borderRadiusVariable('l');
+const motion: '--motion-hover-max' = motionVariable('hover', 'max');
+const shadow: '--shadow-box-elevation' = boxShadowVariable('elevation');
 const alphaScale: AlphaScaleIdentity = 'standard';
 const style: ColorRampStyle<'--loc-color'> = colorRampStyle('bg', '--loc-color');
 // @ts-expect-error unknown authored color
 const badColor: ColorIdentity = 'missing';
+// @ts-expect-error hover did not author hi
+motionVariable('hover', 'hi');
 // @ts-expect-error a component subset cannot select an unknown color
 const subset = ['bg', 'missing'] as const satisfies readonly ColorIdentity[];
-void color; void network; void variable; void reference; void radius; void alphaScale; void style; void badColor; void subset;
+void color; void network; void variable; void reference; void radius; void gap; void radiusVariable; void motion; void shadow; void alphaScale; void style; void badColor; void subset;
 `)
 		).toEqual([]);
 	});

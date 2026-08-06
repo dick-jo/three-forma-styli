@@ -14,10 +14,10 @@ const cssNamespacePattern = /^[a-z][a-z0-9-]*$/i;
 function selector(
 	kind: 'box' | 'text',
 	composite: string,
-	variant: string,
+	position: string,
 	config: Required<ShadowCssConfig>
 ): string {
-	const local = variant === 'base' ? `${kind}-${composite}` : `${kind}-${composite}-${variant}`;
+	const local = position === 'base' ? `${kind}-${composite}` : `${kind}-${composite}-${position}`;
 	const className = config.scope === 'module' ? local : `${config.classPrefix}--${local}`;
 	const ordinary = `.${className}`;
 	return config.scope === 'global' && config.specificity === 'zero'

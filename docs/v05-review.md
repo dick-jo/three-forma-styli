@@ -7,13 +7,16 @@ evidence.
 ## Status
 
 - The ratified Family → Domain → Identity grammar is implemented.
-- Alpha, Color groups, runtime-theme policy, and Typography use the new model.
+- Alpha, Color groups, runtime-theme policy, Typography, Gap, Border radius,
+  Motion, and Shadow use the ratified v0.5 grammar.
 - Alpha has a first-class Workbench matrix, focused editor, draft/reset flow,
   capture state, and packed-browser proof.
 - The reference project builds one deterministic, package-shaped output tree.
 - Generated application contracts are split by capability and contain no
   framework runtime.
-- The complete packed-release and ecosystem gate passes.
+- The current batch passes repository checks, package lint/packing, isolated
+  packed consumption, Next 16, Svelte 5, and pnpm/Turborepo fixtures. The
+  Chromium Workbench interaction replay is the one pending release leg.
 - A disposable migration of Scatter's real design-system package also builds,
   checks for drift, and type-checks as a consumer. The real Scatter checkout was
   not modified.
@@ -35,7 +38,7 @@ Read these in order:
    Workbench and build diagnostics.
 6. [Migration guide](./v05-migration.md) — the intentional breaking changes.
 
-The generated declarations total 909 lines in the reference package, split into
+The generated declarations total 995 lines in the reference package, split into
 five focused entrypoints. Ordinary component code imports `./tokens` and/or
 `./typography`; it does not import a 4,200-line resolved-system object.
 
@@ -58,6 +61,9 @@ export type NetworkColor = ColorIdentityIn<'network'>;
 
 colorVariable('network-ethereum', 'lo-x'); // --clr-network-ethereum-a-lo-x
 colorRampStyle('pri', '--button-color');
+gapVariable('base'); // --gap
+motionVariable('hover', 'hi'); // accepted only when hover authors hi
+boxShadowVariable('elevation', 'max');
 ```
 
 Invalid project-invented colors, group members, typography roles, sizes,
@@ -81,13 +87,17 @@ The required authored migration is deliberately small:
    `project.runtime.colorThemes`;
 4. move typography's old `base + variants` size data into `sizes`, remove
    `displayOrder`, and declare each role's inherited default `weight`;
-5. rename Motion's authored container from `recipes` to `composites`;
-6. enable the compact `tokens` contract, disable the detailed `system` contract,
+5. add the unsuffixed `base` position to Gap and Border radius;
+6. rename Motion's authored container from `recipes` to `composites`, then
+   replace ordered Motion/Shadow `variants` with fixed `range` data;
+7. enable the compact `tokens` contract, disable the detailed `system` contract,
    and replace the package export `./system` with `./tokens`.
 
-No visual values were recalibrated in that proof. Scatter's current palette,
-P3-capable OKLCH CSS path, modes, fonts, typography tuples, motion, and shadows
-were preserved while only their v0.5 structure changed.
+Scatter's palette, P3-capable OKLCH CSS path, modes, fonts, typography tuples,
+motion, and shadow values were preserved. Gap and Border radius deliberately
+adopt the five-position mapping `min → sp-min`, `s → sp-1`, `base → sp-2`,
+`l → sp-3`, `max → sp-4`; that visible recalibration needs application review
+before a production migration.
 
 ## Automated evidence
 
@@ -113,13 +123,16 @@ The packed-browser test also guards two public-boundary regressions caught durin
 this pass: core declarations no longer leak Culori's ambient types, and generated
 runtime contracts preserve `non` as literal `0`.
 
+The foundation passed the complete gate before the semantic-range batch. After
+that batch, every leg except the Chromium interaction replay has passed again;
+the current Codex app browser policy rejected localhost access, so that leg is
+recorded as pending rather than silently claimed.
+
 ## Deliberate deferrals
 
 These are not half-implemented:
 
 - generic multi-axis authoring and collision resolution;
-- formal ordered-range grammar for Motion and Shadow beyond the v0.5 composite
-  terminology correction;
 - partial runtime-theme payload inheritance;
 - generic grouping controls outside Color without a real grouping-level case;
 - WCAG contrast diagnostics alongside the existing OKLCH-L constraint;

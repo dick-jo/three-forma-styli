@@ -172,13 +172,13 @@ interface GapMode {
 	name: string;
 	isDefault?: boolean;
 	tokens: {
-		unit: string;
+		unit?: string; // Must match the referenced spacing unit when present
 		spacingMode: string; // Reference to spacing mode for resolution
-		min: number | 'min'; // Literal value or reference to sp-min
-		s: number | 'min'; // Literal value or reference to sp-{n}
+		min: number | 'min'; // Reference to sp-min or sp-{n}
+		s: number | 'min';
+		base: number | 'min'; // Emits unsuffixed --gap
 		l: number | 'min';
 		max: number | 'min';
-		// Extensible: user can add more gap tokens
 	};
 }
 ```
@@ -194,8 +194,9 @@ interface GapMode {
 ```css
 --gap-min: 4px;
 --gap-s: 8px;
---gap-l: 16px;
---gap-max: 24px;
+--gap: 16px;
+--gap-l: 24px;
+--gap-max: 32px;
 ```
 
 ---
@@ -342,16 +343,15 @@ motion: {
   composites: {
     hover: {
       base: { duration: 2, easing: "standard" },
-      variants: {
+		range: {
         min: { duration: "min" },
         lo: { duration: 1 },
         hi: { duration: 3 },
         max: { duration: 4 },
       },
-      displayOrder: ["min", "lo", "base", "hi", "max"],
-      reducedMotion: {
-        base: { duration: 0, delay: 0 },
-        variants: {
+		reducedMotion: {
+			base: { duration: 0, delay: 0 },
+			range: {
           max: "preserve",
         },
       },
@@ -360,12 +360,13 @@ motion: {
 }
 ```
 
-Composite, variant, and easing names are entirely author-defined. Duration numbers
+Composite and easing identities are author-defined. The Strength Range uses the
+fixed sparse `min / lo / base / hi / max` grammar. Duration numbers
 reference the default time scale; `{ scale: "ambient", step: 2 }` explicitly
-references another scale. Variants inherit omitted easing and delay decisions
+references another scale. Range positions inherit omitted easing and delay decisions
 from their base. `reducedMotion` is mandatory: `"preserve"` records essential
 motion explicitly, while an object supplies a reduced base inherited by every
-variant. A variant-level `"preserve"` opts that one variant back into its
+authored position. A position-level `"preserve"` opts that position back into its
 original tuple.
 
 This follows the platform definition: `prefers-reduced-motion` asks authors to
@@ -427,7 +428,7 @@ shadows: {
           color: { color: "shadow", alpha: "min" },
         },
       ],
-      variants: {
+		range: {
         max: [/* complete ordered layers */],
       },
     },
@@ -445,7 +446,8 @@ shadows: {
 The resulting variables are `--shadow-box-elevation`,
 `--shadow-box-elevation-max`, and `--shadow-text-glow`. Semantic color
 references point at the generated color/alpha variables and therefore follow
-color modes. Core assigns no meaning to `elevation`, `glow`, or variant names.
+color modes. Core assigns no meaning to `elevation` or `glow`; range positions
+are the fixed sparse `min / lo / base / hi / max` grammar.
 
 `deriveShadowRange()` only interpolates compatible geometry. Anchors must have
 the same ordered layer count, paired layers must agree on inset state, and

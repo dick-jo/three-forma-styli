@@ -52,6 +52,12 @@ Gap and border-radius values reference an actual spacing primitive: `"min"` or a
 integer from `1` through the selected spacing mode's range. An explicit
 `spacingMode` must exist. Omitting it still follows the documented resolution:
 same-named spacing mode when available, otherwise the spacing default.
+Their `min / s / base / l / max` values must resolve in strictly increasing
+order.
+
+Motion and Shadow use the sparse `min / lo / base / hi / max` Strength Range.
+`lo` requires `min`; `hi` requires `max`. Reduced Motion may override only
+positions authored by the standard composite.
 
 Typography size composites reference a generated atomic font-size step and
 resolve a final role-local weight. Prepared fonts prove requested physical

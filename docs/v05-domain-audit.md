@@ -1,20 +1,23 @@
 # v0.5 domain audit: spacing, gap, borders, time, motion, and shadows
 
+Status: the validated Scale/Range corrections in this audit are implemented on
+`codex/v05-foundation`. Generic Axes remain deliberately separate.
+
 This audit separates proven behaviour from legacy source shape. It deliberately
 does not retrofit the deferred generic-axis model or rename public fields without
 an explicit workshop verdict.
 
 ## Executive status
 
-| Domain        | Keep now                                                                    | Correct before v0.5 migration                                      | Defer behind an explicit verdict                             |
-| ------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------ |
-| Spacing       | multiplicative atomic scale, `min` boundary                                 | exact input validation; ordered-scale and stable-identity checks   | shared `size` axis source shape                              |
-| Gap           | references to Spacing; compact semantic choices                             | reject misleading unit conversion; validate ordered resolved range | final range vocabulary and automatic axis following          |
-| Border radius | references to Spacing; compact semantic choices                             | same unit and ordering issues as Gap                               | final range vocabulary and automatic axis following          |
-| Border width  | one deliberate scalar in the common case                                    | stop requiring duplicate unchanged modes                           | optional axis overrides when width genuinely changes         |
-| Time          | simultaneous named scales; references consumed by Motion                    | require CSS time units and a genuinely ordered atomic scale        | whether numerical step identities remain the lasting grammar |
-| Motion        | property-agnostic composites, easing references, explicit reduced behaviour | distinguish ordered ranges from categorical variants               | exact range vocabulary and derivation helper                 |
-| Shadow        | ordered multi-layer composites and typed Color/Alpha references             | distinguish ordered ranges from categorical variants               | exact range vocabulary and derivation helper contract        |
+| Domain        | Keep now                                                               | Correct before v0.5 migration                                    | Defer behind an explicit verdict                             |
+| ------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------ |
+| Spacing       | multiplicative atomic scale, `min` boundary                            | exact input validation; ordered-scale and stable-identity checks | shared `size` axis source shape                              |
+| Gap           | references to Spacing; five-position Size Range                        | implemented                                                      | automatic axis following                                     |
+| Border radius | references to Spacing; five-position Size Range                        | implemented                                                      | automatic axis following                                     |
+| Border width  | one deliberate scalar in the common case                               | stop requiring duplicate unchanged modes                         | optional axis overrides when width genuinely changes         |
+| Time          | simultaneous named scales; references consumed by Motion               | require CSS time units and a genuinely ordered atomic scale      | whether numerical step identities remain the lasting grammar |
+| Motion        | property-agnostic composites, easing references, fixed Strength Range  | implemented                                                      | optional derivation helper                                   |
+| Shadow        | ordered multi-layer composites, typed references, fixed Strength Range | implemented                                                      | categorical variants only after a real case                  |
 
 ## Cross-domain finding: today has categories, not axes
 
@@ -74,11 +77,10 @@ machinery.
 - Reference metadata preserves both the semantic choice and resolved value.
 - Their small semantic ranges prevent arbitrary one-off values in consumers.
 
-### Concrete gaps
+### Resolved gaps
 
-- The fixed range is `min / s / l / max`, with no unsuffixed `base`. This may be
-  an intentional compact contract, but it has not yet been reconciled against
-  the ratified Range grammar used by Typography.
+- The fixed range is now `min / s / base / l / max`, matching the semantic
+  Size Range grammar. `base` emits unsuffixed `--gap` or `--bdr`.
 - Every Size mode repeats the same mapping merely to follow a corresponding
   Spacing mode.
 - `spacingMode` selection falls back through matching names and then the default.
@@ -90,10 +92,10 @@ machinery.
   absolute-value escape hatch.
 - Resolved `min / s / l / max` values are not checked to be strictly ordered.
 
-### Recommendation
+### Implemented decision
 
-Preserve the four public CSS identities until the range-vocabulary verdict.
-Remove the misleading unit relabelling. Make ordered resolution mandatory. In
+The misleading unit relabelling is rejected and ordered resolution is
+mandatory. Existing four-position systems must recalibrate explicitly. In
 the eventual Axis model, an unchanged Gap/Radius mapping should be authored once
 and follow the active Spacing mode automatically; only a genuinely different
 mapping should require an override.
@@ -146,7 +148,7 @@ positive base, and `0 <= min < base`. Keep literal zero as a Motion policy value
 not an atomic Time scale. Defer changing numerical step identities until a real
 consumer demonstrates that another fixed vocabulary is better.
 
-## Motion workshop boundary
+## Motion
 
 The conceptual core is strong:
 
@@ -155,27 +157,13 @@ The conceptual core is strong:
 - named easings are portable to CSS and JavaScript engines;
 - every composite makes a deliberate Reduced Motion decision.
 
-The unresolved mismatch is structural: stock `min / lo / base / hi / max`
-choices are ordered strengths, but the public field calls them `variants`.
-Under the ratified grammar they are a Range, while a true Variant is categorical
-and may change several coupled decisions.
+The fixed sparse `min / lo / base / hi / max` Range is implemented. `base` is
+required and unsuffixed. Reduced Motion retains explicit inheritance and may
+override or preserve each authored position; it cannot add positions absent
+from the standard range. Categorical variants and easing interpolation are not
+part of v0.5.
 
-The next workshop must decide:
-
-1. whether every Motion identity owns the fixed sparse range
-   `min / lo / base / hi / max`;
-2. whether `base` is required and unsuffixed, matching Typography and Shadow;
-3. whether derivation interpolates only duration, or may interpolate Bézier
-   control points and delay;
-4. whether categorical variants are needed in v0.5 at all;
-5. whether Reduced Motion overrides the base and range positions independently,
-   or continues inheriting as it does today.
-
-Recommendation: formalise the ordered Range; retain current explicit Reduced
-Motion inheritance; interpolate duration only by default; require explicit
-easing choices because interpolated curves are rarely meaningful design intent.
-
-## Shadow workshop boundary
+## Shadow
 
 The conceptual core is also strong:
 
@@ -184,32 +172,17 @@ The conceptual core is also strong:
 - colors and Alpha positions are semantic References;
 - the helper refuses to invent layer pairing, inset state, or color transitions.
 
-Again, stock `min / lo / base / hi / max` choices are a Range currently stored
-under `variants`. `deriveShadowRange()` already exposes the real concept while
-returning the older field shape.
-
-The next workshop must decide:
-
-1. whether every Shadow identity owns the same fixed sparse range;
-2. whether sparse authoring follows the same endpoint rules as Typography;
-3. whether Box and Text share the range grammar while retaining different layer
-   grammars;
-4. whether categorical Shadow variants have a real use case beyond distinct
-   Shadow identities;
-5. whether interpolation remains authoring sugar whose complete resolved layers
-   appear in evidence and Workbench.
-
-Recommendation: promote the existing helper's Range concept into the source and
-contract; keep Box/Text separate; keep interpolation optional and inspectable;
-do not add categorical variants until a real coupled alternative requires one.
+Box and Text share the fixed sparse `min / lo / base / hi / max` Range while
+retaining distinct layer grammars. `deriveShadowRange()` is optional authoring
+sugar and returns the foundational Range shape; complete resolved layers appear
+in contracts and Workbench. Categorical variants are not part of v0.5.
 
 ## Safe implementation sequence
 
-1. Add exact-object and ordered-scale validation without changing output names.
-2. Resolve the Gap/Radius four-position range verdict.
-3. Resolve Motion and Shadow Range vocabulary together.
-4. Change authored source and generated contracts with a migration guide and
-   golden output fixtures.
+1. Done: add exact-object and ordered-scale validation.
+2. Done: resolve Gap/Radius as a five-position Size Range.
+3. Done: resolve Motion and Shadow as five-position Strength Ranges.
+4. Done: change source, contracts, migration guide, stock theme and fixtures.
 5. Implement shared Axes separately; do not hide them inside this domain cleanup.
 6. Rebuild the stock example and exact Scatter review workspace after each
    public change.
