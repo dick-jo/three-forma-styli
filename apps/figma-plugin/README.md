@@ -1,4 +1,10 @@
-# TFS Token Sync — reference Figma plugin
+# TFS Token Sync — preserved reference prototype
+
+> **Dormant WIP:** this branch preserves a useful proof and its product brief;
+> it is not part of the v0.5 core release, is not published, and is not a
+> release-gating fixture. Reconcile its input plan with the final v0.5 IR before
+> resuming implementation. The current harness also refers to local proof data
+> that was never committed, so `pnpm verify` is not yet self-contained.
 
 Applies a three-forma-styli `tokens.dtcg.json` to a Figma file: variables, text
 styles and effect styles in one pass.
