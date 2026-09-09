@@ -143,12 +143,11 @@ observation record names:
 - resolved face;
 - inline advance and constrained line count;
 - block height and following-sibling position;
-- delayed-font-swap CLS;
 - whether the adjusted result improves on the unadjusted result.
 
-Suggested comparison thresholds are stable role-default line counts, block-height delta no greater than
-1 CSS pixel, baseline delta no greater than 0.5 CSS pixel, and controlled swap CLS no greater than
-0.001. Those numbers are review policy, not hidden build-time truth.
+These observations support manual typography review. TFS does not define an
+application CLS budget, cache-loading test or build-time approval threshold;
+those depend on a real consumer's loading and layout policy.
 
 ## Deliberate deferrals
 

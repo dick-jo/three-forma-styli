@@ -1,0 +1,13 @@
+{
+  "name": "TFS Token Sync",
+  "id": "tfs-token-sync-canary",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["none"],
+    "reasoning": "Tokens are supplied by local file upload; the plugin never makes network requests."
+  }
+}

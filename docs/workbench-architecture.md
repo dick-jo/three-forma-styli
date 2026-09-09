@@ -227,53 +227,25 @@ Controls may update the URL when values are serializable, following Storybook's
 useful args/permalink idea without adopting its component-story model.
 
 The compiler expands each case's capture policy into
-`generated/review/captures.json`. Every state contains a stable screenshot ID,
-exact permalink, viewport dimensions, and resolved color/size modes. The plan
-always includes the whole-system overview; domain policies then avoid a
-meaningless full Cartesian product (for example, a typography case captures its
-own size mode against the default color mode, while shadows exercise every
-color mode).
+`generated/review/captures.json`. Despite its historical filename, this is
+review-state metadata rather than a screenshot system. Every state contains a
+stable ID, exact permalink, viewport dimensions, and resolved color/size modes.
+The plan always includes the whole-system overview; domain policies then avoid
+a meaningless full Cartesian product.
 
-The output is deliberately runner-neutral. A project can opt into Playwright
-baselines without importing the Workbench source application:
-
-```ts
-import { readFile } from 'node:fs/promises';
-import { test, expect } from '@playwright/test';
-
-const plan = JSON.parse(await readFile('generated/review/captures.json', 'utf8'));
-
-for (const state of plan.states) {
-	test(state.id, async ({ page }) => {
-		await page.setViewportSize(state.viewport);
-		await page.goto(`/review/${state.url.slice(2)}`);
-		await page.locator('html[data-tfs-workbench-ready="true"]').waitFor();
-		await expect(page).toHaveScreenshot(`${state.id}.png`);
-	});
-}
-```
-
-TFS's packed-consumer integration suite consumes the same generated states in
-real Chromium and verifies their viewport, permalink, case, and modes. A future
-dedicated `tfs review test` may provide convenience orchestration, but it must
-not change this portable data boundary. A project-owned runner should verify:
+TFS's manual release verification consumes representative generated states in
+real Chromium and verifies their viewport, permalink, case, and modes. It may
+also verify:
 
 - page and font readiness;
 - no browser errors or warnings;
 - expected computed CSS and mode selectors;
 - stable DOM/accessibility invariants;
-- selected visual screenshots;
 - interaction behavior for reset, draft, modes, and comparison.
 
-Visual baselines are opt-in and project-owned. Screenshot capture must pin
-browser version, viewport, media, animation state, fonts, and operating
-environment. Playwright explicitly warns that host OS, hardware, settings and
-browser versions affect rendered pixels, so arbitrary developer-machine
-screenshots cannot be treated as portable truth.
-
-Baseline updates are therefore an explicit project review operation. TFS never
-silently creates, repairs, or accepts screenshot changes during `build` or
-`check`.
+TFS does not create, compare or approve screenshot baselines. Visual judgement
+belongs in the manual Workbench review; an application may adopt its own visual
+testing only when it has a concrete, maintained use case.
 
 Wide-gamut correctness additionally requires declaration/computed-style tests:
 ordinary screenshot pipelines are not sufficient proof that P3 chroma survived.
@@ -356,9 +328,9 @@ foundation does not prevent a carefully scoped authoring server later.
 
 ### Automation
 
-- `tfs review serve` and `tfs review test`;
-- manifest-driven browser smoke/interaction tests;
-- opt-in pinned screenshot baselines and update workflow;
+- `tfs review serve`;
+- manual-release browser smoke/interaction tests;
+- reconsider whether the legacy review-state plan has a maintained consumer;
 - accessible workbench UI and focused sample diagnostics.
 
 ### Extensions

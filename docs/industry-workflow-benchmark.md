@@ -36,20 +36,17 @@ component stories:
   a versioned, framework-neutral contract;
 - `tfs review serve` gives it a normal localhost browser boundary;
 - draft edits remain overlays until exported as a source-aware agent handoff;
-- packed release tests execute a generated design-system package and strict
-  runtime theme in Chromium;
-- the same neutral generated package is installed from a real tarball and
-  compiled by a production Next.js build, rather than relying on one reference
-  consumer's framework proof;
+- manual release verification executes a generated design-system package and
+  strict runtime theme in Chromium;
 - browser binaries and Playwright remain repository/release tooling, outside all
   published TFS and generated design-system packages.
 
-Future visual checks should grow from named Workbench cases, not from a parallel
-set of test-only HTML fixtures.
+Any future visual automation requires a concrete maintained consumer. Manual
+review continues to use the named Workbench cases rather than test-only HTML
+fixtures.
 
-`pnpm check:integration` performs the full browser plus framework proof.
-`pnpm check:frameworks` is the non-browser Next.js proof for environments where
-Chromium is intentionally unavailable.
+`pnpm check:browser` performs the packed neutral-browser and Workbench smoke. It
+is release verification, not an ordinary pull-request requirement.
 
 Reference: [Storybook UI testing](https://storybook.js.org/docs/writing-tests/index).
 
@@ -87,14 +84,9 @@ outputs but does not edit a monorepo's task graph:
 - font conversion is not cacheable until source bytes plus exact Python,
   FontTools, and Brotli identity participate in the key;
 - `--dry-run --json` makes the TFS artifact graph inspectable beside the host
-  task graph.
-- a disposable pnpm/Turborepo fixture installs the packed TFS toolchain into a
-  generated workspace package, runs ordinary package `build`/`check` tasks, and
-  rejects both output mutation and compiler/CLI leakage into an application
-  production dependency graph.
-
-`pnpm check:monorepo` runs that proof alone. `pnpm check:integration` composes it
-with the packed Next.js and Chromium proofs.
+  task graph;
+- each host repository owns its actual task graph and integration proof. TFS
+  does not simulate a synthetic monorepo on every change.
 
 References: [Turborepo caching](https://turborepo.dev/docs/crafting-your-repository/caching),
 [Turborepo dry runs](https://turborepo.dev/docs/reference/run#--dry--dry-run).

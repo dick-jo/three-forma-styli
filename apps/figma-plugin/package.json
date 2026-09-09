@@ -1,0 +1,9 @@
+{
+	"name": "@three-forma-styli/figma-plugin",
+	"private": true,
+	"description": "Reference Figma plugin that applies a TFS DTCG token file as variables, text styles and effect styles",
+	"type": "commonjs",
+	"scripts": {
+		"verify": "node harness.js"
+	}
+}

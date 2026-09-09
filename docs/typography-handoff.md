@@ -63,9 +63,10 @@ holistic project and does not replace `examples/project/generated`.
 
 ## Verification snapshot — 22 July 2026
 
-- `pnpm check:release`: 169 core tests, 63 CLI tests, both type suites, zero
-  Svelte diagnostics, every workspace build, and the isolated packed-consumer
-  test passed.
+- `pnpm check:release`: the core and CLI suites, both type suites, Workbench
+  diagnostics, every workspace build, the isolated packed-consumer test and the
+  pinned-browser Workbench smoke passed. Exact test counts are intentionally not
+  treated as a release contract.
 - `pnpm audit --prod --audit-level=moderate`: no known vulnerabilities.
 - Core, themes and CLI tarball dry-runs contained their intended declarations,
   executable and exports.

@@ -11,27 +11,23 @@ not consume the CLI or themes package at runtime.
 
 ## Current release state
 
-`0.3.0` is published under both `latest` and `next`. The npm publisher is
-`three___`. The release added the standalone compiler, generated workspace
-package layout, runtime theme contract, semantic typography, fonts, motion,
-shadows, and unified Workbench.
+`0.4.0` is the current coordinated package release. Normal pull requests prove
+the deterministic source, type, package and generated-artifact contracts on one
+supported Linux/Node configuration. Broader environment and browser rehearsal
+is intentionally kept out of the required pull-request path.
 
-The next release is `0.4.0`. It fixes the typed programmatic project boundary
-needed by monorepo-owned design-system authoring and adds opt-in, namespaced
-physical CSS filenames. Before publishing it:
+Before publishing another version:
 
-- [ ] Merge the reviewed toolkit pull request to `master`.
-- [ ] Confirm every Linux/Windows/FontTools/browser-consumer check is green for
-      the exact merge commit.
+- [ ] Merge the reviewed change to `master`.
+- [ ] Manually dispatch the **Release verification** workflow for the exact
+      merge commit and review every job.
 - [ ] Run `pnpm release:version` from clean `master` and review the coordinated
       package/changelog/lockfile diff.
-- [ ] Run the complete local release, packed-consumer, browser, font-conversion,
-      and production dependency audit gates.
-- [ ] Publish `0.4.0` under `next`, install that exact version in the Scatter
-      integration branch, and privately regenerate its design-system package.
-- [ ] Promote `0.4.0` to `latest` only after Scatter's automated integration
-      checks pass. Scatter's ordinary CI still observes its configured
-      minimum-release-age policy.
+- [ ] Publish under `next` when a production canary is warranted, install that
+      exact version in Scatter, and explicitly regenerate its design-system
+      package.
+- [ ] Promote to `latest` only after Scatter's owned deterministic checks and
+      manual product review pass.
 
 ## Safe release sequence
 
@@ -41,11 +37,14 @@ physical CSS filenames. Before publishing it:
    `pnpm release:version`, and review every version, changelog and lockfile change.
    Commit and merge that release-preparation diff before publishing.
 3. Run `npm whoami` and confirm the account can publish the scope.
-4. Run `pnpm install --frozen-lockfile`, `pnpm check:release`,
-   `pnpm check:browser`, and `pnpm audit --prod --audit-level=moderate`.
-   `check:release` installs all four packed artifacts into a clean temporary
-   consumer and checks the import API, public declarations through strict
-   TypeScript compilation, and the executable.
+4. Manually dispatch the **Release verification** GitHub Actions workflow for
+   the exact release commit. For a local equivalent, run
+   `pnpm install --frozen-lockfile` and `pnpm check:release`.
+   `check:release` builds and checks the workspace, installs all four packed
+   artifacts into a clean temporary consumer, checks the import API, public
+   declarations and executable, then exercises the static Workbench in pinned
+   Chromium. The separately reported release workflow also rehearses Node 22,
+   Windows and optional FontTools conversion.
 5. Review each package listed by `pnpm exec changeset status --verbose`. The
    release gate already packs every package and rejects leaked `workspace:`
    protocols or incompatible public APIs.
@@ -67,8 +66,9 @@ Do not use plain `npm publish` while manifests contain `workspace:` ranges.
 ## Recommended production canary
 
 For changes that can affect generated CSS or runtime color conversion, publish
-with `--tag next`, install that exact version in `~/project-local/splinter`, run
-its checks and visual QA, and only then promote the version:
+with `--tag next`, install that exact version in Scatter, explicitly regenerate
+its owned design-system output, run its deterministic checks and perform manual
+visual QA, and only then promote the version:
 
 ```bash
 pnpm exec changeset publish --tag next
@@ -79,6 +79,8 @@ npm dist-tag add @three-forma-styli/cli@<version> latest
 ```
 
 In Scatter, update the exact private `@repo/design-system` authoring dependency,
-privately regenerate its owned `generated/` tree, and run the package,
-application, browser, and final visual gates. Never treat a successful package
-publish as proof that generated CSS is visually unchanged.
+privately regenerate its owned `generated/` tree, and run its package and
+application checks plus final manual visual review. Browser-performance concerns
+such as layout shift and font loading remain product concerns owned by Scatter;
+they are not implied by the TFS release workflow. Never treat a successful
+package publish as proof that generated CSS is visually unchanged.

@@ -4,6 +4,31 @@ This is the persistent checklist for the July 2026 TFS, Scatter design-system,
 and eventual Scatter application rollout. It records approved direction and
 remaining work so decisions do not depend on one chat transcript.
 
+## START HERE — next version (added 2026-07-28)
+
+The mobilisation plan for the next TFS version is **`v05-blueprint.md`** (this
+folder). Read it before picking up work. It carries the product thesis, two
+architecture diagrams, seven ordered workstreams with file:line references, an
+explicit "do not do these" list, and a definition of done.
+
+Supporting documents from the same external review:
+
+- `../audit-2026-07-28-external.md` — full read-only audit. Includes a
+  "genuinely good — do not fix these" list, recorded so a fresh agent does not
+  churn what already works.
+- `../decision-ledger-vocabulary.md` — ratified vocabulary rulings, governed by
+  the **grammar hard-typed / vocabulary open** split.
+- `../figma-plugin-brief.md` — brief for a first-party Figma plugin, with a
+  working reference implementation at `apps/figma-plugin/`.
+
+Headline finding: `validateLuminance` has exactly one caller
+(`packages/core/src/runtime/theme.ts:220`). The authored design system is never
+constraint-checked at build time — only end-user runtime themes are. The flagship
+guarantee is inverted, and fixing it is wiring rather than new logic.
+
+This document remains the standing approved direction and decision log; the
+blueprint does not supersede it.
+
 ## Approved direction
 
 - Preserve TFS's opinionated, minimal-input design-system philosophy. Scatter is
@@ -182,10 +207,8 @@ reference evidence, not hardcoded policy.
       entrypoint and explicit labs/artifacts, not a singular typography specimen.
 - [x] Add packed-package Chromium smoke/interaction verification for loading,
       modes, calibration edits, scoped reset and undo.
-- [ ] Add optional
-      project-owned screenshots in a pinned rendering environment. The
-      framework-neutral `review/captures.json` state plan and real Chromium
-      consumption are complete; a checked-in consumer baseline remains opt-in.
+- [ ] Reassess whether the legacy `review/captures.json` state plan has a real
+      maintained consumer before expanding or promoting it.
 
 ## Universal product boundary
 
@@ -196,12 +219,10 @@ reference evidence, not hardcoded policy.
 - [x] Split the Workbench shell from domain rendering, typography measurement
       and calibration controls so application orchestration does not become a
       domain-logic monolith.
-- [x] Add maintained minimal, editorial, display, Vite, Next.js, workspace and
-      runtime-theme fixtures to the release matrix. Scatter may exercise them,
-      but is not their only implementation.
-- [x] Add explicit framework-neutral review-runner output so pinned screenshot
-      projects can enumerate the same versioned cases without importing the
-      Workbench source application.
+- [x] Add maintained minimal, editorial, display, Vite and runtime-theme
+      fixtures. Real frameworks and monorepos own their integration proof.
+- [x] Retain the existing review-state metadata for compatibility without
+      treating it as a screenshot runner or required consumer workflow.
 - [x] Make fallback evidence fail closed unless both the authored primary and
       adjusted fallback resolve to matching loaded browser faces. Cover a
       deliberately nonexistent primary face in the packed Chromium gate.
@@ -220,8 +241,8 @@ reference evidence, not hardcoded policy.
       accident.
 - [ ] Represent built-in themes by generated keys/metadata and static selectors;
       preserve runtime collection-owner themes.
-- [ ] Test real-page cold-cache font loading, fallback reflow, CLS, P3 colour,
-      native/custom themes, and independent size modes.
+- [ ] Review P3 colour, native/custom themes and independent size modes in the
+      real application. Loading performance remains application-owned.
 - [x] Build and trial Scatter's local `<Text />` primitive from generated CSS
       Module and TypeScript contracts.
 - [ ] Perform the broader typography migration only after representative visual

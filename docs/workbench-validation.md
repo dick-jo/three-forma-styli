@@ -64,9 +64,11 @@ source model.
 
 Still planned:
 
-- project-owned pinned screenshot baselines;
 - structured motion/time-reference editing;
 - color relationship, gamut and luminance-constraint diagnostics.
+
+TFS does not prescribe screenshot baselines. The Workbench remains the manual
+visual review surface.
 
 Reduced-motion review is implemented. Motion cases switch between standard and
 reduced resolved tuples, show whether reduced behavior is preserved or

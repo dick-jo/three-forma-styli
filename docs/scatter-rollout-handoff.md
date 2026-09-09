@@ -149,13 +149,12 @@ network conventions into core based on one consumer.
       logos or mode attributes.
 - [x] Exactly the five declared core colors and their alpha schedule are
       emitted by the latest TFS runtime contract.
-- [ ] Complete the separate cold-cache font loading, adjusted-fallback and CLS
-      review as part of the full typography replacement.
+- Application loading performance remains a Scatter concern and is not a TFS
+  release or integration gate.
 - [x] No compiler, FontTools, prompt, Svelte or Workbench dependency enters the
       application production graph.
-- [x] TFS packed-release, production Next 16/Svelte 5/Turborepo/Chromium gates,
-      Scatter theme tests, strict type-check and the Scatter production build
-      pass.
+- [x] TFS deterministic and manual release checks, Scatter theme tests, strict
+      type-check and the Scatter production build pass.
 
 ## Release handoff
 
