@@ -1,4 +1,10 @@
-import { ALPHA_POSITIONS, LO_HI_POSITIONS, PREFIXES as P, S_L_POSITIONS } from '../const.js';
+import {
+	ALPHA_POSITIONS,
+	LO_HI_POSITIONS,
+	PREFIXES as P,
+	ROLE_SIZE_POSITIONS,
+	S_L_POSITIONS,
+} from '../const.js';
 import { formatOklch } from '../runtime/oklch.js';
 import type { Easing, Layer, LayerRange, SpacingRef } from '../resolve/input.js';
 import type { ModalValues, ResolvedSystem } from '../resolve/index.js';
@@ -86,6 +92,12 @@ export function tokensFor(
 		const { unit, count, min, step } = values.spacing;
 		add(name(P.spacing, 'min'), length(min, unit));
 		for (let n = 1; n <= count; n++) add(name(P.spacing, n), length(step * n, unit));
+		for (const [rangeName, range] of Object.entries(input.spacing?.ranges ?? {})) {
+			for (const position of ROLE_SIZE_POSITIONS) {
+				const ref = range[position];
+				if (ref !== undefined) add(rowName(name(P.spacing, rangeName), position), spacingRef(ref));
+			}
+		}
 	}
 	if (values.gap)
 		for (const position of S_L_POSITIONS)

@@ -1640,6 +1640,110 @@
 			],
 			"variables": [
 				{
+					"name": "sp/ctl-h/min",
+					"type": "FLOAT",
+					"scopes": [
+						"WIDTH_HEIGHT",
+						"GAP"
+					],
+					"values": [
+						{
+							"alias": "sp/3"
+						}
+					]
+				},
+				{
+					"name": "sp/ctl-h/s",
+					"type": "FLOAT",
+					"scopes": [
+						"WIDTH_HEIGHT",
+						"GAP"
+					],
+					"values": [
+						{
+							"alias": "sp/4"
+						}
+					]
+				},
+				{
+					"name": "sp/ctl-h/base",
+					"type": "FLOAT",
+					"scopes": [
+						"WIDTH_HEIGHT",
+						"GAP"
+					],
+					"values": [
+						{
+							"alias": "sp/5"
+						}
+					]
+				},
+				{
+					"name": "sp/ctl-h/l",
+					"type": "FLOAT",
+					"scopes": [
+						"WIDTH_HEIGHT",
+						"GAP"
+					],
+					"values": [
+						{
+							"alias": "sp/6"
+						}
+					]
+				},
+				{
+					"name": "sp/ctl-h/max",
+					"type": "FLOAT",
+					"scopes": [
+						"WIDTH_HEIGHT",
+						"GAP"
+					],
+					"values": [
+						{
+							"alias": "sp/7"
+						}
+					]
+				},
+				{
+					"name": "sp/icon/s",
+					"type": "FLOAT",
+					"scopes": [
+						"WIDTH_HEIGHT",
+						"GAP"
+					],
+					"values": [
+						{
+							"alias": "sp/2"
+						}
+					]
+				},
+				{
+					"name": "sp/icon/base",
+					"type": "FLOAT",
+					"scopes": [
+						"WIDTH_HEIGHT",
+						"GAP"
+					],
+					"values": [
+						{
+							"alias": "sp/3"
+						}
+					]
+				},
+				{
+					"name": "sp/icon/l",
+					"type": "FLOAT",
+					"scopes": [
+						"WIDTH_HEIGHT",
+						"GAP"
+					],
+					"values": [
+						{
+							"alias": "sp/4"
+						}
+					]
+				},
+				{
 					"name": "gap/min",
 					"type": "FLOAT",
 					"scopes": [

@@ -12,6 +12,7 @@ import {
 	checkFinite,
 	checkIdentity,
 	checkPositiveInteger,
+	checkSizeShape,
 	checkUnit,
 	isFiniteNumber,
 } from './rules.js';
@@ -171,24 +172,7 @@ function checkRoleStructure(
 	}
 
 	const sizes = Object.keys(role.sizes);
-	for (const size of sizes) {
-		issues.check(
-			(ROLE_SIZE_POSITIONS as readonly string[]).includes(size),
-			`${path}.sizes.${size}`,
-			`is not a size position (min, s, base, l, max)`
-		);
-	}
-	issues.check(sizes.includes('base'), `${path}.sizes`, `needs base`);
-	issues.check(
-		!sizes.includes('s') || sizes.includes('min'),
-		`${path}.sizes.s`,
-		`needs min as well`
-	);
-	issues.check(
-		!sizes.includes('l') || sizes.includes('max'),
-		`${path}.sizes.l`,
-		`needs max as well`
-	);
+	checkSizeShape(issues, `${path}.sizes`, sizes);
 
 	checkModes(issues, path, role.modes, axes, (entry, entryPath) =>
 		allowedKeys(issues, entryPath, entry, ['sizes']).flatMap(() =>

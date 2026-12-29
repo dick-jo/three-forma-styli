@@ -2,6 +2,7 @@ import {
 	ALPHA_POSITIONS,
 	LO_HI_POSITIONS,
 	PREFIXES as P,
+	ROLE_SIZE_POSITIONS,
 	S_L_POSITIONS,
 	TEXT_CLASS_PREFIX,
 } from '../const.js';
@@ -33,7 +34,11 @@ export type WorkbenchData = {
 		readonly required: number;
 		readonly worst: string;
 	}[];
-	readonly spacing: { readonly min: string; readonly steps: readonly string[] } | null;
+	readonly spacing: {
+		readonly min: string;
+		readonly steps: readonly string[];
+		readonly ranges: readonly { readonly name: string; readonly tokens: readonly string[] }[];
+	} | null;
 	readonly gap: readonly string[];
 	readonly radius: readonly string[];
 	readonly width: string | null;
@@ -132,6 +137,12 @@ export function workbenchData(
 					steps: Array.from({ length: input.spacing.count }, (_, index) =>
 						name(P.spacing, index + 1)
 					),
+					ranges: Object.entries(input.spacing.ranges ?? {}).map(([rangeName, range]) => ({
+						name: rangeName,
+						tokens: ROLE_SIZE_POSITIONS.flatMap((position) =>
+							range[position] === undefined ? [] : [rowName(name(P.spacing, rangeName), position)]
+						),
+					})),
 				}
 			: null,
 		gap: input.gap ? S_L_POSITIONS.map((position) => name(P.gap, position)) : [],

@@ -1,55 +1,27 @@
 # Exploration: groupings, contracts and knobs
 
-Not decisions. Ideas under discussion, 2026-12-29. Rulings move to the Board.
+Ideas under discussion since 2026-12-29. Rulings move to the Board; this file keeps
+what is decided-but-unbuilt and what is still open.
 
-## Three tiers
+## Decided, built
 
-```
-KNOBS      few inputs           density · roundness · separation · tempo · palette · type
-CONTRACTS  per grouping         control row · surface padding/radius/edge · layer · state
-ATOMS      what exists today    spacing, radius, colour, type, shadow, time
-```
+- Light/dark axis is `scheme` (`data-scheme-mode`); "theme" means a whole skin.
+- **Control heights are a Spacing range** (`'ctl-h'` → `--sp-ctl-h-s` …), not a
+  "controls" kind. Generic named ranges of one scale; symmetric sizes; ranges live
+  with the scale they pick from. Path there: controls → gauge → rungs → semantic
+  range like Gap. Companions (padding, icon gap) were rejected: they vary by situation.
+- TFS owns kinds and laws; author owns names and values; standard theme owns defaults.
+  Built in only with a law or a derivation.
 
-Radical looks come from channels, not values: components wire every channel
-(fill, edge, shadow) every time; knobs switch channels on or off.
-Prior art: Radix Themes (`radius`, `scaling`, `panelBackground`), Material 3 schemes.
-Parked until the founder's Figma explorations come back.
+## Decided, not built
 
-## Groupings: what must line up with what
-
-| Grouping | Lines up with       | Examples                                   | Contract                                              |
-| -------- | ------------------- | ------------------------------------------ | ----------------------------------------------------- |
-| Marks    | the line of text    | checkbox, radio, switch, inline icon, dot  | sized from the line (`lh`, `cap`); first-line centred |
-| Controls | each other, inline  | button, input, select, segmented, icon btn | one row per size: height, padding, radius, text, icon |
-| Rows     | each other, stacked | menu item, option, table row, nav item     | row height (default: control height), padding         |
-| Surfaces | their nesting       | card, panel, popover, dialog, sheet        | padding, concentric radius, edge, fill                |
-| Layers   | z-order             | under, base, sticky, chrome                | z-index 0–12 by name; elevation travels with it       |
-| Layout   | the page            | sections, columns, prose                   | breakpoints, widths, gutters, section rhythm          |
-| States   | (across all)        | hover, pressed, selected, disabled, focus  | one state-layer model; one focus ring                 |
-
-### Controls: the size ladder
-
-A control size is a whole row, authored once, like a typography role size:
-
-```ts
-defineControls({
-	text: 'label', // sizes pair by position
-	sizes: {
-		s: { height: 3, paddingInline: 1, radius: 's', icon: 2, gap: 'min' },
-		base: { height: 4, paddingInline: 2, radius: 's', icon: 2, gap: 'min' },
-		l: { height: 5, paddingInline: 2, radius: 'l', icon: 3, gap: 's' },
-	},
-});
-// → --ctl-s-height, --ctl-height, --ctl-l-height, … (base unsuffixed, like role sizes)
-```
-
-Checks: height ≥ paired text line box + 2 × `--bdw`; height ≥ 24px (WCAG 2.5.8);
-strictly increasing heights; icon-only control is square (`height`).
-
-### Layers
-
-Native top layer (`<dialog>.showModal()`, `popover`) needs no z-index, so the
-ladder only covers in-flow stacking. Draft:
+- **Tiers in files:** `foundations/` (one property per position: colour, spacing,
+  border, shadow, layers, motion, type) and `roles/` (several properties per position:
+  `text.ts` with label/body, later surfaces), `layout/` later. Text roles move out of
+  `typography.ts`. References point down or sideways only.
+- **Layers** (approved values): `layers.ts` in foundations, explicit numbers checked
+  (`base` 0, strictly increasing, −1…12) → `--z-*`. Native top layer
+  (`<dialog>.showModal()`, `popover`) needs no z-index, so this covers in-flow only.
 
 | z   | Name   | Use                                  |
 | --- | ------ | ------------------------------------ |
@@ -61,9 +33,25 @@ ladder only covers in-flow stacking. Draft:
 | 6   | float  | anchored popups not in the top layer |
 | 12  | max    | dev overlays, skip link              |
 
-### States
+## Open
 
-One model for every interactive thing; ui-sdk / Base UI data attributes are the hooks.
+**Laws vs constraints** (parked by founder): law = objectively broken, build fails
+(text taller than its box, negative inner radius); constraint = optional authored
+judgment, warns (24px target size, luminance). Likely first law: listed text roles
+fit each control height, across every mode.
+
+**Groupings** by what they must line up with:
+
+| Grouping | Lines up with       | Examples                                  | Status                                            |
+| -------- | ------------------- | ----------------------------------------- | ------------------------------------------------- |
+| Marks    | the line of text    | checkbox, radio, switch, inline icon, dot | sized from `lh` / `cap`; wants a demo first       |
+| Controls | each other, inline  | button, input, select, chip, tag          | done: `ctl-h` range                               |
+| Rows     | each other, stacked | menu item, option, table row, nav item    | hazy: control height, or aligned to surface?      |
+| Surfaces | their nesting       | card, panel, popover, dialog, sheet       | role; concentric radius law; await designs        |
+| Layout   | the page            | sections, columns, prose                  | founder stewing; `section gap` an early candidate |
+| States   | (across all)        | hover, pressed, selected, disabled, focus | needs proposals and demos                         |
+
+Draft state model (ui-sdk data attributes are the hooks):
 
 | State    | Treatment                               | Draft token                               |
 | -------- | --------------------------------------- | ----------------------------------------- |
@@ -74,17 +62,13 @@ One model for every interactive thing; ui-sdk / Base UI data attributes are the 
 | focus    | ring outside the edge                   | `--focus-width`, `--focus-offset`, colour |
 | invalid  | edge takes the error colour             | a colour identity                         |
 
-```css
-[data-slot='button']:hover {
-	background: color-mix(in oklch, currentColor var(--state-hover), var(--ctl-fill));
-}
-```
+**Knobs** (parked until the founder's Figma explorations): density · roundness ·
+separation (border / shadow / tone) · tempo · palette · type. Radical looks come from
+channels, not values: components wire every channel; knobs switch channels on or off.
+Prior art: Radix Themes, Material 3 schemes.
 
-## Also open
+**Baked themes:** `themes: { alice, bob }` in one config; values only, anatomy
+checked; may change fonts (modes may not); one CSS per site.
 
-- **Baked themes:** `themes: { alice, bob }` in one config; values only, anatomy
-  checked; may change fonts (modes may not). Approved: light/dark axis is `scheme`.
-- **Breakpoints:** `@custom-media` emitted, expanded by Lightning CSS / postcss until
-  browsers ship it (Firefox flag only, Dec 2026); TS constants; modes switch at them.
-- **Figma:** founder designs heavily in Figma → "as typed" twins and the plugin's
-  first real sync are back in scope.
+**Breakpoints:** `@custom-media` emitted, expanded by Lightning CSS / postcss until
+browsers ship it (Firefox flag only, Dec 2026); TS constants; modes switch at them.

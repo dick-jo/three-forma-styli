@@ -15,6 +15,12 @@ beats general-purpose. Readable authoring files are the primary product.
   differences need a real design reason.
 - TFS does not know application components (Button, Text). Apps own components,
   HTML semantics and which mode is active.
+- **TFS owns kinds and their laws; the author owns names and values; the standard
+  theme owns the defaults** (the opinionated, orthodox way). A kind is built in only
+  if it has a law TFS can check or a value TFS can derive.
+- One property per position is a foundation (spacing, gap, a spacing range); several
+  properties per position is a role (text roles). Roles reference foundations, never
+  the reverse.
 - Invalid or ambiguous input fails; nothing is silently repaired.
 - Rebuilding must not change how an existing design looks: real values are ported
   as-is. Example numbers in tests and docs are illustrative.
@@ -41,16 +47,16 @@ identities are always allowed. No preset or alias registry.
 
 ### Position patterns
 
-| Positions                           | Used by                    | Completeness                                      |
-| ----------------------------------- | -------------------------- | ------------------------------------------------- |
-| `min / 1 / 2 / … / n`               | Spacing, Font size         | generated from inputs                             |
-| `min / s / l / max`                 | Gap, Radius                | all four                                          |
-| `min / lo / hi / max`               | Time, Shadow; role weights | all four; weights: endpoints, middles optional    |
-| `min / lo-x / lo / hi / hi-x / max` | Alpha                      | all six, plus fixed `non: 0`                      |
-| `min / s / base / l / max`          | Role sizes                 | `base` required; `s` needs `min`, `l` needs `max` |
+| Positions                           | Used by                    | Completeness                                         |
+| ----------------------------------- | -------------------------- | ---------------------------------------------------- |
+| `min / 1 / 2 / … / n`               | Spacing, Font size         | generated from inputs                                |
+| `min / s / l / max`                 | Gap, Radius                | all four                                             |
+| `min / lo / hi / max`               | Time, Shadow; role weights | all four; weights: endpoints, middles optional       |
+| `min / lo-x / lo / hi / hi-x / max` | Alpha                      | all six, plus fixed `non: 0`                         |
+| `min / s / base / l / max`          | Role sizes, Spacing ranges | `base` required; symmetric: `min` ⇔ `max`, `s` ⇔ `l` |
 
-Only role sizes have a `base` (emitted unsuffixed). Each pattern is defined once
-in code and reused by types, checks, output and Workbench.
+Only sized positions have a `base` (emitted unsuffixed). Each pattern is defined
+once in code and reused by types, checks, output and Workbench.
 
 ## Authoring conventions
 
@@ -148,6 +154,22 @@ defineGap({ min: 'min', s: 1, l: 3, max: 6 })                            // --ga
 - Gap positions reference Spacing (`'min'` or an existing number), strictly
   increasing, and follow Spacing through modes.
 - No `--sp-max`, unsuffixed `--sp`, or `--gap`.
+
+**Spacing ranges:** your own named ladders of Spacing positions.
+
+```ts
+defineSpacing({ ..., ranges: { 'ctl-h': { min: 3, s: 4, base: 5, l: 6, max: 7 } } })
+// → --sp-ctl-h-min, --sp-ctl-h-s, --sp-ctl-h, --sp-ctl-h-l, --sp-ctl-h-max
+```
+
+- TFS knows "a named range of Spacing positions"; the author names and shapes it.
+  The standard theme ships `ctl-h`: control heights shared by buttons, inputs and
+  selects, with chips and tags on the low rungs.
+- Sized positions, symmetric around `base`. References as Gap, strictly increasing.
+- Picks are fixed (modes cannot change them); values follow Spacing through modes.
+- **A range lives with the scale it picks from.** Anything that picks from more than
+  one scale is not a range.
+- Ranges are only as fine as the grid: 36px controls need a 4px step.
 
 ### Border (`border.ts`)
 

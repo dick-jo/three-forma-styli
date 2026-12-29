@@ -36,6 +36,9 @@ describe('figma.json', () => {
 	it('turns references into aliases, so they follow modes inside Figma', () => {
 		const base = data().collections.find((c) => c.name === 'base')!;
 		expect(base.variables.find((v) => v.name === 'gap/s')!.values).toEqual([{ alias: 'sp/1' }]);
+		expect(base.variables.find((v) => v.name === 'sp/ctl-h/base')!.values).toEqual([
+			{ alias: 'sp/5' },
+		]);
 		expect(base.variables.find((v) => v.name === 'bdw')!.values).toEqual([1]);
 	});
 

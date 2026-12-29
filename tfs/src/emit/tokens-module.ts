@@ -75,6 +75,7 @@ export function emitTokensTypes(resolved: ResolvedSystem, stacks: FontStacks = {
 		['AlphaPosition', union(['non', ...ALPHA_POSITIONS])],
 		['AlphaScale', union(Object.keys(input.alpha?.scales ?? {}))],
 		['SpacingPosition', union(input.spacing ? numbered(input.spacing.count) : [])],
+		['SpacingRange', union(Object.keys(input.spacing?.ranges ?? {}))],
 		['GapPosition', union(S_L_POSITIONS)],
 		['RadiusPosition', union(S_L_POSITIONS)],
 		['ShadowPosition', union(LO_HI_POSITIONS)],

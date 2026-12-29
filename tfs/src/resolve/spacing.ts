@@ -1,8 +1,14 @@
-import { S_L_POSITIONS } from '../const.js';
+import { ROLE_SIZE_POSITIONS, S_L_POSITIONS } from '../const.js';
 import type { SpacingRef, SystemInput } from './input.js';
 import type { Issues } from './issues.js';
 import { allowedKeys, checkModes, selectedEntries, type Selection } from './modes.js';
-import { checkFinite, checkPositiveInteger, checkUnit } from './rules.js';
+import {
+	checkFinite,
+	checkIdentity,
+	checkPositiveInteger,
+	checkSizeShape,
+	checkUnit,
+} from './rules.js';
 
 type SpacingInput = NonNullable<SystemInput['spacing']>;
 type RangeInput = NonNullable<SystemInput['gap']>;
@@ -29,6 +35,43 @@ export function checkSpacing(
 	checkModes(issues, 'spacing', spacing.modes, axes, (entry, path) =>
 		allowedKeys(issues, path, entry, ['min', 'step'])
 	);
+	for (const [name, range] of Object.entries(spacing.ranges ?? {})) {
+		checkSpacingRange(issues, `spacing.ranges.${name}`, name, range, spacing.count);
+	}
+}
+
+/**
+ * A named range: symmetric sizes, each `'min'` or an existing Spacing position,
+ * strictly increasing. Picks are fixed (count never changes), so one check covers
+ * every mode; values follow Spacing.
+ */
+function checkSpacingRange(
+	issues: Issues,
+	path: string,
+	name: string,
+	range: Readonly<Record<string, SpacingRef>>,
+	count: number
+): void {
+	checkIdentity(issues, path, name);
+	checkSizeShape(issues, path, Object.keys(range));
+	let previous = -1;
+	for (const position of ROLE_SIZE_POSITIONS) {
+		const ref = range[position];
+		if (ref === undefined) continue;
+		const valid = ref === 'min' || (Number.isInteger(ref) && ref >= 1 && ref <= count);
+		if (
+			!issues.check(
+				valid,
+				`${path}.${position}`,
+				`must be 'min' or a Spacing position 1–${count} (got ${String(ref)})`
+			)
+		) {
+			return;
+		}
+		const index = ref === 'min' ? 0 : ref;
+		issues.check(index > previous, `${path}.${position}`, `must point past the previous position`);
+		previous = index;
+	}
 }
 
 export function resolveSpacing(spacing: SpacingInput, selection: Selection): ResolvedSpacing {

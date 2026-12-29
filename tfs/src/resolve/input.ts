@@ -86,6 +86,7 @@ export type SystemInput = {
 		readonly min: number;
 		readonly step: number;
 		readonly count: number;
+		readonly ranges?: Readonly<Record<string, Readonly<Record<string, SpacingRef>>>>;
 		readonly modes?: Modes<{ readonly min?: number; readonly step?: number }>;
 	};
 	readonly gap?: Readonly<Record<string, SpacingRef>> & {

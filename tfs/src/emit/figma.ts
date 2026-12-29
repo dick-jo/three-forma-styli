@@ -1,4 +1,4 @@
-import { ALPHA_POSITIONS, LO_HI_POSITIONS, S_L_POSITIONS } from '../const.js';
+import { ALPHA_POSITIONS, LO_HI_POSITIONS, ROLE_SIZE_POSITIONS, S_L_POSITIONS } from '../const.js';
 import type { SpacingRef } from '../resolve/input.js';
 import type { ModalValues, ResolvedSystem } from '../resolve/index.js';
 import { TfsError } from '../resolve/issues.js';
@@ -133,6 +133,18 @@ function variableSpecs(resolved: ResolvedSystem): Spec[] {
 				scopes: ['WIDTH_HEIGHT', 'GAP'],
 				get: (v) => px(v.spacing!.step * n, v.spacing!.unit),
 			});
+		}
+		for (const [rangeName, range] of Object.entries(input.spacing.ranges ?? {})) {
+			for (const position of ROLE_SIZE_POSITIONS) {
+				const ref = range[position];
+				if (ref === undefined) continue;
+				specs.push({
+					name: `sp/${rangeName}/${position}`,
+					type: 'FLOAT',
+					scopes: ['WIDTH_HEIGHT', 'GAP'],
+					get: () => spacingRef(ref),
+				});
+			}
 		}
 	}
 	for (const position of input.gap ? S_L_POSITIONS : []) {

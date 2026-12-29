@@ -80,6 +80,13 @@ describe('tokens.css in a browser', () => {
 		expect(await read('s', 'bdr-max')).toBe('18px');
 	});
 
+	it('spacing ranges follow spacing; base is unsuffixed', async () => {
+		expect(await read('root', 'sp-ctl-h')).toBe('40px');
+		expect(await read('root', 'sp-ctl-h-min')).toBe('24px');
+		expect(await read('s', 'sp-ctl-h')).toBe('30px');
+		expect(await read('s-regular', 'sp-ctl-h')).toBe('40px');
+	});
+
 	it('a mode with no changes restores ordinary values inside another mode', async () => {
 		expect(await read('s-regular', 'gap-s')).toBe('8px');
 		expect(await read('light-dark', 'clr-pri')).toBe('oklch(0.7 0.16 285)');

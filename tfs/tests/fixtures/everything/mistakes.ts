@@ -29,6 +29,15 @@ defineSpacing({
 // @ts-expect-error `density` is not a registered axis.
 defineGap({ min: 'min', s: 1, l: 2, max: 3, modes: { density: { s: { max: 2 } } } });
 
+// ---- Spacing ranges: symmetric around base ----
+
+// @ts-expect-error `s` without `l`.
+defineSpacing({ unit: 'px', min: 4, step: 8, count: 12, ranges: { a: { s: 1, base: 2 } } });
+// @ts-expect-error `min` without `max`.
+defineSpacing({ unit: 'px', min: 4, step: 8, count: 12, ranges: { a: { min: 1, base: 2 } } });
+// @ts-expect-error no `base`.
+defineSpacing({ unit: 'px', min: 4, step: 8, count: 12, ranges: { a: { s: 1, l: 2 } } });
+
 defineFontSize({
 	unit: 'rem',
 	min: 0.625,

@@ -1,4 +1,4 @@
-import { LENGTH_UNITS } from '../const.js';
+import { LENGTH_UNITS, ROLE_SIZE_POSITIONS } from '../const.js';
 import type { Issues } from './issues.js';
 
 /** Identities become parts of CSS custom-property and class names. */
@@ -14,6 +14,32 @@ export function checkIdentity(issues: Issues, path: string, name: string): void 
 		path,
 		`"${name}" must be lowercase letters, digits and single hyphens, starting with a letter`
 	);
+}
+
+/**
+ * Sized positions (`min / s / base / l / max`): every name is a position, `base` is
+ * required, and the ladder is symmetric around it (`min` ⇔ `max`, `s` ⇔ `l`).
+ */
+export function checkSizeShape(issues: Issues, path: string, positions: readonly string[]): void {
+	for (const position of positions) {
+		issues.check(
+			(ROLE_SIZE_POSITIONS as readonly string[]).includes(position),
+			`${path}.${position}`,
+			`is not a size position (min, s, base, l, max)`
+		);
+	}
+	issues.check(positions.includes('base'), path, `needs base`);
+	for (const [small, large] of [
+		['min', 'max'],
+		['s', 'l'],
+	] as const) {
+		const [has, lacks] = positions.includes(small) ? [small, large] : [large, small];
+		issues.check(
+			positions.includes(small) === positions.includes(large),
+			`${path}.${has}`,
+			`needs ${lacks} as well (sizes are symmetric around base)`
+		);
+	}
 }
 
 export function checkUnit(issues: Issues, path: string, unit: unknown): void {

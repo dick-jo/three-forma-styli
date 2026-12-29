@@ -25,6 +25,10 @@
 			min: parseLength(read(spacing.min)),
 			step: parseLength(read(spacing.steps[0]!)),
 			all: [spacing.min, ...spacing.steps].map((token) => [token, read(token)] as const),
+			ranges: spacing.ranges.map(({ name, tokens }) => ({
+				name,
+				tokens: tokens.map((token) => [token, read(token)] as const),
+			})),
 			gap: gap.map((token) => [token, read(token)] as const),
 			radius: radius.map((token) => [token, read(token)] as const),
 			width: width ? read(width) : '',
@@ -62,6 +66,15 @@
 			>
 		{/each}
 	</div>
+	{#each values.ranges as { name, tokens } (name)}
+		<div class="bars" aria-label="range {name}">
+			{#each tokens as [token, value] (token)}
+				<code>{token}</code><span class="bar" style:width="var(--{token})"></span><output
+					>{value}</output
+				>
+			{/each}
+		</div>
+	{/each}
 	<div class="sliders">
 		<Slider
 			label="spacing min"

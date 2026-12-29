@@ -96,6 +96,41 @@ describe('problems are reported with their path', () => {
 			'gap.l: must point past the previous position',
 		],
 		[
+			'spacing range is symmetric around base',
+			(s: any) => delete s.spacing.ranges.icon.l,
+			'spacing.ranges.icon.s: needs l as well (sizes are symmetric around base)',
+		],
+		[
+			'spacing range needs base',
+			(s: any) => delete s.spacing.ranges.icon.base,
+			'spacing.ranges.icon: needs base',
+		],
+		[
+			'spacing range positions only',
+			(s: any) => (s.spacing.ranges.icon.xl = 9),
+			'spacing.ranges.icon.xl: is not a size position (min, s, base, l, max)',
+		],
+		[
+			'spacing range must point at an existing spacing position',
+			(s: any) => (s.spacing.ranges['ctl-h'].max = 13),
+			"spacing.ranges.ctl-h.max: must be 'min' or a Spacing position 1–12 (got 13)",
+		],
+		[
+			'spacing range must increase',
+			(s: any) => (s.spacing.ranges['ctl-h'].l = 4),
+			'spacing.ranges.ctl-h.l: must point past the previous position',
+		],
+		[
+			'spacing range names are identities',
+			(s: any) => (s.spacing.ranges.Ctl = { base: 1 }),
+			'spacing.ranges.Ctl: "Ctl" must be lowercase letters, digits and single hyphens, starting with a letter',
+		],
+		[
+			'spacing ranges are not changed by modes',
+			(s: any) => (s.spacing.modes.size.s.ranges = {}),
+			'spacing.modes.size.s.ranges: cannot be changed by a mode',
+		],
+		[
 			'alpha must increase',
 			(s: any) => (s.alpha.values.hi = 0.2),
 			'alpha.values: hi (0.2) must be greater than lo (0.25)',
@@ -146,9 +181,9 @@ describe('problems are reported with their path', () => {
 			'typography.roles.label.sizes.base.weight: must be one of min, lo, hi, max',
 		],
 		[
-			's needs min',
+			'role sizes are symmetric around base',
 			(s: any) => delete s.typography.roles.label.sizes.min,
-			'typography.roles.label.sizes.s: needs min as well',
+			'typography.roles.label.sizes.max: needs min as well (sizes are symmetric around base)',
 		],
 		[
 			'shadow blur not negative',
