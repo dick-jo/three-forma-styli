@@ -72,3 +72,56 @@ checked; may change fonts (modes may not); one CSS per site.
 
 **Breakpoints:** `@custom-media` emitted, expanded by Lightning CSS / postcss until
 browsers ship it (Firefox flag only, Dec 2026); TS constants; modes switch at them.
+
+**Media activation:** axes switch only by `data-*` attribute, so a no-JS static page
+can't follow `prefers-color-scheme` or switch size modes at a breakpoint. Proposed:
+`activation: { attribute, media: { light: '(prefers-color-scheme: light)' } }`,
+attribute still wins. (Progress B7.)
+
+## Founder's taste and reasoning (read before proposing)
+
+The founder spent a long session on this; do not make them repeat it.
+
+- **Generic over literal names.** TFS began from hating canonical `red`: you care
+  about `pri` and `neu`. The same goes for components: `--sp-ctl-h`, not "button
+  height". Names say what a value is calibrated for, not who may use it.
+- **Pedantic about taxonomy and naming,** all the way down. Bring a recommendation
+  with conviction; expect pushback on names; settle names before building.
+- **Opinionated vs agnostic** is a standing tension. Resolution: TFS stays agnostic
+  (kinds and laws), the standard theme is the opinionated, orthodox example.
+- **Passes, not piles.** Designing a system goes atoms → groups (roles) → page
+  (layout). Files should follow the passes, which is why `typography.ts` holding
+  roles felt wrong, and why mixed umbrellas (`box.ts`, `depth.ts`) were rejected.
+- **Simple first, polish later.** The founder asked for the small version that
+  covers most ground (one generic height ladder), with richer layers added on top
+  only when real designs ask.
+- Fixed z-index habit: only 0–12 (and −1 for technical reasons); layers formalise it.
+- Designs heavily in Figma; every new token should land in Figma variables.
+
+### Rejected on the way to spacing ranges
+
+| Option                                                                  | Why rejected                                                                                                                      |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `defineControls` / `control.ts`                                         | too prescriptive and not zoomed out; tags, tabs, rows also share heights                                                          |
+| `gauge` (kind)                                                          | concept liked, word never sat right                                                                                               |
+| rungs with companions (height + padding + radius + gap + text per rung) | padding, icon gap and even text vary by situation; only height is truly shared                                                    |
+| bare `--h-1…n`                                                          | too generic; this is a known semantic grouping, like Gap                                                                          |
+| `--control-h` / bare `--{name}-*`                                       | Board rule: named extras carry their domain prefix (`--a-pri-*`, `--shd-glow-*`), which also signals "semantic pick from spacing" |
+| `box.ts` (marks/gauges/surfaces), `depth.ts` (shadow + layers)          | mixed two sorting rules (value kind vs UI job); shadow stays `shadow.ts`, layers get their own file                               |
+| a special marker prefix for semantic tokens                             | Gap has none; the domain prefix is the signal                                                                                     |
+
+### Other settled points
+
+- The founder works in Next.js; ui-sdk (Vercel Labs, beta) is the chosen headless
+  layer over Base UI, beta cost accepted. Both expose state as data attributes, so
+  TFS work doesn't depend on the choice.
+- Layers values approved as tabled above. Folder tiers (`foundations/`, `roles/`)
+  approved. "Role" is the accepted word for pass-two compositions.
+- Text fit inside a control is a law (fails the build) when built; the 24px target
+  size is an optional constraint. Founder parked the full laws/constraints design.
+- Marks: founder hazy, wants a demo later. Surfaces: "could be a heavy hitter",
+  wait for designs. Layout: founder stewing; "layout › section › gap" appeals.
+  States: "epic lifesaver", needs proposals and demos; founder has a hard
+  unifying-states problem to describe later.
+- Higher-order knobs: founder will hand-roll radically different looks in Figma,
+  then return to brainstorm how TFS could produce them.
