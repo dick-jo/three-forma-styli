@@ -4,35 +4,61 @@ The agreed runbook and where we are. Decisions live in [founder-board.md](./foun
 
 ## Position
 
-- Blueprint complete and ratified, 2026-09-28.
-- Runbook agreed 2026-09-28: **clean slate**. Rebuild as one package against the
-  Board; copy in only the proven parts listed below; delete everything else.
-- `three-forma-styli@0.5.0` published 2026-09-28 (git tag `v0.5.0`, on `master`); latest
-  is 0.7.0 (2026-10-29), each release tagged `vX.Y.Z`. Recovery: tag `pre-v05-cleanup` (full pre-cleanup tree, docs and history) and
-  published tag `@three-forma-styli/*@0.4.0`.
-- Scatter depends on npm `0.6.0` (pinned); 0.7.0 next.
+- Blueprint ratified and v0.5 rebuild done (runbook below), 2026-09-28.
+- npm `latest` is 0.7.0 (2026-10-29). `master` is ahead with breaking changes for
+  0.8.0: light/dark axis renamed `scheme`; spacing ranges (`--sp-ctl-h-*`); sized
+  positions symmetric around `base`. Each release tagged `vX.Y.Z`. Recovery: tag
+  `pre-v05-cleanup`, published `@three-forma-styli/*@0.4.0`.
+- Scatter is shutting down (Dec 2026): no further Scatter work. The next consumers are
+  static candidate pages (several sites, one template, a baked theme each) and a
+  universal component library on ui-sdk, Next.js. Ideas in
+  [explorations/groupings.md](./explorations/groupings.md).
+
+## Next (triaged 2026-12-29)
+
+**A. Before the new projects (0.8.0):**
+
+1. Tiers: standard theme and fixture into `foundations/` + `roles/`; text roles to
+   `roles/text.ts`. Output byte-identical.
+2. Layers (approved values) → `--z-*`.
+3. Baked themes, minimum: prove one template + per-site config (shared base, spread
+   overrides) builds cleanly; first-class `themes` only if that hurts.
+4. Housekeeping: delete merged branches (tag unmerged), dev-tool bumps (vitest, knip,
+   playwright, @types/node).
+5. Publish 0.8.0; deprecate the four `@three-forma-styli/*` packages.
+
+**B. As the council pages start:**
+
+6. Figma: the plugin's first real sync, then "as typed" text style twins.
+7. Axis activation by media query (`prefers-color-scheme` without JS) and
+   breakpoints (`@custom-media` + compiler step).
+8. First law: listed text roles fit each control height in every mode.
+
+**C. Driven by real designs:** surfaces, states, rows, marks, layout, knobs.
+
+**D. Backlog:** see below.
 
 ## Runbook
 
 One reviewable step at a time; each ends with its checks passing and a commit.
 
-| Step | Work                                                                                                              | Status                          |
-| ---- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| 1    | Recovery tag; delete stale docs, examples and blueprint mocks; short Board; new README; this runbook              | done                            |
-| 2    | Delete old packages/scripts; single-package skeleton; `define*()` + types; everything-project fixture type-checks | done                            |
-| 3    | Checks and mode resolution for every family                                                                       | done                            |
-| 4    | `tokens.css` with mode blocks and re-binding, verified in a browser                                               | done                            |
-| 5    | Typography: classes, whole-row tokens, `./typography`; fonts copied in (no licensing)                             | done                            |
-| 6    | `./tokens`: identity names, exact group types, `var()` helpers                                                    | done                            |
-| 7    | Runtime colour themes + luminance copied in; `./runtime`; decide `native-color-modes`                             | done                            |
-| 8    | `tfs build`, `tfs check`, `tfs dev` (watch, last valid output), `tfs fonts inspect`; knip in CI                   | done                            |
-| 8b   | Workbench rewritten: live read-only view served by `tfs dev`, disposable sliders                                  | done                            |
-| 9    | Standard theme (0.4.0 values, JetBrains Mono for label) + `tfs init`                                              | done                            |
-| 10   | Founder test drive: a new project started with `tfs init`; fix what it finds                                      | done                            |
-| 11   | Merge `v0.5-rebuild` to `master`; publish 0.5 to npm                                                              | done                            |
-| 12   | Figma: `generated/figma.json` + TFS Token Sync plugin (`figma-plugin/`)                                           | built; awaiting first real sync |
-| 13   | Scatter upgrade to 0.5: separate agreed scope, values unchanged                                                   |                                 |
-| 14   | Codebase tour (finish-line checks already pass; see below)                                                        |                                 |
+| Step | Work                                                                                                              | Status                       |
+| ---- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| 1    | Recovery tag; delete stale docs, examples and blueprint mocks; short Board; new README; this runbook              | done                         |
+| 2    | Delete old packages/scripts; single-package skeleton; `define*()` + types; everything-project fixture type-checks | done                         |
+| 3    | Checks and mode resolution for every family                                                                       | done                         |
+| 4    | `tokens.css` with mode blocks and re-binding, verified in a browser                                               | done                         |
+| 5    | Typography: classes, whole-row tokens, `./typography`; fonts copied in (no licensing)                             | done                         |
+| 6    | `./tokens`: identity names, exact group types, `var()` helpers                                                    | done                         |
+| 7    | Runtime colour themes + luminance copied in; `./runtime`; decide `native-color-modes`                             | done                         |
+| 8    | `tfs build`, `tfs check`, `tfs dev` (watch, last valid output), `tfs fonts inspect`; knip in CI                   | done                         |
+| 8b   | Workbench rewritten: live read-only view served by `tfs dev`, disposable sliders                                  | done                         |
+| 9    | Standard theme (0.4.0 values, JetBrains Mono for label) + `tfs init`                                              | done                         |
+| 10   | Founder test drive: a new project started with `tfs init`; fix what it finds                                      | done                         |
+| 11   | Merge `v0.5-rebuild` to `master`; publish 0.5 to npm                                                              | done                         |
+| 12   | Figma: `generated/figma.json` + TFS Token Sync plugin (`figma-plugin/`)                                           | built; first real sync is B6 |
+| 13   | Scatter upgrade to 0.5: separate agreed scope, values unchanged                                                   | done (Scatter on 0.6)        |
+| 14   | Codebase tour (finish-line checks already pass; see below)                                                        | dropped                      |
 
 ## Kept list
 
@@ -65,13 +91,15 @@ handled one axis only).
   across files; the stock pattern used by TanStack Router and similar libraries.
 - Releases: bump `tfs/package.json`, `npm publish` from `tfs/` (needs npm 2FA), tag
   `vX.Y.Z`. Trusted publishing from CI is the later upgrade. The four old
-  `@three-forma-styli/*` packages get deprecated after Scatter moves (step 13).
+  `@three-forma-styli/*` packages get deprecated with 0.8.0 (A5).
 
 ## Backlog
 
 - **Drop the Python dependency:** replace FontTools (subsetting and WOFF2) with WebAssembly
   libraries from npm, so `npm install` is all TFS needs. Must produce byte-identical output (the font
   tests and committed snapshots prove it). Raised by the rkgk setup, 2026-09-28.
+- **Major bumps with care:** TypeScript 7 (native compiler) and fontkit 3 (touches
+  font output; snapshots must stay byte-identical).
 - **Fallbacks per optical size:** a role has one fallback family, calibrated at its base
   size, but fonts with an `opsz` axis narrow as text grows: Scatter's Inter prose is
   ~1% narrower at 16px and ~2% at 18px than its fallback. A family per distinct optical
