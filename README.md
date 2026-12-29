@@ -50,7 +50,7 @@ pnpm tfs dev
 | `tfs/tests/`           | tests, including the everything-project fixture                                  |
 | `workbench/`           | the review UI opened by `tfs dev`; reads TFS's data file only                    |
 | `figma-plugin/`        | TFS Token Sync: applies `generated/figma.json` to a Figma file                   |
-| `docs/`                | the Board and the progress file, nothing else                                    |
+| `docs/`                | the Board, the progress file and `explorations/`                                 |
 
 ## Figma
 
@@ -69,6 +69,8 @@ tfs dev**. It creates and updates by name and never deletes; stale items are lis
 `pnpm install && pnpm check` in this repo. To try unreleased changes in another project:
 `pnpm build` here, then `npm install -D ~/project-local/three-forma-styli/tfs` there.
 Publish from `tfs/` (`npm publish`; needs npm 2FA).
+
+What changed between versions: [tfs/CHANGELOG.md](tfs/CHANGELOG.md).
 
 ## Recovery
 

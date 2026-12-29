@@ -29,11 +29,11 @@ function contract(resolved: ResolvedSystem, colorThemes: ColorThemesInput) {
 	}
 	if (issues.list.length > 0) throw new TfsError(issues.list);
 
-	const theme = resolved.modes.filter((mode) => mode.axis === themeAxis(resolved));
+	const colorModes = resolved.modes.filter((mode) => mode.axis === colorAxis(resolved));
 	const palettes = Object.fromEntries(
 		[
 			['ordinary', resolved.ordinary] as const,
-			...theme.map((mode) => [mode.mode, mode.values] as const),
+			...colorModes.map((mode) => [mode.mode, mode.values] as const),
 		].map(([name, values]) => [
 			name,
 			{
@@ -56,7 +56,7 @@ function contract(resolved: ResolvedSystem, colorThemes: ColorThemesInput) {
 }
 
 /** The axis whose modes change colours (at most one, by the one-axis rule), if any. */
-function themeAxis(resolved: ResolvedSystem): string | undefined {
+export function colorAxis(resolved: ResolvedSystem): string | undefined {
 	return Object.keys(resolved.input.colors?.modes ?? {})[0];
 }
 

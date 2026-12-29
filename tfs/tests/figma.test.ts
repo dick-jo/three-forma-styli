@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emitFigmaJson, TfsError, type FigmaData } from 'three-forma-styli';
+import { emitFigmaJson, resolveSystem, TfsError, type FigmaData } from 'three-forma-styli';
 import { oklchToSrgb } from '../src/emit/srgb.js';
 import { fonts, resolved } from './everything.js';
 
@@ -40,6 +40,13 @@ describe('figma.json', () => {
 			{ alias: 'sp/5' },
 		]);
 		expect(base.variables.find((v) => v.name === 'bdw')!.values).toEqual([1]);
+	});
+
+	it('leaves out references to variables Figma cannot hold, and says so', () => {
+		const spacing = { unit: 'ch', min: 0.5, step: 1, count: 3, ranges: { icon: { base: 2 } } };
+		const figma: FigmaData = JSON.parse(emitFigmaJson(resolveSystem({ axes: {}, spacing }), {}));
+		expect(figma.collections).toEqual([]);
+		expect(figma.skipped).toContain('sp/icon/base: refers to sp/2, which is not exported');
 	});
 
 	it('carries only the chosen modes', () => {

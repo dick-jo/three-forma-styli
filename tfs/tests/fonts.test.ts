@@ -169,8 +169,9 @@ describe('fallback faces are calibrated per role', () => {
 			await page.goto(pathToFileURL(join(out, 'index.html')).href);
 			const result = await page.evaluate(
 				async ([fallback, text, px]) => {
-					const local = await document.fonts.load(`${px}px "${fallback}"`, text);
-					if (local.length === 0) return null; // Arial is not installed here.
+					// Without Arial installed (CI), Chromium rejects the load rather than finding no face.
+					const local = await document.fonts.load(`${px}px "${fallback}"`, text).catch(() => []);
+					if (local.length === 0) return null;
 					await document.fonts.load(`${px}px Inter`, text);
 					const width = (family: string) => {
 						const span = document.createElement('span');

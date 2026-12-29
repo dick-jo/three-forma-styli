@@ -2,7 +2,7 @@ import {
 	FONT_CATEGORIES,
 	FONT_STYLES,
 	LO_HI_POSITIONS,
-	ROLE_SIZE_POSITIONS,
+	SIZE_POSITIONS,
 	TEXT_TRANSFORMS,
 } from '../const.js';
 import type { FontInput, RoleInput, SizeRow, SpacingRef, SystemInput } from './input.js';
@@ -11,6 +11,7 @@ import { allowedKeys, checkModes, selectedEntries, type Selection } from './mode
 import {
 	checkFinite,
 	checkIdentity,
+	checkKeys,
 	checkPositiveInteger,
 	checkSizeShape,
 	checkUnit,
@@ -19,6 +20,7 @@ import {
 
 type FontSizeInput = NonNullable<SystemInput['fontSize']>;
 
+const ROW_FIELDS = ['fontSize', 'weight', 'lineHeight', 'letterSpacing'];
 const FONT_EXTENSIONS = /\.(woff2|woff|ttf|otf)$/i;
 
 export type ResolvedFontSize = {
@@ -42,6 +44,7 @@ export function checkFontSize(
 	fontSize: FontSizeInput,
 	axes: SystemInput['axes']
 ): void {
+	checkKeys(issues, 'fontSize', fontSize, ['unit', 'min', 'start', 'step', 'count', 'modes']);
 	checkPositiveInteger(issues, 'fontSize.count', fontSize.count);
 	checkModes(issues, 'fontSize', fontSize.modes, axes, (entry, path) =>
 		allowedKeys(issues, path, entry, ['unit', 'min', 'start', 'step'])
@@ -81,6 +84,12 @@ export function checkFonts(issues: Issues, fonts: Readonly<Record<string, FontIn
 	for (const [name, font] of Object.entries(fonts)) {
 		const path = `typography.fonts.${name}`;
 		checkIdentity(issues, path, name);
+		checkKeys(
+			issues,
+			path,
+			font,
+			font.files !== undefined ? ['files', 'category', 'name', 'display'] : ['name', 'fallbacks']
+		);
 		if (font.files !== undefined) {
 			issues.check(font.files.length > 0, `${path}.files`, `needs at least one font file`);
 			for (const file of font.files) {
@@ -120,6 +129,7 @@ function checkRoleStructure(
 ): void {
 	const path = `typography.roles.${name}`;
 	checkIdentity(issues, path, name);
+	checkKeys(issues, path, role, ['font', 'textTransform', 'styles', 'weights', 'sizes', 'modes']);
 	issues.check(fonts.includes(role.font), `${path}.font`, `"${role.font}" is not a declared font`);
 	if (role.textTransform !== undefined) {
 		issues.check(
@@ -148,13 +158,7 @@ function checkRoleStructure(
 		const entries = LO_HI_POSITIONS.flatMap((position) =>
 			weights[position] === undefined ? [] : [[position, weights[position]!] as const]
 		);
-		for (const key of Object.keys(weights)) {
-			issues.check(
-				(LO_HI_POSITIONS as readonly string[]).includes(key),
-				`${path}.weights.${key}`,
-				`is not a weight position (min, lo, hi, max)`
-			);
-		}
+		checkKeys(issues, `${path}.weights`, weights, LO_HI_POSITIONS);
 		issues.check(
 			'min' in role.weights && 'max' in role.weights,
 			`${path}.weights`,
@@ -172,7 +176,9 @@ function checkRoleStructure(
 	}
 
 	const sizes = Object.keys(role.sizes);
-	checkSizeShape(issues, `${path}.sizes`, sizes);
+	checkSizeShape(issues, `${path}.sizes`, role.sizes);
+	for (const [size, row] of Object.entries(role.sizes))
+		checkKeys(issues, `${path}.sizes.${size}`, row, ROW_FIELDS);
 
 	checkModes(issues, path, role.modes, axes, (entry, entryPath) =>
 		allowedKeys(issues, entryPath, entry, ['sizes']).flatMap(() =>
@@ -185,12 +191,9 @@ function checkRoleStructure(
 					)
 				)
 					return [];
-				return allowedKeys(issues, `${entryPath}.sizes.${size}`, row, [
-					'fontSize',
-					'weight',
-					'lineHeight',
-					'letterSpacing',
-				]).map((field) => `sizes.${size}.${field}`);
+				return allowedKeys(issues, `${entryPath}.sizes.${size}`, row, ROW_FIELDS).map(
+					(field) => `sizes.${size}.${field}`
+				);
 			})
 		)
 	);
@@ -233,7 +236,7 @@ export function checkResolvedRoles(
 ): void {
 	for (const [name, role] of Object.entries(roles)) {
 		const weights = weightNames(role);
-		const rows = ROLE_SIZE_POSITIONS.flatMap((size) =>
+		const rows = SIZE_POSITIONS.flatMap((size) =>
 			resolved[name]?.[size] ? [[size, resolved[name]![size]!] as const] : []
 		);
 		let previous: readonly [string, number] | undefined;

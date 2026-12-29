@@ -108,7 +108,7 @@ describe('problems are reported with their path', () => {
 		[
 			'spacing range positions only',
 			(s: any) => (s.spacing.ranges.icon.xl = 9),
-			'spacing.ranges.icon.xl: is not a size position (min, s, base, l, max)',
+			'spacing.ranges.icon.xl: is not one of min, s, base, l, max',
 		],
 		[
 			'spacing range must point at an existing spacing position',
@@ -129,6 +129,26 @@ describe('problems are reported with their path', () => {
 			'spacing ranges are not changed by modes',
 			(s: any) => (s.spacing.modes.size.s.ranges = {}),
 			'spacing.modes.size.s.ranges: cannot be changed by a mode',
+		],
+		[
+			'an undefined size is a missing size',
+			(s: any) => (s.spacing.ranges.icon.l = undefined),
+			'spacing.ranges.icon.s: needs l as well (sizes are symmetric around base)',
+		],
+		[
+			'unknown domains',
+			(s: any) => (s.layer = {}),
+			'layer: is not one of axes, alpha, colors, spacing, gap, border, shadows, time, easings, fontSize, typography',
+		],
+		[
+			'misspelled fields',
+			(s: any) => (s.spacing.range = { 'ctl-h': { base: 5 } }),
+			'spacing.range: is not one of unit, min, step, count, ranges, modes',
+		],
+		[
+			'misspelled fields inside entries',
+			(s: any) => (s.shadows.lo[0].blurr = 2),
+			'shadows.lo[0].blurr: is not one of x, y, offset, blur, spread, inset, color',
 		],
 		[
 			'alpha must increase',

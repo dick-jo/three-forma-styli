@@ -1,13 +1,14 @@
-import type { SizeRow } from '../resolve/input.js';
-import { ROLE_SIZE_POSITIONS } from '../const.js';
+import { SIZE_POSITIONS } from '../const.js';
 
-/** A role's size row name: `label` for base, `label-s` otherwise. */
-export function rowName(role: string, size: string): string {
-	return size === 'base' ? role : `${role}-${size}`;
+/** A sized position's name: `label` for base, `label-s` otherwise. */
+export function sizedName(prefix: string, size: string): string {
+	return size === 'base' ? prefix : `${prefix}-${size}`;
 }
 
-export function rowsInOrder(sizes: Readonly<Record<string, SizeRow>>): [string, SizeRow][] {
-	return ROLE_SIZE_POSITIONS.flatMap((size) =>
-		sizes[size] ? [[size, sizes[size]!] as [string, SizeRow]] : []
-	);
+/** The sizes present, smallest first. */
+export function sizesInOrder<Value>(sizes: Readonly<Record<string, Value>>): [string, Value][] {
+	return SIZE_POSITIONS.flatMap((size) => {
+		const value = sizes[size];
+		return value === undefined ? [] : [[size, value] as [string, Value]];
+	});
 }

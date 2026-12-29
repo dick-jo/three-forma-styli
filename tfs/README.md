@@ -37,7 +37,7 @@ that is its own project, run `npx tfs init .` inside that project instead.
 `generated/color-theme.js` with `three-forma-styli/runtime` for customer themes.
 
 `tokens.css` sets `color-scheme` from each palette's polarity, so `light-dark()`
-and native controls follow the theme. A customer theme's result carries the
+and native controls follow the scheme. A customer theme's result carries the
 matching `colorScheme`: set it on the element that gets its `customProperties`.
 
 Font files are written as WOFF2 slices by Unicode range (Google Fonts' subsets:
@@ -61,4 +61,5 @@ arrives. Needs [FontTools](https://github.com/fonttools/fonttools)
 (`pip install fonttools brotli`) when a design system ships font files.
 Requires Node 24+.
 
+Upgrading: [CHANGELOG.md](https://github.com/dick-jo/three-forma-styli/blob/master/tfs/CHANGELOG.md).
 Source and design decisions: https://github.com/dick-jo/three-forma-styli

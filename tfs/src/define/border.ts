@@ -1,8 +1,8 @@
 import type { ModeCatalogue } from './axes.js';
-import type { SpacingRangeDraft } from './spacing.js';
+import type { SpacingPicksDraft } from './spacing.js';
 
 type BorderDraft = {
-	readonly radius: SpacingRangeDraft;
+	readonly radius: SpacingPicksDraft;
 	readonly width: {
 		readonly unit: string;
 		readonly value: number;

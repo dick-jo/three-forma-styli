@@ -2,7 +2,7 @@ import {
 	ALPHA_POSITIONS,
 	GENERATED_HEADER,
 	LO_HI_POSITIONS,
-	ROLE_SIZE_POSITIONS,
+	SIZE_POSITIONS,
 	S_L_POSITIONS,
 } from '../const.js';
 import type { ResolvedSystem } from '../resolve/index.js';
@@ -85,7 +85,7 @@ export function emitTokensTypes(resolved: ResolvedSystem, stacks: FontStacks = {
 		['EasingIdentity', union(Object.keys(input.easings ?? {}))],
 		['FontSizePosition', union(input.fontSize ? numbered(input.fontSize.count) : [])],
 		['TextRole', union(Object.keys(input.typography?.roles ?? {}))],
-		['TextSize', union(ROLE_SIZE_POSITIONS)],
+		['TextSize', union(SIZE_POSITIONS)],
 		['TokenName', union(tokenNames)],
 	];
 	return `${GENERATED_HEADER}export declare const axes: {

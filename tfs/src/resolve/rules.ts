@@ -1,4 +1,4 @@
-import { LENGTH_UNITS, ROLE_SIZE_POSITIONS } from '../const.js';
+import { LENGTH_UNITS, SIZE_POSITIONS } from '../const.js';
 import type { Issues } from './issues.js';
 
 /** Identities become parts of CSS custom-property and class names. */
@@ -6,6 +6,22 @@ const IDENTITY = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 
 export function isFiniteNumber(value: unknown): value is number {
 	return typeof value === 'number' && Number.isFinite(value);
+}
+
+/** Every key must be a known field: a misspelled one fails instead of being ignored. */
+export function checkKeys(
+	issues: Issues,
+	path: string,
+	value: object | undefined,
+	allowed: readonly string[]
+): void {
+	for (const key of Object.keys(value ?? {})) {
+		issues.check(
+			allowed.includes(key),
+			path === '' ? key : `${path}.${key}`,
+			`is not one of ${allowed.join(', ')}`
+		);
+	}
 }
 
 export function checkIdentity(issues: Issues, path: string, name: string): void {
@@ -20,24 +36,23 @@ export function checkIdentity(issues: Issues, path: string, name: string): void 
  * Sized positions (`min / s / base / l / max`): every name is a position, `base` is
  * required, and the ladder is symmetric around it (`min` ⇔ `max`, `s` ⇔ `l`).
  */
-export function checkSizeShape(issues: Issues, path: string, positions: readonly string[]): void {
-	for (const position of positions) {
-		issues.check(
-			(ROLE_SIZE_POSITIONS as readonly string[]).includes(position),
-			`${path}.${position}`,
-			`is not a size position (min, s, base, l, max)`
-		);
-	}
-	issues.check(positions.includes('base'), path, `needs base`);
+export function checkSizeShape(
+	issues: Issues,
+	path: string,
+	sizes: Readonly<Record<string, unknown>>
+): void {
+	checkKeys(issues, path, sizes, SIZE_POSITIONS);
+	const has = (position: string) => sizes[position] !== undefined;
+	issues.check(has('base'), path, `needs base`);
 	for (const [small, large] of [
 		['min', 'max'],
 		['s', 'l'],
 	] as const) {
-		const [has, lacks] = positions.includes(small) ? [small, large] : [large, small];
+		const [present, missing] = has(small) ? [small, large] : [large, small];
 		issues.check(
-			positions.includes(small) === positions.includes(large),
-			`${path}.${has}`,
-			`needs ${lacks} as well (sizes are symmetric around base)`
+			has(small) === has(large),
+			`${path}.${present}`,
+			`needs ${missing} as well (sizes are symmetric around base)`
 		);
 	}
 }

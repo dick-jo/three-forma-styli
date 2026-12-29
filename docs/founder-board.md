@@ -21,25 +21,30 @@ beats general-purpose. Readable authoring files are the primary product.
 - One property per position is a foundation (spacing, gap, a spacing range); several
   properties per position is a role (text roles). Roles reference foundations, never
   the reverse.
-- Invalid or ambiguous input fails; nothing is silently repaired.
+- Invalid or ambiguous input fails, misspelled fields included; nothing is silently
+  repaired or ignored.
 - Rebuilding must not change how an existing design looks: real values are ported
   as-is. Example numbers in tests and docs are illustrative.
 
 ## Vocabulary
 
-| Term       | Meaning                                                  |
-| ---------- | -------------------------------------------------------- |
-| Family     | A design concern, one authoring file (color, typography) |
-| Domain     | One kind of decision in a family (alpha, gap, font size) |
-| Identity   | An authored name (`pri`, `label`)                        |
-| Reference  | One domain using another's identity (gap → spacing)      |
-| Scale      | Ordered values available together (`--sp-*`, `--fs-*`)   |
-| Range      | Ordered choices owned by one identity (a role's sizes)   |
-| Position   | A place in a scale or range (`min`, `lo`, `3`)           |
-| Group      | A named selection of identities                          |
-| Axis       | An independently switchable condition (scheme, size)     |
-| Mode       | One choice on an axis (dark, light, s)                   |
-| Constraint | An optional authored rule checked as values change       |
+| Term       | Meaning                                                   |
+| ---------- | --------------------------------------------------------- |
+| Family     | A design concern, one authoring file (color, typography)  |
+| Domain     | One kind of decision in a family (alpha, gap, font size)  |
+| Identity   | An authored name (`pri`, `label`)                         |
+| Reference  | One domain using another's identity (gap → spacing)       |
+| Scale      | Ordered values available together (`--sp-*`, `--fs-*`)    |
+| Range      | Ordered choices owned by one identity (a role's sizes)    |
+| Position   | A place in a scale or range (`min`, `lo`, `3`)            |
+| Group      | A named selection of identities                           |
+| Axis       | An independently switchable condition (scheme, size)      |
+| Mode       | One choice on an axis (dark, light, s)                    |
+| Constraint | An optional authored rule checked as values change        |
+| Theme      | A whole skin: every family's values for one site or brand |
+
+A colour theme is only its palette (runtime colour themes, below). Light and dark are
+modes of the `scheme` axis, not themes.
 
 Standard themes use the identity vocabulary `neu / pri / duo / tri / tet / pen`
 (neutral, then first to fifth accent) where those identities apply. Custom

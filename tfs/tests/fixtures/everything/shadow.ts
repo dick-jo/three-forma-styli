@@ -21,7 +21,7 @@ export const shadows = defineShadows({
 		{ offset: 20, blur: 48, spread: -8, color: { color: 'shd', alpha: 'lo' } },
 	],
 
-	// Small screens get a tighter max in every direction; its colour still follows the theme.
+	// Small screens get a tighter max in every direction; its colour still follows the scheme.
 	modes: {
 		size: {
 			s: {

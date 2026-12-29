@@ -2,8 +2,8 @@ import { ALPHA_POSITIONS, LO_HI_POSITIONS, SHADOW_DIRECTIONS } from '../const.js
 import type { AlphaPosition } from '../define/color.js';
 import type { Layer, LayerRange, SystemInput } from './input.js';
 import type { Issues } from './issues.js';
-import { checkModes, selectedEntries, type Selection } from './modes.js';
-import { checkIdentity, checkUnit, isFiniteNumber } from './rules.js';
+import { allowedKeys, checkModes, selectedEntries, type Selection } from './modes.js';
+import { checkIdentity, checkKeys, checkUnit, isFiniteNumber } from './rules.js';
 
 type ShadowsInput = NonNullable<SystemInput['shadows']>;
 
@@ -143,13 +143,13 @@ export function checkShadows(
 	axes: SystemInput['axes']
 ): void {
 	checkUnit(issues, 'shadows.unit', shadows.unit);
-	for (const key of Object.keys(shadows)) {
-		issues.check(
-			['unit', 'directions', 'ranges', 'modes', ...LO_HI_POSITIONS].includes(key),
-			`shadows.${key}`,
-			`is not a Shadow field (unit, directions, min, lo, hi, max, ranges, modes)`
-		);
-	}
+	checkKeys(issues, 'shadows', shadows, [
+		'unit',
+		'directions',
+		...LO_HI_POSITIONS,
+		'ranges',
+		'modes',
+	]);
 	const ordinary = ordinaryOf(shadows);
 	const ranges = shadows.ranges ?? {};
 	issues.check(
@@ -157,7 +157,10 @@ export function checkShadows(
 		'shadows',
 		`needs an ordinary range or at least one named range`
 	);
-	for (const name of Object.keys(ranges)) checkIdentity(issues, `shadows.ranges.${name}`, name);
+	for (const [name, range] of Object.entries(ranges)) {
+		checkIdentity(issues, `shadows.ranges.${name}`, name);
+		checkKeys(issues, `shadows.ranges.${name}`, range, ['directions', ...LO_HI_POSITIONS]);
+	}
 
 	const ordinaryDirections = directionsOf(shadows);
 	if (shadows.directions !== undefined) {
@@ -198,13 +201,10 @@ export function checkShadows(
 			return Object.entries(entry.ranges as Record<string, Record<string, unknown>>).flatMap(
 				([name, range]) => {
 					issues.check(name in ranges, `${path}.ranges.${name}`, `is not a named range`);
-					issues.check(
-						!('directions' in range),
-						`${path}.ranges.${name}.directions`,
-						`cannot be changed by a mode`
-					);
 					checkLayerKind(issues, `${path}.ranges.${name}`, range, directionsOf(ranges[name]));
-					return Object.keys(range).map((position) => `ranges.${name}.${position}`);
+					return allowedKeys(issues, `${path}.ranges.${name}`, range, LO_HI_POSITIONS).map(
+						(position) => `ranges.${name}.${position}`
+					);
 				}
 			);
 		})
@@ -251,6 +251,8 @@ export function resolveShadows(shadows: ShadowsInput, selection: Selection): Res
 function checkLayer(issues: Issues, path: string, layer: Layer, colors: readonly string[]): void {
 	// Directional layers may leave x and y out (offset is checked with the set's directions).
 	const directional = layer.offset !== undefined;
+	checkKeys(issues, path, layer, ['x', 'y', 'offset', 'blur', 'spread', 'inset', 'color']);
+	checkKeys(issues, `${path}.color`, layer.color, ['color', 'alpha']);
 	for (const field of ['x', 'y', 'blur'] as const) {
 		if (directional && field !== 'blur' && layer[field] === undefined) continue;
 		issues.check(isFiniteNumber(layer[field]), `${path}.${field}`, `must be a finite number`);

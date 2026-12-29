@@ -11,8 +11,17 @@ export const LO_HI_POSITIONS = ['min', 'lo', 'hi', 'max'] as const;
 export const ALPHA_POSITIONS = ['min', 'lo-x', 'lo', 'hi', 'hi-x', 'max'] as const;
 /** Gap and Radius. */
 export const S_L_POSITIONS = ['min', 's', 'l', 'max'] as const;
-/** Role sizes; `base` is required and unsuffixed in output. */
-export const ROLE_SIZE_POSITIONS = ['min', 's', 'base', 'l', 'max'] as const;
+/** Role sizes and Spacing ranges; `base` is required and unsuffixed in output. */
+export const SIZE_POSITIONS = ['min', 's', 'base', 'l', 'max'] as const;
+
+/**
+ * One value per sized position, symmetric around the required `base`:
+ * base · s/base/l · min/base/max · min/s/base/l/max.
+ */
+export type Sized<Value> = { readonly base: Value } & (
+	{ readonly s?: never; readonly l?: never } | { readonly s: Value; readonly l: Value }
+) &
+	({ readonly min?: never; readonly max?: never } | { readonly min: Value; readonly max: Value });
 
 // ---- Allowed values ----
 

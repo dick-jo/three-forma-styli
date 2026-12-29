@@ -44,7 +44,7 @@ function modeSelector(attribute: string, mode: string): string {
  * mode with no changes (e.g. `regular`) restores ordinary values inside another mode.
  *
  * A token whose own value follows one axis but whose references follow another (a
- * Shadow's shape follows Size while its colour follows Theme) also gets combined
+ * Shadow's shape follows Size while its colour follows Scheme) also gets combined
  * selectors, so the other axis never resets its shape. They follow the nearest
  * ancestor's mode through one level of re-nesting on the same axis
  * (small → regular → light); deeper same-axis re-nesting is not supported.

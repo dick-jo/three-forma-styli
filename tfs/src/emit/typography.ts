@@ -1,7 +1,7 @@
 import type { ResolvedSystem } from '../resolve/index.js';
 import { TfsError } from '../resolve/issues.js';
 import { cssVar, name } from './format.js';
-import { rowName, rowsInOrder } from './names.js';
+import { sizedName, sizesInOrder } from './names.js';
 import { GENERATED_HEADER, PREFIXES, TEXT_CLASS_PREFIX } from '../const.js';
 
 type Rule = { readonly key: string; readonly declarations: readonly string[] };
@@ -18,7 +18,7 @@ function roleShapes(resolved: ResolvedSystem): Record<string, RoleShape> {
 		Object.entries(roles).map(([name, role]) => [
 			name,
 			{
-				sizes: rowsInOrder(role.sizes).map(([size]) => size),
+				sizes: sizesInOrder(role.sizes).map(([size]) => size),
 				styles: [...(role.styles ?? ['normal'])],
 				weights: typeof role.weights === 'number' ? [] : Object.keys(role.weights),
 			},
@@ -36,10 +36,10 @@ function rules(resolved: ResolvedSystem): Rule[] {
 	const choiceRules: Rule[] = [];
 	for (const [role, definition] of Object.entries(roles)) {
 		const prefix = name(PREFIXES.text, role);
-		for (const [size] of rowsInOrder(definition.sizes)) {
-			const row = name(PREFIXES.text, rowName(role, size));
+		for (const [size] of sizesInOrder(definition.sizes)) {
+			const row = name(PREFIXES.text, sizedName(role, size));
 			sizeRules.push({
-				key: rowName(role, size),
+				key: sizedName(role, size),
 				declarations: [
 					`font-family: ${cssVar(`${prefix}-font-family`)}`,
 					`font-size: ${cssVar(`${row}-font-size`)}`,

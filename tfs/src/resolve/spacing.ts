@@ -1,17 +1,18 @@
-import { ROLE_SIZE_POSITIONS, S_L_POSITIONS } from '../const.js';
+import { SIZE_POSITIONS, S_L_POSITIONS } from '../const.js';
 import type { SpacingRef, SystemInput } from './input.js';
 import type { Issues } from './issues.js';
 import { allowedKeys, checkModes, selectedEntries, type Selection } from './modes.js';
 import {
 	checkFinite,
 	checkIdentity,
+	checkKeys,
 	checkPositiveInteger,
 	checkSizeShape,
 	checkUnit,
 } from './rules.js';
 
 type SpacingInput = NonNullable<SystemInput['spacing']>;
-type RangeInput = NonNullable<SystemInput['gap']>;
+type PicksInput = NonNullable<SystemInput['gap']>;
 type WidthInput = NonNullable<SystemInput['border']>['width'];
 
 export type ResolvedSpacing = {
@@ -20,7 +21,7 @@ export type ResolvedSpacing = {
 	readonly min: number;
 	readonly step: number;
 };
-export type ResolvedRange = Readonly<Record<'min' | 's' | 'l' | 'max', SpacingRef>>;
+export type ResolvedPicks = Readonly<Record<'min' | 's' | 'l' | 'max', SpacingRef>>;
 export type ResolvedWidth = { readonly unit: string; readonly value: number };
 
 // ---- Spacing ----
@@ -30,46 +31,53 @@ export function checkSpacing(
 	spacing: SpacingInput,
 	axes: SystemInput['axes']
 ): void {
+	checkKeys(issues, 'spacing', spacing, ['unit', 'min', 'step', 'count', 'ranges', 'modes']);
 	checkUnit(issues, 'spacing.unit', spacing.unit);
 	checkPositiveInteger(issues, 'spacing.count', spacing.count);
 	checkModes(issues, 'spacing', spacing.modes, axes, (entry, path) =>
 		allowedKeys(issues, path, entry, ['min', 'step'])
 	);
 	for (const [name, range] of Object.entries(spacing.ranges ?? {})) {
-		checkSpacingRange(issues, `spacing.ranges.${name}`, name, range, spacing.count);
+		const path = `spacing.ranges.${name}`;
+		checkIdentity(issues, path, name);
+		checkSizeShape(issues, path, range);
+		// Picks and count never change with modes, so one check covers every mode.
+		const present = SIZE_POSITIONS.filter((position) => range[position] !== undefined);
+		checkSpacingRefs(issues, path, present, range, spacing.count);
 	}
 }
 
 /**
- * A named range: symmetric sizes, each `'min'` or an existing Spacing position,
- * strictly increasing. Picks are fixed (count never changes), so one check covers
- * every mode; values follow Spacing.
+ * Each position present is `'min'` or an existing Spacing number, and they strictly
+ * increase. Shared by named ranges, Gap and Radius.
  */
-function checkSpacingRange(
+function checkSpacingRefs(
 	issues: Issues,
 	path: string,
-	name: string,
-	range: Readonly<Record<string, SpacingRef>>,
-	count: number
+	positions: readonly string[],
+	refs: Readonly<Record<string, SpacingRef>>,
+	count: number,
+	where = ''
 ): void {
-	checkIdentity(issues, path, name);
-	checkSizeShape(issues, path, Object.keys(range));
 	let previous = -1;
-	for (const position of ROLE_SIZE_POSITIONS) {
-		const ref = range[position];
-		if (ref === undefined) continue;
+	for (const position of positions) {
+		const ref = refs[position]!;
 		const valid = ref === 'min' || (Number.isInteger(ref) && ref >= 1 && ref <= count);
 		if (
 			!issues.check(
 				valid,
-				`${path}.${position}`,
+				`${path}.${position}${where}`,
 				`must be 'min' or a Spacing position 1–${count} (got ${String(ref)})`
 			)
 		) {
 			return;
 		}
 		const index = ref === 'min' ? 0 : ref;
-		issues.check(index > previous, `${path}.${position}`, `must point past the previous position`);
+		issues.check(
+			index > previous,
+			`${path}.${position}${where}`,
+			`must point past the previous position`
+		);
 		previous = index;
 	}
 }
@@ -105,64 +113,37 @@ export function checkResolvedSpacing(
 
 // ---- Gap and Radius: four references into Spacing ----
 
-export function checkRange(
+export function checkPicks(
 	issues: Issues,
 	path: string,
-	range: RangeInput,
+	picks: PicksInput,
 	axes: SystemInput['axes']
 ): void {
-	for (const key of Object.keys(range)) {
-		if (key === 'modes') continue;
-		issues.check(
-			(S_L_POSITIONS as readonly string[]).includes(key),
-			`${path}.${key}`,
-			`is not a position (min, s, l, max)`
-		);
-	}
-	checkModes(issues, path, range.modes, axes, (entry, entryPath) =>
+	checkKeys(issues, path, picks, [...S_L_POSITIONS, 'modes']);
+	checkModes(issues, path, picks.modes, axes, (entry, entryPath) =>
 		allowedKeys(issues, entryPath, entry, S_L_POSITIONS)
 	);
 }
 
-export function resolveRange(range: RangeInput, selection: Selection): ResolvedRange {
-	const { modes: _modes, ...ordinary } = range;
-	return Object.assign({}, ordinary, ...selectedEntries(range.modes, selection));
+export function resolvePicks(picks: PicksInput, selection: Selection): ResolvedPicks {
+	const { modes: _modes, ...ordinary } = picks;
+	return Object.assign({}, ordinary, ...selectedEntries(picks.modes, selection));
 }
 
-/** Each position is `'min'` or an existing Spacing number, and they strictly increase. */
-export function checkResolvedRange(
+export function checkResolvedPicks(
 	issues: Issues,
 	path: string,
-	range: ResolvedRange,
+	picks: ResolvedPicks,
 	spacing: ResolvedSpacing,
 	where: string
 ): void {
-	let previous = -1;
-	for (const position of S_L_POSITIONS) {
-		const ref = range[position];
-		const index = ref === 'min' ? 0 : ref;
-		const valid = ref === 'min' || (Number.isInteger(ref) && ref >= 1 && ref <= spacing.count);
-		if (
-			!issues.check(
-				valid,
-				`${path}.${position}${where}`,
-				`must be 'min' or a Spacing position 1–${spacing.count} (got ${String(ref)})`
-			)
-		) {
-			return;
-		}
-		issues.check(
-			index > previous,
-			`${path}.${position}${where}`,
-			`must point past the previous position`
-		);
-		previous = index;
-	}
+	checkSpacingRefs(issues, path, S_L_POSITIONS, picks, spacing.count, where);
 }
 
 // ---- Width ----
 
 export function checkWidth(issues: Issues, width: WidthInput, axes: SystemInput['axes']): void {
+	checkKeys(issues, 'border.width', width, ['unit', 'value', 'modes']);
 	checkUnit(issues, 'border.width.unit', width.unit);
 	checkModes(issues, 'border.width', width.modes, axes, (entry, path) =>
 		allowedKeys(issues, path, entry, ['value'])

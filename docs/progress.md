@@ -1,4 +1,4 @@
-# TFS v0.5 progress
+# TFS progress
 
 The agreed runbook and where we are. Decisions live in [founder-board.md](./founder-board.md).
 
@@ -95,6 +95,10 @@ handled one axis only).
 
 ## Backlog
 
+- **Linux fallback faces:** they name only Arial and Courier New, which most Linux machines
+  lack, so the size-matched fallback never loads there (and CI skips the two width tests).
+  Liberation Sans and Liberation Mono have the same widths; adding them to `src: local()`
+  would fix both. Raised by the 0.8.0 audit, 2026-12-29.
 - **Drop the Python dependency:** replace FontTools (subsetting and WOFF2) with WebAssembly
   libraries from npm, so `npm install` is all TFS needs. Must produce byte-identical output (the font
   tests and committed snapshots prove it). Raised by the rkgk setup, 2026-09-28.

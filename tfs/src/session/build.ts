@@ -13,6 +13,8 @@ import {
 	emitTypographyTypes,
 } from '../emit/typography.js';
 import { prepareFonts, writeFontAssets, type PreparedFonts } from '../fonts/prepare.js';
+import { Issues, TfsError } from '../resolve/issues.js';
+import { checkKeys } from '../resolve/rules.js';
 import { resolveSystem, type ResolvedSystem } from '../resolve/index.js';
 import { GENERATED_HEADER } from '../const.js';
 import type { LoadedConfig } from './config.js';
@@ -64,8 +66,20 @@ function textFiles(
 
 const GIT_IGNORE = '.gitignore';
 
+/** tfs.config.ts itself: like the system, a misspelled option fails instead of being ignored. */
+function checkConfig({ config }: LoadedConfig): void {
+	const issues = new Issues();
+	checkKeys(issues, '', config, ['system', 'runtime', 'output']);
+	checkKeys(issues, 'runtime', config.runtime, ['colorThemes']);
+	checkKeys(issues, 'runtime.colorThemes', config.runtime?.colorThemes, ['colors']);
+	checkKeys(issues, 'output', config.output, ['directory', 'figma']);
+	checkKeys(issues, 'output.figma', config.output?.figma, ['modes']);
+	if (issues.list.length > 0) throw new TfsError(issues.list);
+}
+
 /** Runs every check and writes the complete output into `directory`. */
 async function generateInto(loaded: LoadedConfig, directory: string): Promise<BuildResult> {
+	checkConfig(loaded);
 	const resolved = resolveSystem(loaded.config.system);
 	const fonts = loaded.config.system.typography
 		? await prepareFonts(loaded.config.system, loaded.projectDir)

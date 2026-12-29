@@ -91,6 +91,16 @@ describe('tfs build and tfs check', () => {
 	});
 });
 
+describe('tfs.config.ts options', () => {
+	it('a misspelled option fails the build', async () => {
+		const loaded = await everythingInto();
+		const config = { ...loaded.config, output: { figmaa: {} } } as any;
+		await expect(buildProject({ ...loaded, config })).rejects.toThrow(
+			'output.figmaa: is not one of directory, figma'
+		);
+	});
+});
+
 describe('tfs dev', () => {
 	it('rebuilds on save and keeps the last valid output through an invalid edit', async () => {
 		// Inside the package, so `three-forma-styli` resolves as it would in a real project.

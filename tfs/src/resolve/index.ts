@@ -15,7 +15,7 @@ import {
 	type Selection,
 } from './modes.js';
 import { checkEasings, checkTime } from './motion.js';
-import { checkIdentity } from './rules.js';
+import { checkIdentity, checkKeys } from './rules.js';
 import {
 	checkResolvedShadows,
 	checkShadows,
@@ -23,16 +23,16 @@ import {
 	type ResolvedShadows,
 } from './shadow.js';
 import {
-	checkRange,
-	checkResolvedRange,
+	checkPicks,
+	checkResolvedPicks,
 	checkResolvedSpacing,
 	checkResolvedWidth,
 	checkSpacing,
 	checkWidth,
-	resolveRange,
+	resolvePicks,
 	resolveSpacing,
 	resolveWidth,
-	type ResolvedRange,
+	type ResolvedPicks,
 	type ResolvedSpacing,
 	type ResolvedWidth,
 } from './spacing.js';
@@ -48,12 +48,26 @@ import {
 	type ResolvedRoleSizes,
 } from './typography.js';
 
+const DOMAINS = [
+	'axes',
+	'alpha',
+	'colors',
+	'spacing',
+	'gap',
+	'border',
+	'shadows',
+	'time',
+	'easings',
+	'fontSize',
+	'typography',
+] as const satisfies readonly (keyof SystemInput)[];
+
 /** Every value that modes can change, resolved for one selection. */
 export type ModalValues = {
 	readonly colors?: ResolvedColors;
 	readonly spacing?: ResolvedSpacing;
-	readonly gap?: ResolvedRange;
-	readonly radius?: ResolvedRange;
+	readonly gap?: ResolvedPicks;
+	readonly radius?: ResolvedPicks;
 	readonly width?: ResolvedWidth;
 	readonly shadows?: ResolvedShadows;
 	readonly fontSize?: ResolvedFontSize;
@@ -73,10 +87,10 @@ function resolveValues(system: SystemInput, selection: Selection): ModalValues {
 	return {
 		...(system.colors ? { colors: resolveColors(system.colors, selection) } : {}),
 		...(system.spacing ? { spacing: resolveSpacing(system.spacing, selection) } : {}),
-		...(system.gap ? { gap: resolveRange(system.gap, selection) } : {}),
+		...(system.gap ? { gap: resolvePicks(system.gap, selection) } : {}),
 		...(system.border
 			? {
-					radius: resolveRange(system.border.radius, selection),
+					radius: resolvePicks(system.border.radius, selection),
 					width: resolveWidth(system.border.width, selection),
 				}
 			: {}),
@@ -97,9 +111,9 @@ function checkValues(
 	if (values.colors) checkResolvedColors(issues, values.colors, where);
 	if (values.spacing) {
 		checkResolvedSpacing(issues, values.spacing, where);
-		if (values.gap) checkResolvedRange(issues, 'gap', values.gap, values.spacing, where);
+		if (values.gap) checkResolvedPicks(issues, 'gap', values.gap, values.spacing, where);
 		if (values.radius)
-			checkResolvedRange(issues, 'border.radius', values.radius, values.spacing, where);
+			checkResolvedPicks(issues, 'border.radius', values.radius, values.spacing, where);
 	}
 	if (values.width) checkResolvedWidth(issues, values.width, where);
 	if (values.shadows)
@@ -117,6 +131,8 @@ function checkAxes(issues: Issues, axes: SystemInput['axes']): void {
 	for (const [axis, { modes, activation }] of Object.entries(axes)) {
 		const path = `axes.${axis}`;
 		checkIdentity(issues, path, axis);
+		checkKeys(issues, path, axes[axis], ['modes', 'activation']);
+		checkKeys(issues, `${path}.activation`, activation, ['attribute']);
 		issues.check(modes.length > 0, `${path}.modes`, `needs at least one mode`);
 		issues.check(new Set(modes).size === modes.length, `${path}.modes`, `lists a mode twice`);
 		for (const mode of modes) checkIdentity(issues, `${path}.modes`, mode);
@@ -153,13 +169,15 @@ function checkDependencies(issues: Issues, system: SystemInput): void {
 export function resolveSystem(system: SystemInput): ResolvedSystem {
 	const issues = new Issues();
 	const axes = system.axes ?? {};
+	checkKeys(issues, '', system, DOMAINS);
 	checkAxes(issues, axes);
 	checkDependencies(issues, system);
 	const groups = system.colors ? checkColors(issues, system.colors, axes) : {};
 	if (system.spacing) checkSpacing(issues, system.spacing, axes);
-	if (system.gap) checkRange(issues, 'gap', system.gap, axes);
+	if (system.gap) checkPicks(issues, 'gap', system.gap, axes);
 	if (system.border) {
-		checkRange(issues, 'border.radius', system.border.radius, axes);
+		checkKeys(issues, 'border', system.border, ['radius', 'width']);
+		checkPicks(issues, 'border.radius', system.border.radius, axes);
 		checkWidth(issues, system.border.width, axes);
 	}
 	if (system.shadows) checkShadows(issues, system.shadows, axes);

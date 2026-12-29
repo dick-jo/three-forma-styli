@@ -2,14 +2,14 @@ import {
 	ALPHA_POSITIONS,
 	LO_HI_POSITIONS,
 	PREFIXES as P,
-	ROLE_SIZE_POSITIONS,
 	S_L_POSITIONS,
 	TEXT_CLASS_PREFIX,
 } from '../const.js';
 import type { ResolvedSystem } from '../resolve/index.js';
 import { checkLuminance } from '../runtime/luminance.js';
 import { name } from './format.js';
-import { rowName, rowsInOrder } from './names.js';
+import { colorAxis } from './color-theme.js';
+import { sizedName, sizesInOrder } from './names.js';
 
 /**
  * What Workbench shows, as token and class names it can read from the real CSS.
@@ -85,11 +85,10 @@ export function workbenchData(
 	const { input } = resolved;
 	const alpha: Record<string, number> = { non: 0, ...input.alpha?.values };
 	const rule = input.colors?.constraints?.luminance;
-	const themeAxis = Object.keys(input.colors?.modes ?? {})[0];
 	const palettes = [
 		{ label: 'ordinary', values: resolved.ordinary.colors },
 		...resolved.modes
-			.filter((mode) => mode.axis === themeAxis)
+			.filter((mode) => mode.axis === colorAxis(resolved))
 			.map((mode) => ({ label: mode.mode, values: mode.values.colors })),
 	];
 
@@ -139,8 +138,8 @@ export function workbenchData(
 					),
 					ranges: Object.entries(input.spacing.ranges ?? {}).map(([rangeName, range]) => ({
 						name: rangeName,
-						tokens: ROLE_SIZE_POSITIONS.flatMap((position) =>
-							range[position] === undefined ? [] : [rowName(name(P.spacing, rangeName), position)]
+						tokens: sizesInOrder(range).map(([size]) =>
+							sizedName(name(P.spacing, rangeName), size)
 						),
 					})),
 				}
@@ -174,11 +173,11 @@ export function workbenchData(
 		})),
 		roles: Object.entries(input.typography?.roles ?? {}).map(([role, definition]) => ({
 			name: role,
-			rows: rowsInOrder(definition.sizes).map(([size]) => {
-				const row = name(P.text, rowName(role, size));
+			rows: sizesInOrder(definition.sizes).map(([size]) => {
+				const row = name(P.text, sizedName(role, size));
 				return {
 					size,
-					className: `${TEXT_CLASS_PREFIX}${rowName(role, size)}`,
+					className: `${TEXT_CLASS_PREFIX}${sizedName(role, size)}`,
 					fontSize: name(row, 'font-size'),
 					fontWeight: name(row, 'font-weight'),
 					lineHeight: name(row, 'line-height'),

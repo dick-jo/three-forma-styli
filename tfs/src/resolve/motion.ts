@@ -1,6 +1,6 @@
 import type { SystemInput } from './input.js';
 import type { Issues } from './issues.js';
-import { checkIdentity, checkIncreasing, isFiniteNumber } from './rules.js';
+import { checkIdentity, checkIncreasing, checkKeys, isFiniteNumber } from './rules.js';
 
 import { LO_HI_POSITIONS, TIME_UNITS } from '../const.js';
 
@@ -14,6 +14,7 @@ function checkTimeScale(
 		`${path}.unit`,
 		`must be ms or s`
 	);
+	checkKeys(issues, `${path}.values`, scale.values, LO_HI_POSITIONS);
 	const entries = LO_HI_POSITIONS.map((position) => [position, scale.values[position]] as const);
 	for (const [position, value] of entries) {
 		issues.check(
@@ -28,9 +29,11 @@ function checkTimeScale(
 }
 
 export function checkTime(issues: Issues, time: NonNullable<SystemInput['time']>): void {
+	checkKeys(issues, 'time', time, ['unit', 'values', 'scales']);
 	checkTimeScale(issues, 'time', time);
 	for (const [name, scale] of Object.entries(time.scales ?? {})) {
 		checkIdentity(issues, `time.scales.${name}`, name);
+		checkKeys(issues, `time.scales.${name}`, scale, ['unit', 'values']);
 		checkTimeScale(issues, `time.scales.${name}`, scale);
 	}
 }
@@ -39,6 +42,7 @@ export function checkEasings(issues: Issues, easings: NonNullable<SystemInput['e
 	for (const [name, easing] of Object.entries(easings)) {
 		const path = `easings.${name}`;
 		checkIdentity(issues, path, name);
+		checkKeys(issues, path, easing, ['type', 'value']);
 		if (easing.type === 'cubicBezier') {
 			const [x1, y1, x2, y2] = easing.value;
 			const finite = [x1, y1, x2, y2].every(isFiniteNumber) && easing.value.length === 4;

@@ -100,6 +100,12 @@ defineTime({ unit: 'ms', values: { min: 50, lo: 100, hi: 200 } });
 
 defineTypography({
 	fonts,
+	// @ts-expect-error `s` without `l`: sizes are symmetric around base.
+	roles: { caption: { font: 'sans', weights: 400, sizes: { s: { ...m, fontSize: 1 }, base: m } } },
+});
+
+defineTypography({
+	fonts,
 	roles: {
 		// @ts-expect-error `serif` is not a declared font.
 		quote: { font: 'serif', weights: 400, sizes: { base: m } },

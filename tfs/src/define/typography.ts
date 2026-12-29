@@ -2,7 +2,7 @@ import type {
 	FONT_CATEGORIES,
 	FONT_STYLES,
 	LO_HI_POSITIONS,
-	ROLE_SIZE_POSITIONS,
+	Sized,
 	TEXT_TRANSFORMS,
 } from '../const.js';
 import type { Axes, ModeCatalogue, ModesCheck } from './axes.js';
@@ -43,7 +43,6 @@ export function defineFonts<const T extends FontsDraft>(fonts: T): T {
 // ---- Roles ----
 
 type WeightName = (typeof LO_HI_POSITIONS)[number];
-type SizeName = (typeof ROLE_SIZE_POSITIONS)[number];
 
 type RangeWeights = {
 	readonly min: number;
@@ -58,8 +57,6 @@ type Measurements = {
 	readonly letterSpacing: number;
 };
 
-type Sizes<Row> = { readonly base: Row } & Partial<Record<Exclude<SizeName, 'base'>, Row>>;
-
 type RoleBase<FontName> = {
 	readonly font: FontName;
 	readonly textTransform?: (typeof TEXT_TRANSFORMS)[number];
@@ -69,13 +66,13 @@ type RoleBase<FontName> = {
 /** One weight: role-wide; sizes never name it. */
 type ScalarRole<FontName> = RoleBase<FontName> & {
 	readonly weights: number;
-	readonly sizes: Sizes<Measurements & { readonly weight?: never }>;
+	readonly sizes: Sized<Measurements & { readonly weight?: never }>;
 };
 
 /** Several weights: every size states the one it uses. */
 type RangeRole<FontName, Weights extends RangeWeights> = RoleBase<FontName> & {
 	readonly weights: Weights;
-	readonly sizes: Sizes<Measurements & { readonly weight: Extract<keyof Weights, WeightName> }>;
+	readonly sizes: Sized<Measurements & { readonly weight: Extract<keyof Weights, WeightName> }>;
 };
 
 type SizesOf<Role> = Role extends { readonly sizes: infer S } ? S : never;

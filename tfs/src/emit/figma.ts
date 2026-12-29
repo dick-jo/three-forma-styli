@@ -1,8 +1,8 @@
-import { ALPHA_POSITIONS, LO_HI_POSITIONS, ROLE_SIZE_POSITIONS, S_L_POSITIONS } from '../const.js';
+import { ALPHA_POSITIONS, LO_HI_POSITIONS, S_L_POSITIONS } from '../const.js';
 import type { SpacingRef } from '../resolve/input.js';
 import type { ModalValues, ResolvedSystem } from '../resolve/index.js';
 import { TfsError } from '../resolve/issues.js';
-import { rowsInOrder } from './names.js';
+import { sizesInOrder } from './names.js';
 import { oklchToSrgb } from './srgb.js';
 import type { FontStacks } from './tokens.js';
 
@@ -135,11 +135,9 @@ function variableSpecs(resolved: ResolvedSystem): Spec[] {
 			});
 		}
 		for (const [rangeName, range] of Object.entries(input.spacing.ranges ?? {})) {
-			for (const position of ROLE_SIZE_POSITIONS) {
-				const ref = range[position];
-				if (ref === undefined) continue;
+			for (const [size, ref] of sizesInOrder(range)) {
 				specs.push({
-					name: `sp/${rangeName}/${position}`,
+					name: `sp/${rangeName}/${size}`,
 					type: 'FLOAT',
 					scopes: ['WIDTH_HEIGHT', 'GAP'],
 					get: () => spacingRef(ref),
@@ -237,6 +235,8 @@ function figmaData(
 	const collections = new Map<string, FigmaVariable[]>();
 	const add = (collection: string, variable: FigmaVariable) =>
 		collections.set(collection, [...(collections.get(collection) ?? []), variable]);
+	// Specs list targets before the variables that alias them, so a skipped target is already known.
+	const unavailable = new Set<string>();
 	for (const spec of variableSpecs(resolved)) {
 		const ordinary = spec.get(resolved.ordinary);
 		const owner = Object.keys(input.axes).find((axis) =>
@@ -247,8 +247,16 @@ function figmaData(
 					spec.get(resolved.modes.find((m) => m.axis === owner && m.mode === name)!.values)
 				)
 			: [ordinary];
-		if (values.some((value) => value === undefined)) {
-			skipped.push(`${spec.name}: its unit has no pixel equivalent`);
+		const target = values.find(
+			(value) => typeof value === 'object' && 'alias' in value && unavailable.has(value.alias)
+		) as { alias: string } | undefined;
+		if (target || values.some((value) => value === undefined)) {
+			unavailable.add(spec.name);
+			skipped.push(
+				target
+					? `${spec.name}: refers to ${target.alias}, which is not exported`
+					: `${spec.name}: its unit has no pixel equivalent`
+			);
 			continue;
 		}
 		add(owner ?? BASE_COLLECTION, {
@@ -270,7 +278,7 @@ function figmaData(
 		}
 		if (definition.modes)
 			skipped.push(`${role}: size values changed by modes use their ordinary values in Figma`);
-		for (const [size, row] of rowsInOrder(definition.sizes)) {
+		for (const [size, row] of sizesInOrder(definition.sizes)) {
 			const variable = row.fontSize === 'min' ? 'fs/min' : `fs/${row.fontSize}`;
 			const fontSize = resolved.ordinary.fontSize!;
 			const sizePx = px(

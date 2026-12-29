@@ -1,16 +1,10 @@
-import {
-	ALPHA_POSITIONS,
-	LO_HI_POSITIONS,
-	PREFIXES as P,
-	ROLE_SIZE_POSITIONS,
-	S_L_POSITIONS,
-} from '../const.js';
+import { ALPHA_POSITIONS, LO_HI_POSITIONS, PREFIXES as P, S_L_POSITIONS } from '../const.js';
 import { formatOklch } from '../runtime/oklch.js';
 import type { Easing, Layer, LayerRange, SpacingRef } from '../resolve/input.js';
 import type { ModalValues, ResolvedSystem } from '../resolve/index.js';
 import { TfsError } from '../resolve/issues.js';
 import { cssVar, length, name, num } from './format.js';
-import { rowName, rowsInOrder } from './names.js';
+import { sizedName, sizesInOrder } from './names.js';
 
 /** CSS font-family value for each role, from prepareFonts(). */
 export type FontStacks = Readonly<Record<string, string>>;
@@ -93,10 +87,8 @@ export function tokensFor(
 		add(name(P.spacing, 'min'), length(min, unit));
 		for (let n = 1; n <= count; n++) add(name(P.spacing, n), length(step * n, unit));
 		for (const [rangeName, range] of Object.entries(input.spacing?.ranges ?? {})) {
-			for (const position of ROLE_SIZE_POSITIONS) {
-				const ref = range[position];
-				if (ref !== undefined) add(rowName(name(P.spacing, rangeName), position), spacingRef(ref));
-			}
+			for (const [size, ref] of sizesInOrder(range))
+				add(sizedName(name(P.spacing, rangeName), size), spacingRef(ref));
 		}
 	}
 	if (values.gap)
@@ -146,8 +138,8 @@ export function tokensFor(
 				}
 			}
 			if (definition.textTransform) add(name(prefix, 'text-transform'), definition.textTransform);
-			for (const [size, sizeRow] of rowsInOrder(values.roleSizes[role]!)) {
-				const row = name(P.text, rowName(role, size));
+			for (const [size, sizeRow] of sizesInOrder(values.roleSizes[role]!)) {
+				const row = name(P.text, sizedName(role, size));
 				const weight =
 					typeof definition.weights === 'number'
 						? String(definition.weights)
