@@ -32,7 +32,7 @@ export const colors = defineColors({
 	},
 
 	modes: {
-		theme: {
+		scheme: {
 			light: {
 				tokens: {
 					bg: oklch(0.97, 0.005, 299),

@@ -24,9 +24,9 @@ describe('OKLCH → sRGB for Figma', () => {
 describe('figma.json', () => {
 	it('puts each variable in the collection of the axis that changes it', () => {
 		const collections = Object.fromEntries(data().collections.map((c) => [c.name, c]));
-		expect(Object.keys(collections)).toEqual(['theme', 'size', 'base']);
-		expect(collections.theme!.modes).toEqual(['dark', 'light']);
-		expect(collections.theme!.variables.map((v) => v.name)).toContain('clr/pri/lo');
+		expect(Object.keys(collections)).toEqual(['scheme', 'size', 'base']);
+		expect(collections.scheme!.modes).toEqual(['dark', 'light']);
+		expect(collections.scheme!.variables.map((v) => v.name)).toContain('clr/pri/lo');
 		expect(collections.size!.variables.find((v) => v.name === 'sp/1')!.values).toEqual([8, 6, 10]);
 		expect(collections.size!.variables.find((v) => v.name === 'fs/1')!.values).toEqual([
 			12, 11, 13,

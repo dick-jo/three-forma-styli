@@ -2,7 +2,7 @@
 	"version": 1,
 	"collections": [
 		{
-			"name": "theme",
+			"name": "scheme",
 			"modes": [
 				"dark",
 				"light"

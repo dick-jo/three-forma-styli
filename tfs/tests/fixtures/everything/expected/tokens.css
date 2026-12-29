@@ -227,7 +227,7 @@
 	--text-label-max-letter-spacing: 0;
 	--text-label-max: normal var(--text-label-max-font-weight) var(--text-label-max-font-size)/var(--text-label-max-line-height) var(--text-label-font-family);
 }
-[data-theme-mode="dark"] {
+[data-scheme-mode="dark"] {
 	color-scheme: dark;
 	--clr-bg: oklch(0.2 0 0);
 	--clr-bg-a-non: oklch(0.2 0 0 / 0);
@@ -310,7 +310,7 @@
 	--shd-glow-duo-hi: 0px 0px 24px var(--clr-duo-a-lo);
 	--shd-glow-duo-max: 0px 0px 40px var(--clr-duo-a-lo);
 }
-[data-theme-mode="light"] {
+[data-scheme-mode="light"] {
 	color-scheme: light;
 	--clr-bg: oklch(0.97 0 0);
 	--clr-bg-a-non: oklch(0.97 0 0 / 0);
@@ -603,22 +603,22 @@
 	--text-label-max-font-size: var(--fs-4);
 	--text-label-max: normal var(--text-label-max-font-weight) var(--text-label-max-font-size)/var(--text-label-max-line-height) var(--text-label-font-family);
 }
-[data-size-mode="regular"][data-theme-mode],
-[data-size-mode="regular"] [data-theme-mode]:not([data-size-mode]):not([data-size-mode="regular"] [data-size-mode]:not([data-size-mode="regular"]) [data-theme-mode]) {
+[data-size-mode="regular"][data-scheme-mode],
+[data-size-mode="regular"] [data-scheme-mode]:not([data-size-mode]):not([data-size-mode="regular"] [data-size-mode]:not([data-size-mode="regular"]) [data-scheme-mode]) {
 	--shd-down-max: 0px 3px 6px var(--clr-shd-a-lo), 0px 20px 48px -8px var(--clr-shd-a-lo);
 	--shd-up-max: 0px -3px 6px var(--clr-shd-a-lo), 0px -20px 48px -8px var(--clr-shd-a-lo);
 	--shd-left-max: -3px 0px 6px var(--clr-shd-a-lo), -20px 0px 48px -8px var(--clr-shd-a-lo);
 	--shd-right-max: 3px 0px 6px var(--clr-shd-a-lo), 20px 0px 48px -8px var(--clr-shd-a-lo);
 }
-[data-size-mode="s"][data-theme-mode],
-[data-size-mode="s"] [data-theme-mode]:not([data-size-mode]):not([data-size-mode="s"] [data-size-mode]:not([data-size-mode="s"]) [data-theme-mode]) {
+[data-size-mode="s"][data-scheme-mode],
+[data-size-mode="s"] [data-scheme-mode]:not([data-size-mode]):not([data-size-mode="s"] [data-size-mode]:not([data-size-mode="s"]) [data-scheme-mode]) {
 	--shd-down-max: 0px 2px 4px var(--clr-shd-a-lo), 0px 12px 32px -6px var(--clr-shd-a-lo);
 	--shd-up-max: 0px -2px 4px var(--clr-shd-a-lo), 0px -12px 32px -6px var(--clr-shd-a-lo);
 	--shd-left-max: -2px 0px 4px var(--clr-shd-a-lo), -12px 0px 32px -6px var(--clr-shd-a-lo);
 	--shd-right-max: 2px 0px 4px var(--clr-shd-a-lo), 12px 0px 32px -6px var(--clr-shd-a-lo);
 }
-[data-size-mode="l"][data-theme-mode],
-[data-size-mode="l"] [data-theme-mode]:not([data-size-mode]):not([data-size-mode="l"] [data-size-mode]:not([data-size-mode="l"]) [data-theme-mode]) {
+[data-size-mode="l"][data-scheme-mode],
+[data-size-mode="l"] [data-scheme-mode]:not([data-size-mode]):not([data-size-mode="l"] [data-size-mode]:not([data-size-mode="l"]) [data-scheme-mode]) {
 	--shd-down-max: 0px 3px 6px var(--clr-shd-a-lo), 0px 20px 48px -8px var(--clr-shd-a-lo);
 	--shd-up-max: 0px -3px 6px var(--clr-shd-a-lo), 0px -20px 48px -8px var(--clr-shd-a-lo);
 	--shd-left-max: -3px 0px 6px var(--clr-shd-a-lo), -20px 0px 48px -8px var(--clr-shd-a-lo);

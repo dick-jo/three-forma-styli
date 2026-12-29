@@ -18,7 +18,7 @@ describe('syncing figma.json into a Figma file', () => {
 		const report = await sync(figma.api, data);
 		expect(
 			figma.collections.map((c) => `${c.name}: ${c.modes.map((m) => m.name).join(', ')}`)
-		).toEqual(['theme: dark, light', 'size: regular, s, l', 'base: value']);
+		).toEqual(['scheme: dark, light', 'size: regular, s, l', 'base: value']);
 		const size = figma.collections.find((c) => c.name === 'size')!;
 		const sp1 = figma.variables.find((v) => v.name === 'sp/1')!;
 		expect(size.modes.map((m) => sp1.values[m.modeId])).toEqual([8, 6, 10]);
@@ -101,9 +101,9 @@ describe('syncing figma.json into a Figma file', () => {
 		const oldBg = figma.api.createVariable('clr/bg', old, 'COLOR');
 		const report = await sync(figma.api, data);
 		expect(report.errors).toEqual([]);
-		const theme = figma.collections.find((c) => c.name === 'theme')!;
+		const scheme = figma.collections.find((c) => c.name === 'scheme')!;
 		const bg = figma.variables.filter((v) => v.name === 'clr/bg');
-		expect(bg.map((v) => v.variableCollectionId).sort()).toEqual([old.id, theme.id].sort());
+		expect(bg.map((v) => v.variableCollectionId).sort()).toEqual([old.id, scheme.id].sort());
 		const lo = figma.effectStyles.find((s) => s.name === 'shd/up/lo')!;
 		expect((lo.effects[0] as any).boundVariables.color.id).not.toBe(oldBg.id);
 	});

@@ -12,23 +12,23 @@ const page = `
 <div id="root"></div>
 <div data-size-mode="s"><div id="s"></div>
 	<div data-size-mode="regular"><div id="s-regular"></div></div>
-	<div data-theme-mode="light"><div id="s-then-light"></div></div>
+	<div data-scheme-mode="light"><div id="s-then-light"></div></div>
 </div>
-<div data-theme-mode="light"><div id="light"></div>
+<div data-scheme-mode="light"><div id="light"></div>
 	<div data-size-mode="s"><div id="light-then-s"></div></div>
-	<div data-theme-mode="dark"><div id="light-dark"></div></div>
+	<div data-scheme-mode="dark"><div id="light-dark"></div></div>
 </div>
-<div data-theme-mode="light" data-size-mode="s"><div id="both"></div></div>
+<div data-scheme-mode="light" data-size-mode="s"><div id="both"></div></div>
 <p id="label" class="${typographyClassName({ role: 'label', size: 's' })}">x</p>
 <p id="label-choice" class="${typographyClassName({ role: 'label', size: 's', fontStyle: 'italic', weight: 'max' })}">x</p>
 <div data-size-mode="s"><p id="label-small" class="${typographyClassName({ role: 'label', size: 's' })}">x</p></div>
 <p id="whole-row" style="font: var(--text-label-s)">x</p>
-<div data-size-mode="s"><div data-size-mode="regular"><div data-theme-mode="light"><div id="s-regular-light"></div></div></div></div>
-<div data-size-mode="regular"><div data-size-mode="s"><div data-theme-mode="light"><div id="regular-s-light"></div></div></div></div>
-<div data-size-mode="s"><div data-size-mode="regular"><div data-theme-mode="light" data-size-mode="s"><div id="s-regular-both"></div></div></div></div>
+<div data-size-mode="s"><div data-size-mode="regular"><div data-scheme-mode="light"><div id="s-regular-light"></div></div></div></div>
+<div data-size-mode="regular"><div data-size-mode="s"><div data-scheme-mode="light"><div id="regular-s-light"></div></div></div></div>
+<div data-size-mode="s"><div data-size-mode="regular"><div data-scheme-mode="light" data-size-mode="s"><div id="s-regular-both"></div></div></div></div>
 <p id="scheme-root" style="color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255))">x</p>
-<div data-theme-mode="light"><p id="scheme-light" style="color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255))">x</p>
-	<div data-theme-mode="dark"><p id="scheme-light-dark" style="color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255))">x</p></div>
+<div data-scheme-mode="light"><p id="scheme-light" style="color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255))">x</p>
+	<div data-scheme-mode="dark"><p id="scheme-light-dark" style="color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255))">x</p></div>
 	<div data-size-mode="s"><p id="scheme-light-s" style="color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255))">x</p></div>
 </div>
 `;
@@ -86,14 +86,14 @@ describe('tokens.css in a browser', () => {
 		expect(await read('light-dark', 'shd-down-lo')).toContain(DARK_SHD);
 	});
 
-	it('shadow colour follows theme', async () => {
+	it('shadow colour follows scheme', async () => {
 		expect(await read('light', 'shd-down-max')).toBe(ORDINARY_MAX(LIGHT_SHD));
 		expect(await read('light', 'shd-glow-pri-lo')).toBe(
 			'0px 0px 12px oklch(0.45 0.18 285 / 0.125)'
 		);
 	});
 
-	it('shadow shape follows size while colour follows theme, however they are nested', async () => {
+	it('shadow shape follows size while colour follows scheme, however they are nested', async () => {
 		expect(await read('s-then-light', 'shd-down-max')).toBe(SMALL_MAX(LIGHT_SHD));
 		expect(await read('light-then-s', 'shd-down-max')).toBe(SMALL_MAX(LIGHT_SHD));
 		expect(await read('both', 'shd-down-max')).toBe(SMALL_MAX(LIGHT_SHD));
@@ -138,7 +138,7 @@ describe('tokens.css in a browser', () => {
 		});
 	});
 
-	it('color-scheme follows the nearest palette polarity, so light-dark() resolves per theme', async () => {
+	it('color-scheme follows the nearest palette polarity, so light-dark() resolves per scheme', async () => {
 		const scheme = (id: string) =>
 			tab.$eval(`#${id}`, (element) => {
 				const s = getComputedStyle(element);

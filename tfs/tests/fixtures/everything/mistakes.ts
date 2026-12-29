@@ -53,7 +53,7 @@ defineColors({
 });
 
 // @ts-expect-error A mode cannot introduce a colour missing from the ordinary palette.
-defineColors({ tokens: { bg: c }, modes: { theme: { light: { tokens: { fg: c } } } } });
+defineColors({ tokens: { bg: c }, modes: { scheme: { light: { tokens: { fg: c } } } } });
 
 // ---- Shadow ----
 

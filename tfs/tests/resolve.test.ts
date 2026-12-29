@@ -46,13 +46,13 @@ describe('the everything-project resolves', () => {
 
 	it('has one entry per registered mode', () => {
 		expect(resolved.modes.map((mode) => `${mode.axis}.${mode.mode}`)).toEqual([
-			'theme.dark',
-			'theme.light',
+			'scheme.dark',
+			'scheme.light',
 			'size.regular',
 			'size.s',
 			'size.l',
 		]);
-		expect(resolved.modes[1]!.attribute).toBe('data-theme-mode');
+		expect(resolved.modes[1]!.attribute).toBe('data-scheme-mode');
 	});
 
 	it('applies only the selected mode', () => {
@@ -61,14 +61,14 @@ describe('the everything-project resolves', () => {
 		expect(resolved.ordinary.spacing).toMatchObject({ min: 4, step: 8 });
 		expect(mode('size', 's').spacing).toMatchObject({ min: 3, step: 6 });
 		expect(mode('size', 'regular').spacing).toEqual(resolved.ordinary.spacing);
-		expect(mode('theme', 'light').spacing).toEqual(resolved.ordinary.spacing);
-		expect(mode('theme', 'light').colors!.tokens.pri).toEqual({
+		expect(mode('scheme', 'light').spacing).toEqual(resolved.ordinary.spacing);
+		expect(mode('scheme', 'light').colors!.tokens.pri).toEqual({
 			mode: 'oklch',
 			l: 0.45,
 			c: 0.18,
 			h: 285,
 		});
-		expect(mode('theme', 'light').colors!.polarity).toBe('positive');
+		expect(mode('scheme', 'light').colors!.polarity).toBe('positive');
 		expect(mode('size', 's').colors).toEqual(resolved.ordinary.colors);
 		expect(mode('size', 'l').fontSize).toMatchObject({ min: 0.6875, start: 0.8125, step: 0.125 });
 	});
@@ -118,7 +118,7 @@ describe('problems are reported with their path', () => {
 		[
 			'one axis per value',
 			(s: any) => (s.colors.modes.size = { s: { tokens: { pri: s.colors.tokens.pri } } }),
-			'colors.tokens.pri: is changed by both theme and size; a value may follow only one axis',
+			'colors.tokens.pri: is changed by both scheme and size; a value may follow only one axis',
 		],
 		[
 			'modes must be registered',

@@ -78,10 +78,10 @@ describe('repair selection', () => {
 		const { figma, old, light } = await fileWithOldCollection();
 		const frame = node('frame', { explicitVariableModes: { [old.id]: light } });
 		const report = await repairSelection(figma.repairApi, data, [frame]);
-		const theme = figma.collections.find((c) => c.name === 'theme')!;
+		const scheme = figma.collections.find((c) => c.name === 'scheme')!;
 		expect(report.modes).toBe(1);
 		expect(frame.modes).toEqual({
-			[theme.id]: theme.modes.find((m) => m.name === 'light')!.modeId,
+			[scheme.id]: scheme.modes.find((m) => m.name === 'light')!.modeId,
 		});
 	});
 

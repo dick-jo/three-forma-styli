@@ -31,7 +31,7 @@ beats general-purpose. Readable authoring files are the primary product.
 | Range      | Ordered choices owned by one identity (a role's sizes)   |
 | Position   | A place in a scale or range (`min`, `lo`, `3`)           |
 | Group      | A named selection of identities                          |
-| Axis       | An independently switchable condition (theme, size)      |
+| Axis       | An independently switchable condition (scheme, size)     |
 | Mode       | One choice on an axis (dark, light, s)                   |
 | Constraint | An optional authored rule checked as values change       |
 
@@ -71,7 +71,7 @@ in code and reused by types, checks, output and Workbench.
 ## Axes and modes
 
 - `axes.ts` registers each axis, its modes and its HTML attribute
-  (e.g. `data-theme-mode`, `data-size-mode`).
+  (e.g. `data-scheme-mode`, `data-size-mode`).
 - Top-level values are the complete ordinary set. `modes: { axis: { mode: {...} } }`
   supplies only changes. A mode cannot add identities or change what exists
   (counts, names, weights on offer), only values.
@@ -105,7 +105,7 @@ defineColors({
   polarity: 'negative',
   groups: { accents: { identities: ['pri', 'duo'] }, net: { match: { prefix: 'net-' } } },
   constraints: { luminance: { minimumLuminanceDelta, backgroundColors, foregroundColors } },
-  modes: { theme: { light: { tokens: {...}, polarity: 'positive' } } },
+  modes: { scheme: { light: { tokens: {...}, polarity: 'positive' } } },
 })
 ```
 
@@ -131,7 +131,7 @@ defineColors({
 - Configured as `runtime: { colorThemes: { colors: [...] } }` in `tfs.config.ts`:
   the colours customers may set. Every colour the contrast rule names must be
   included. Generated `./color-theme` carries those colours, the alpha steps, the
-  rule and every built-in palette per theme mode (replacing 0.4.0's
+  rule and every built-in palette per scheme mode (replacing 0.4.0's
   `runtime-color-theme` and `native-color-modes`). Payloads are exact: polarity
   plus exactly those colours, channels in range; native OKLCH output identical
   to `tokens.css`.

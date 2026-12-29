@@ -93,7 +93,7 @@ describe('runtime themes', () => {
 });
 
 describe('./color-theme', () => {
-	it('carries every built-in palette per theme mode', () => {
+	it('carries every built-in palette per scheme mode', () => {
 		expect(Object.keys(colorTheme.palettes)).toEqual(['ordinary', 'dark', 'light']);
 		expect(colorTheme.palettes.light.polarity).toBe('positive');
 		expect(Object.keys(colorTheme.palettes.light.colors)).toContain('shd');

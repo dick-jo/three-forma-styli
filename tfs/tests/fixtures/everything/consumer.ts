@@ -9,10 +9,10 @@ export const accent: Accent = 'duo';
 // @ts-expect-error neu is not an accent.
 export const notAccent: Accent = 'neu';
 
-export const light: Mode<'theme'> = 'light';
+export const light: Mode<'scheme'> = 'light';
 // @ts-expect-error xl is not a size mode.
 export const xl: Mode<'size'> = 'xl';
-export const themeAttribute: 'data-theme-mode' = axes.theme.attribute;
+export const schemeAttribute: 'data-scheme-mode' = axes.scheme.attribute;
 
 cssVar('clr-pri-a-lo');
 cssVar('text-label-s');

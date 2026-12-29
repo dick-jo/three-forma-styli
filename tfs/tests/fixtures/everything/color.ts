@@ -31,7 +31,7 @@ export const colors = defineColors({
 
 	// Only the changes. Dark has none, so it needs no entry.
 	modes: {
-		theme: {
+		scheme: {
 			light: {
 				tokens: {
 					bg: oklch(0.97, 0, 0),

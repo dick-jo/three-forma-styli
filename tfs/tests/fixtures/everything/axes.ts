@@ -1,9 +1,9 @@
 import { defineAxes } from 'three-forma-styli';
 
 export const axes = defineAxes({
-	theme: {
+	scheme: {
 		modes: ['dark', 'light'],
-		activation: { attribute: 'data-theme-mode' },
+		activation: { attribute: 'data-scheme-mode' },
 	},
 	size: {
 		modes: ['regular', 's', 'l'],
