@@ -7,6 +7,7 @@ import {
 } from './color.js';
 import type { SystemInput } from './input.js';
 import { Issues, TfsError, type Issue } from './issues.js';
+import { checkLayers } from './layers.js';
 import {
 	allSelections,
 	describeSelection,
@@ -58,6 +59,7 @@ const DOMAINS = [
 	'gap',
 	'border',
 	'shadows',
+	'layers',
 	'time',
 	'easings',
 	'fontSize',
@@ -78,7 +80,7 @@ export type ModalValues = {
 };
 
 export type ResolvedSystem = {
-	/** The authored input; values that no mode changes (alpha, time, easings, fonts, role options) are read from here. */
+	/** The authored input; values that no mode changes (alpha, layers, time, easings, fonts, role options) are read from here. */
 	readonly input: SystemInput;
 	readonly groups: Readonly<Record<string, readonly string[]>>;
 	readonly ordinary: ModalValues;
@@ -191,6 +193,7 @@ export function resolveSystem(system: SystemInput): ResolvedSystem {
 
 	// Domains that modes never change are checked regardless.
 	if (system.alpha) checkAlpha(issues, system.alpha);
+	if (system.layers) checkLayers(issues, system.layers);
 	if (system.time) checkTime(issues, system.time);
 	if (system.easings) checkEasings(issues, system.easings);
 	if (system.fonts) checkFonts(issues, system.fonts);

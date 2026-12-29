@@ -118,6 +118,12 @@
 	--shd-glow-duo-lo: 0px 0px 12px var(--clr-duo-a-lo-x);
 	--shd-glow-duo-hi: 0px 0px 24px var(--clr-duo-a-lo);
 	--shd-glow-duo-max: 0px 0px 40px var(--clr-duo-a-lo);
+	--z-min: -1;
+	--z-lo-x: 1;
+	--z-lo: 2;
+	--z-hi: 4;
+	--z-hi-x: 6;
+	--z-max: 12;
 	--t-min: 50ms;
 	--t-lo: 100ms;
 	--t-hi: 200ms;

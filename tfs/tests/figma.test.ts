@@ -78,6 +78,7 @@ describe('figma.json', () => {
 			expect.arrayContaining([
 				'text styles for prose: font "sans" is a system font with no Figma equivalent',
 				'shadows: shapes changed by modes use their ordinary values in Figma',
+				'layers: Figma has no z-index variables',
 				'easing (3): Figma has no easing variables',
 			])
 		);

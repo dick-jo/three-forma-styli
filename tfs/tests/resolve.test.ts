@@ -138,7 +138,7 @@ describe('problems are reported with their path', () => {
 		[
 			'unknown domains',
 			(s: any) => (s.layer = {}),
-			'layer: is not one of axes, alpha, colors, spacing, gap, border, shadows, time, easings, fontSize, fonts, textRoles',
+			'layer: is not one of axes, alpha, colors, spacing, gap, border, shadows, layers, time, easings, fontSize, fonts, textRoles',
 		],
 		[
 			'misspelled fields',
@@ -262,6 +262,36 @@ describe('problems are reported with their path', () => {
 			(s: any) =>
 				(s.shadows.modes.size.s.max[0] = { x: 0, y: 2, blur: 4, color: { color: 'shd' } }),
 			'shadows.modes.size.s.max[0].offset: must be a finite number',
+		],
+		[
+			'layers increase',
+			(s: any) => (s.layers.hi = 2),
+			'layers: hi (2) must be greater than lo (2)',
+		],
+		[
+			'only layers.min goes behind the page',
+			(s: any) => (s.layers['lo-x'] = -1),
+			'layers.lo-x: is required and must be a whole number 1–12, above the page (0)',
+		],
+		[
+			'layers.min stays behind the page',
+			(s: any) => (s.layers.min = 0),
+			'layers.min: must be -1, just behind the page (0)',
+		],
+		[
+			'every layer is required',
+			(s: any) => delete s.layers['hi-x'],
+			'layers.hi-x: is required and must be a whole number 1–12, above the page (0)',
+		],
+		[
+			'layers stop at 12',
+			(s: any) => (s.layers.max = 9999),
+			'layers.max: is required and must be a whole number 1–12, above the page (0)',
+		],
+		[
+			'layers have no names of their own',
+			(s: any) => (s.layers.sticky = 3),
+			'layers.sticky: is not one of min, lo-x, lo, hi, hi-x, max',
 		],
 		[
 			'time increases',

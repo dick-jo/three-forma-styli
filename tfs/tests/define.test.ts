@@ -56,6 +56,7 @@ describe('the everything-project assembles', () => {
 			'gap',
 			'border',
 			'shadows',
+			'layers',
 			'time',
 			'easings',
 			'fontSize',

@@ -18,7 +18,7 @@ The agreed runbook and where we are. Decisions live in [founder-board.md](./foun
 **A. Before the new projects (0.8.0):**
 
 1. ~~Tiers: `foundations/` + `roles/`, `defineTextRoles`; output byte-identical.~~ Done.
-2. Layers (approved values) → `--z-*`.
+2. ~~Layers: `defineLayers` → `--z-min` … `--z-max`.~~ Done.
 3. Baked themes, minimum: prove one template + per-site config (shared base, spread
    overrides) builds cleanly; first-class `themes` only if that hurts.
 4. Housekeeping: delete merged branches (tag unmerged), dev-tool bumps (vitest, knip,

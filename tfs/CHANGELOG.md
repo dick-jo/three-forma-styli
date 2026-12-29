@@ -34,6 +34,10 @@
   → `--sp-ctl-h-min` … `--sp-ctl-h-max`, with `--sp-ctl-h` for `base`. They follow Spacing
   through modes and export to Figma. The standard theme ships `ctl-h`.
 
+- **Layers:** `defineLayers({ min: -1, 'lo-x': 1, lo: 2, hi: 4, 'hi-x': 6, max: 12 })` →
+  `--z-min` … `--z-max`, for stacking within the page. The page itself is 0 and has no token.
+  The standard theme ships these values; existing projects opt in with a `layers` entry.
+
 ### Changed
 
 - The standard theme keeps its files in `foundations/` and `roles/`. Existing projects need not

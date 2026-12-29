@@ -11,6 +11,7 @@ export {
 export { defineGap, defineSpacing } from './define/spacing.js';
 export { defineBorder } from './define/border.js';
 export { defineShadows, shadowsForColors } from './define/shadow.js';
+export { defineLayers } from './define/layers.js';
 export {
 	cubicBezier,
 	defineEasings,

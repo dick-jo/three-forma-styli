@@ -1,5 +1,5 @@
 import {
-	ALPHA_POSITIONS,
+	LO_HI_X_POSITIONS,
 	LO_HI_POSITIONS,
 	PREFIXES as P,
 	S_L_POSITIONS,
@@ -43,6 +43,7 @@ export type WorkbenchData = {
 	readonly radius: readonly string[];
 	readonly width: string | null;
 	readonly shadows: readonly { readonly name: string; readonly tokens: readonly string[] }[];
+	readonly layers: readonly string[];
 	readonly time: readonly { readonly name: string; readonly tokens: readonly string[] }[];
 	readonly easings: readonly { readonly name: string; readonly token: string }[];
 	readonly roles: readonly {
@@ -76,6 +77,7 @@ export function workbenchData(
 		radius: [],
 		width: null,
 		shadows: [],
+		layers: [],
 		time: [],
 		easings: [],
 		roles: [],
@@ -102,7 +104,7 @@ export function workbenchData(
 		colors: Object.keys(input.colors?.tokens ?? {}).map((color) => ({
 			name: color,
 			token: name(P.color, color),
-			ramp: ['non', ...ALPHA_POSITIONS].map((position) => ({
+			ramp: ['non', ...LO_HI_X_POSITIONS].map((position) => ({
 				token: name(P.color, color, P.alpha, position),
 				alpha: alpha[position]!,
 			})),
@@ -158,6 +160,7 @@ export function workbenchData(
 					})),
 				]
 			: [],
+		layers: input.layers ? LO_HI_X_POSITIONS.map((position) => name(P.layer, position)) : [],
 		time: input.time
 			? [
 					{ name: 'ordinary', tokens: LO_HI_POSITIONS.map((p) => name(P.time, p)) },

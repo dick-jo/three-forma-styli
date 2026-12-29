@@ -1,4 +1,4 @@
-import { ALPHA_POSITIONS, type POLARITIES } from '../const.js';
+import { LO_HI_X_POSITIONS, type POLARITIES } from '../const.js';
 import type { ModeCatalogue } from './axes.js';
 
 /** Structural OKLCH colour; no colour-library types required. */
@@ -15,10 +15,10 @@ export function oklch(l: number, c: number, h: number): Oklch {
 
 // ---- Alpha ----
 
-type AlphaValues = Readonly<Record<(typeof ALPHA_POSITIONS)[number], number>>;
+type AlphaValues = Readonly<Record<(typeof LO_HI_X_POSITIONS)[number], number>>;
 
 /** `non` is the fixed zero below every scale. */
-export type AlphaPosition = 'non' | (typeof ALPHA_POSITIONS)[number];
+export type AlphaPosition = 'non' | (typeof LO_HI_X_POSITIONS)[number];
 
 /** Ordinary scale unnamed at the top (--a-*); named extras in `scales` (--a-{name}-*). */
 type AlphaDraft = {
@@ -34,11 +34,14 @@ export function defineAlpha<const T extends AlphaDraft>(alpha: T): T {
 export function deriveAlphaScale(input: { distribution: 'linear'; min?: number; max: number }): {
 	values: AlphaValues;
 } {
-	const count = ALPHA_POSITIONS.length;
+	const count = LO_HI_X_POSITIONS.length;
 	const start = input.min ?? input.max / count;
 	const step = input.min === undefined ? start : (input.max - start) / (count - 1);
 	const values = Object.fromEntries(
-		ALPHA_POSITIONS.map((position, index) => [position, Number((start + step * index).toFixed(6))])
+		LO_HI_X_POSITIONS.map((position, index) => [
+			position,
+			Number((start + step * index).toFixed(6)),
+		])
 	) as unknown as AlphaValues;
 	return { values };
 }

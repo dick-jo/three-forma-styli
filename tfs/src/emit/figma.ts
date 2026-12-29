@@ -1,4 +1,4 @@
-import { ALPHA_POSITIONS, LO_HI_POSITIONS, S_L_POSITIONS } from '../const.js';
+import { LO_HI_X_POSITIONS, LO_HI_POSITIONS, S_L_POSITIONS } from '../const.js';
 import type { SpacingRef } from '../resolve/input.js';
 import type { ModalValues, ResolvedSystem } from '../resolve/index.js';
 import { TfsError } from '../resolve/issues.js';
@@ -110,7 +110,7 @@ function variableSpecs(resolved: ResolvedSystem): Spec[] {
 			scopes: ['ALL_FILLS', 'STROKE_COLOR', 'EFFECT_COLOR'],
 			get: (v) => rgb(v, 1),
 		});
-		for (const position of ['non', ...ALPHA_POSITIONS]) {
+		for (const position of ['non', ...LO_HI_X_POSITIONS]) {
 			specs.push({
 				name: `clr/${color}/${position}`,
 				type: 'COLOR',
@@ -338,6 +338,7 @@ function figmaData(
 		}
 	}
 
+	if (input.layers) skipped.push('layers: Figma has no z-index variables');
 	const times = input.time ? 1 + Object.keys(input.time.scales ?? {}).length : 0;
 	if (times)
 		skipped.push(`time (${times} scale${times === 1 ? '' : 's'}): Figma has no duration variables`);

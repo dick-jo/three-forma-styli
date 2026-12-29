@@ -2329,6 +2329,7 @@
 		"text styles for heading: font \"sans\" is a system font with no Figma equivalent",
 		"label: italic is not exported as separate text styles",
 		"shadows: shapes changed by modes use their ordinary values in Figma",
+		"layers: Figma has no z-index variables",
 		"time (2 scales): Figma has no duration variables",
 		"easing (3): Figma has no easing variables"
 	]

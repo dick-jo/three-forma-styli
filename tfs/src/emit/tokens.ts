@@ -1,6 +1,6 @@
-import { ALPHA_POSITIONS, LO_HI_POSITIONS, PREFIXES as P, S_L_POSITIONS } from '../const.js';
+import { LO_HI_X_POSITIONS, LO_HI_POSITIONS, PREFIXES as P, S_L_POSITIONS } from '../const.js';
 import { formatOklch } from '../runtime/oklch.js';
-import type { Easing, Layer, LayerRange, SpacingRef } from '../resolve/input.js';
+import type { Easing, ShadowLayer, ShadowLayerRange, SpacingRef } from '../resolve/input.js';
 import type { ModalValues, ResolvedSystem } from '../resolve/index.js';
 import { TfsError } from '../resolve/issues.js';
 import { cssVar, length, name, num } from './format.js';
@@ -12,13 +12,13 @@ export type FontStacks = Readonly<Record<string, string>>;
 /** One CSS custom property: name without the leading `--`, and its CSS value. */
 export type Token = { readonly name: string; readonly value: string };
 
-const ALPHA_WITH_NON = ['non', ...ALPHA_POSITIONS] as const;
+const ALPHA_WITH_NON = ['non', ...LO_HI_X_POSITIONS] as const;
 
 function spacingRef(ref: SpacingRef): string {
 	return cssVar(name(P.spacing, ref));
 }
 
-function layerCss(layer: Layer, unit: string): string {
+function layerCss(layer: ShadowLayer, unit: string): string {
 	const color =
 		layer.color.alpha === undefined
 			? name(P.color, layer.color.color)
@@ -33,7 +33,7 @@ function layerCss(layer: Layer, unit: string): string {
 	].join(' ');
 }
 
-function shadowTokens(prefix: string, range: LayerRange, unit: string): Token[] {
+function shadowTokens(prefix: string, range: ShadowLayerRange, unit: string): Token[] {
 	return LO_HI_POSITIONS.map((position) => ({
 		name: `${prefix}-${position}`,
 		value: range[position]!.map((layer) => layerCss(layer, unit)).join(', '),
@@ -66,11 +66,11 @@ export function tokensFor(
 
 	if (input.alpha) {
 		add(name(P.alpha, 'non'), '0');
-		for (const position of ALPHA_POSITIONS)
+		for (const position of LO_HI_X_POSITIONS)
 			add(name(P.alpha, position), num(input.alpha.values[position]!));
 		for (const [scaleName, scale] of Object.entries(input.alpha.scales ?? {})) {
 			add(name(P.alpha, scaleName, 'non'), '0');
-			for (const position of ALPHA_POSITIONS)
+			for (const position of LO_HI_X_POSITIONS)
 				add(name(P.alpha, scaleName, position), num(scale.values[position]!));
 		}
 	}
@@ -104,6 +104,9 @@ export function tokensFor(
 		for (const [rangeName, range] of Object.entries(ranges))
 			tokens.push(...shadowTokens(name(P.shadow, rangeName), range, unit));
 	}
+	if (input.layers)
+		for (const position of LO_HI_X_POSITIONS)
+			add(name(P.layer, position), num(input.layers[position]!));
 	if (input.time) {
 		const scales = [
 			[P.time, input.time] as const,

@@ -1,4 +1,4 @@
-import { ALPHA_POSITIONS, PREFIXES } from '../const.js';
+import { LO_HI_X_POSITIONS, PREFIXES } from '../const.js';
 import {
 	checkLuminance,
 	type LuminanceResult,
@@ -16,7 +16,7 @@ export const COLOR_SCHEMES = {
 /** The generated ./color-theme contract: what customers may set, and the rule. */
 export type ColorThemeConfig<Color extends string = string> = {
 	readonly colors: readonly Color[];
-	readonly alpha: Readonly<Record<'non' | (typeof ALPHA_POSITIONS)[number], number>>;
+	readonly alpha: Readonly<Record<'non' | (typeof LO_HI_X_POSITIONS)[number], number>>;
 	readonly luminance: LuminanceRule<Color> | null;
 };
 
@@ -119,7 +119,7 @@ export function generateRuntimeColorTheme<const Color extends string>(
 	for (const name of config.colors) {
 		const color = theme.colors[name];
 		customProperties[`--${PREFIXES.color}-${name}`] = formatOklch(color);
-		for (const position of ['non', ...ALPHA_POSITIONS] as const) {
+		for (const position of ['non', ...LO_HI_X_POSITIONS] as const) {
 			customProperties[`--${PREFIXES.color}-${name}-${PREFIXES.alpha}-${position}`] = formatOklch(
 				color,
 				config.alpha[position]

@@ -1,5 +1,5 @@
 import {
-	ALPHA_POSITIONS,
+	LO_HI_X_POSITIONS,
 	GENERATED_HEADER,
 	LO_HI_POSITIONS,
 	SIZE_POSITIONS,
@@ -72,7 +72,7 @@ export function emitTokensTypes(resolved: ResolvedSystem, stacks: FontStacks = {
 	const types: [string, string][] = [
 		['ColorIdentity', '(typeof colors)[number]'],
 		['ColorGroupName', 'keyof typeof colorGroups'],
-		['AlphaPosition', union(['non', ...ALPHA_POSITIONS])],
+		['AlphaPosition', union(['non', ...LO_HI_X_POSITIONS])],
 		['AlphaScale', union(Object.keys(input.alpha?.scales ?? {}))],
 		['SpacingPosition', union(input.spacing ? numbered(input.spacing.count) : [])],
 		['SpacingRange', union(Object.keys(input.spacing?.ranges ?? {}))],
@@ -80,6 +80,7 @@ export function emitTokensTypes(resolved: ResolvedSystem, stacks: FontStacks = {
 		['RadiusPosition', union(S_L_POSITIONS)],
 		['ShadowPosition', union(LO_HI_POSITIONS)],
 		['ShadowRange', union(Object.keys(resolved.ordinary.shadows?.ranges ?? {}))],
+		['LayerPosition', union(LO_HI_X_POSITIONS)],
 		['TimePosition', union(LO_HI_POSITIONS)],
 		['TimeScale', union(Object.keys(input.time?.scales ?? {}))],
 		['EasingIdentity', union(Object.keys(input.easings ?? {}))],

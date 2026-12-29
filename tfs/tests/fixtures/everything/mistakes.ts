@@ -4,6 +4,7 @@ import {
 	defineColors,
 	defineFontSize,
 	defineGap,
+	defineLayers,
 	defineShadows,
 	defineSpacing,
 	defineTextRoles,
@@ -62,6 +63,13 @@ defineColors({
 
 // @ts-expect-error A mode cannot introduce a colour missing from the ordinary palette.
 defineColors({ tokens: { bg: c }, modes: { scheme: { light: { tokens: { fg: c } } } } });
+
+// ---- Layers ----
+
+// @ts-expect-error every position is required.
+defineLayers({ min: -1, lo: 2, hi: 4, max: 12 });
+// @ts-expect-error `min` is always just behind the page.
+defineLayers({ min: 0, 'lo-x': 1, lo: 2, hi: 4, 'hi-x': 6, max: 12 });
 
 // ---- Shadow ----
 

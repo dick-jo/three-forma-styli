@@ -2,6 +2,7 @@ import { defineConfig } from 'three-forma-styli';
 import { axes } from './axes.js';
 import { border } from './foundations/border.js';
 import { alpha, colors } from './foundations/color.js';
+import { layers } from './foundations/layers.js';
 import { easings, time } from './foundations/motion.js';
 import { shadows } from './foundations/shadow.js';
 import { gap, spacing } from './foundations/spacing.js';
@@ -26,6 +27,7 @@ export default defineConfig({
 		gap,
 		border,
 		shadows,
+		layers,
 		time,
 		easings,
 		fontSize,

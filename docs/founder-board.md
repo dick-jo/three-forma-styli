@@ -57,11 +57,14 @@ identities are always allowed. No preset or alias registry.
 | `min / 1 / 2 / … / n`               | Spacing, Font size         | generated from inputs                                |
 | `min / s / l / max`                 | Gap, Radius                | all four                                             |
 | `min / lo / hi / max`               | Time, Shadow; role weights | all four; weights: endpoints, middles optional       |
-| `min / lo-x / lo / hi / hi-x / max` | Alpha                      | all six, plus fixed `non: 0`                         |
+| `min / lo-x / lo / hi / hi-x / max` | Alpha, Layers              | all six; Alpha adds a fixed `non: 0`                 |
 | `min / s / base / l / max`          | Role sizes, Spacing ranges | `base` required; symmetric: `min` ⇔ `max`, `s` ⇔ `l` |
 
-Only sized positions have a `base` (emitted unsuffixed). Each pattern is defined
-once in code and reused by types, checks, output and Workbench.
+Each pattern is defined once in code and reused by types, checks, output and Workbench.
+
+**`base` is dropped from a name only when what is left still names one thing:**
+`--clr-pri`, `--text-label`, `--sp-ctl-h`, `--bdw`. A family of several values never has a
+bare name (no `--gap`, `--sp`, `--z`). Only sized positions have a `base`.
 
 ## Authoring conventions
 
@@ -75,6 +78,7 @@ once in code and reused by types, checks, output and Workbench.
     spacing.ts         spacing + ranges + gap
     border.ts          radius + width
     shadow.ts
+    layers.ts          stacking order (z-index)
     motion.ts          time + easing
     typography.ts      font size + fonts
   roles/               several properties per position
@@ -225,6 +229,20 @@ defineShadows({
 - Named ranges emit `--shd-{name}-*`. A project may have only named ranges.
 - `shadowsForColors` copies one design per Color (`glow-pri`, `glow-duo`).
 - The app chooses `box-shadow` vs `text-shadow`. No classes, no none-token.
+
+### Layers (`layers.ts`)
+
+```ts
+defineLayers({ min: -1, 'lo-x': 1, lo: 2, hi: 4, 'hi-x': 6, max: 12 }); // → --z-min … --z-max
+```
+
+- Stacking order within the page. Positions say how high, never what for (no
+  `--z-sticky`), like Shadow; a component that needs a meaning names it locally.
+- The page is 0 and has no token: it needs no `z-index`, `auto` undoes a layer, and
+  `isolation: isolate` contains a component's own layers.
+- `min` is -1, the only position behind the page. The rest are whole numbers from 1 to 12,
+  strictly increasing. Modes cannot change them.
+- The browser's top layer (`showModal()`, `popover`) sits above all of these and needs none.
 
 ### Time and Easing (`motion.ts`)
 

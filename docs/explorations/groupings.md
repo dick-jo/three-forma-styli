@@ -13,24 +13,12 @@ what is decided-but-unbuilt and what is still open.
 - **Tiers in files:** `foundations/` (one property per position) and `roles/` (several);
   text roles are `defineTextRoles` in `roles/text.ts`. Later: `surface.ts` in `roles/`, and
   `layout/`. References point down or sideways only.
+- **Layers** are positions, not meanings: `min / lo-x / lo / hi / hi-x / max` → `--z-*`,
+  0 is the page and has no token. Rejected: semantic names (`--z-sticky` is wrong the first
+  time a sticky header must sit above the nav), numbered steps (`--z-3: 4` misleads,
+  `--z-3: 3` adds nothing), a `--z` or `--z-base` token (always 0, never needed).
 - TFS owns kinds and laws; author owns names and values; standard theme owns defaults.
   Built in only with a law or a derivation.
-
-## Decided, not built
-
-- **Layers** (approved values): `layers.ts` in foundations, explicit numbers checked
-  (`base` 0, strictly increasing, −1…12) → `--z-*`. Native top layer
-  (`<dialog>.showModal()`, `popover`) needs no z-index, so this covers in-flow only.
-
-| z   | Name   | Use                                  |
-| --- | ------ | ------------------------------------ |
-| -1  | under  | decorative backdrops behind content  |
-| 0   | base   | page content                         |
-| 1   | raised | lifted within content (hover cards)  |
-| 2   | sticky | sticky section and table headers     |
-| 4   | chrome | fixed site header and nav            |
-| 6   | float  | anchored popups not in the top layer |
-| 12  | max    | dev overlays, skip link              |
 
 ## Open
 

@@ -26,6 +26,10 @@ const page = `
 <div data-size-mode="s"><div data-size-mode="regular"><div data-scheme-mode="light"><div id="s-regular-light"></div></div></div></div>
 <div data-size-mode="regular"><div data-size-mode="s"><div data-scheme-mode="light"><div id="regular-s-light"></div></div></div></div>
 <div data-size-mode="s"><div data-size-mode="regular"><div data-scheme-mode="light" data-size-mode="s"><div id="s-regular-both"></div></div></div></div>
+<div style="position: relative; width: 10px; height: 10px">
+	<div style="position: absolute; inset: 0; z-index: var(--z-hi)" id="z-hi"></div>
+	<div style="position: absolute; inset: 0; z-index: var(--z-lo)" id="z-lo"></div>
+</div>
 <p id="scheme-root" style="color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255))">x</p>
 <div data-scheme-mode="light"><p id="scheme-light" style="color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255))">x</p>
 	<div data-scheme-mode="dark"><p id="scheme-light-dark" style="color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255))">x</p></div>
@@ -85,6 +89,14 @@ describe('tokens.css in a browser', () => {
 		expect(await read('root', 'sp-ctl-h-min')).toBe('24px');
 		expect(await read('s', 'sp-ctl-h')).toBe('30px');
 		expect(await read('s-regular', 'sp-ctl-h')).toBe('40px');
+	});
+
+	it('layers stack by position, not by source order', async () => {
+		const top = await tab.$eval('#z-lo', (element) => {
+			const { x, y } = element.getBoundingClientRect();
+			return document.elementFromPoint(x + 1, y + 1)?.id;
+		});
+		expect(top).toBe('z-hi');
 	});
 
 	it('a mode with no changes restores ordinary values inside another mode', async () => {

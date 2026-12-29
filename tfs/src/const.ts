@@ -7,8 +7,8 @@
 
 /** Time, Shadow, role weights. */
 export const LO_HI_POSITIONS = ['min', 'lo', 'hi', 'max'] as const;
-/** Alpha. Below every scale sits the fixed `non: 0`. */
-export const ALPHA_POSITIONS = ['min', 'lo-x', 'lo', 'hi', 'hi-x', 'max'] as const;
+/** Alpha (which adds the fixed `non: 0` below every scale) and Layers. */
+export const LO_HI_X_POSITIONS = ['min', 'lo-x', 'lo', 'hi', 'hi-x', 'max'] as const;
 /** Gap and Radius. */
 export const S_L_POSITIONS = ['min', 's', 'l', 'max'] as const;
 /** Role sizes and Spacing ranges; `base` is required and unsuffixed in output. */
@@ -54,6 +54,10 @@ export const LENGTH_UNITS = [
 	'pt',
 ] as const;
 
+/** Layers: `min` sits behind the page (0), every other position above it, up to `max`. */
+export const LAYER_BEHIND = -1;
+export const LAYER_LIMIT = 12;
+
 // ---- Generated names ----
 
 /**
@@ -68,6 +72,7 @@ export const PREFIXES = {
 	radius: 'bdr',
 	width: 'bdw',
 	shadow: 'shd',
+	layer: 'z',
 	time: 't',
 	easing: 'ease',
 	fontSize: 'fs',

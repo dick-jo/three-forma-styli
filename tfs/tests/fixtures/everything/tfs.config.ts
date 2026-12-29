@@ -4,6 +4,7 @@ import { alpha, colors } from './foundations/color.js';
 import { spacing, gap } from './foundations/spacing.js';
 import { border } from './foundations/border.js';
 import { shadows } from './foundations/shadow.js';
+import { layers } from './foundations/layers.js';
 import { time, easings } from './foundations/motion.js';
 import { fonts, fontSize } from './foundations/typography.js';
 import { textRoles } from './roles/text.js';
@@ -26,6 +27,7 @@ export default defineConfig({
 		gap,
 		border,
 		shadows,
+		layers,
 		time,
 		easings,
 		fontSize,

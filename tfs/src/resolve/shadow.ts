@@ -1,13 +1,13 @@
-import { ALPHA_POSITIONS, LO_HI_POSITIONS, SHADOW_DIRECTIONS } from '../const.js';
+import { LO_HI_X_POSITIONS, LO_HI_POSITIONS, SHADOW_DIRECTIONS } from '../const.js';
 import type { AlphaPosition } from '../define/color.js';
-import type { Layer, LayerRange, SystemInput } from './input.js';
+import type { ShadowLayer, ShadowLayerRange, SystemInput } from './input.js';
 import type { Issues } from './issues.js';
 import { allowedKeys, checkModes, selectedEntries, type Selection } from './modes.js';
 import { checkIdentity, checkKeys, checkUnit, isFiniteNumber } from './rules.js';
 
 type ShadowsInput = NonNullable<SystemInput['shadows']>;
 
-const ALPHA_NAMES: readonly string[] = ['non', ...ALPHA_POSITIONS] satisfies AlphaPosition[];
+const ALPHA_NAMES: readonly string[] = ['non', ...LO_HI_X_POSITIONS] satisfies AlphaPosition[];
 
 type Direction = (typeof SHADOW_DIRECTIONS)[number];
 
@@ -18,10 +18,10 @@ type Direction = (typeof SHADOW_DIRECTIONS)[number];
  */
 export type ResolvedShadows = {
 	readonly unit: string;
-	readonly ordinary?: LayerRange;
-	readonly ranges: Readonly<Record<string, LayerRange>>;
+	readonly ordinary?: ShadowLayerRange;
+	readonly ranges: Readonly<Record<string, ShadowLayerRange>>;
 	/** The sets as written (after modes), for checks that report authored paths once. */
-	readonly sets: readonly { readonly path: string; readonly range: LayerRange }[];
+	readonly sets: readonly { readonly path: string; readonly range: ShadowLayerRange }[];
 };
 
 /** The set's directions, when it is directional. */
@@ -30,14 +30,14 @@ function directionsOf(set: unknown): readonly string[] | undefined {
 }
 
 /** Positions only: drops `directions`. */
-function positionsOf(set: Readonly<Record<string, unknown>>): LayerRange {
+function positionsOf(set: Readonly<Record<string, unknown>>): ShadowLayerRange {
 	return Object.fromEntries(
 		LO_HI_POSITIONS.filter((p) => set[p] !== undefined).map((p) => [p, set[p]])
-	) as LayerRange;
+	) as ShadowLayerRange;
 }
 
 /** Turns a directional layer into a fixed one: `offset` along the direction, x or y across it. */
-function layerFalling(layer: Layer, direction: Direction): Layer {
+function layerFalling(layer: ShadowLayer, direction: Direction): ShadowLayer {
 	const { offset = 0, x = 0, y = 0, ...rest } = layer;
 	const along = direction === 'up' || direction === 'left' ? -offset || 0 : offset;
 	return direction === 'down' || direction === 'up'
@@ -47,10 +47,10 @@ function layerFalling(layer: Layer, direction: Direction): Layer {
 
 /** One fixed range per direction, named `{prefix}{direction}`. */
 function expand(
-	range: LayerRange,
+	range: ShadowLayerRange,
 	directions: readonly string[],
 	prefix: string
-): [string, LayerRange][] {
+): [string, ShadowLayerRange][] {
 	return directions.map((direction) => [
 		`${prefix}${direction}`,
 		Object.fromEntries(
@@ -110,7 +110,7 @@ function checkLayerKind(
 	for (const position of LO_HI_POSITIONS) {
 		const layers = positions[position];
 		if (!Array.isArray(layers)) continue;
-		(layers as Partial<Layer>[]).forEach((layer, index) => {
+		(layers as Partial<ShadowLayer>[]).forEach((layer, index) => {
 			const at = `${path}.${position}[${index}]`;
 			if (!directions) {
 				issues.check(
@@ -130,11 +130,11 @@ function checkLayerKind(
 	}
 }
 
-function ordinaryOf(shadows: Readonly<Record<string, unknown>>): LayerRange | undefined {
+function ordinaryOf(shadows: Readonly<Record<string, unknown>>): ShadowLayerRange | undefined {
 	const present = LO_HI_POSITIONS.filter((position) => shadows[position] !== undefined);
 	return present.length === 0
 		? undefined
-		: (Object.fromEntries(present.map((p) => [p, shadows[p]])) as LayerRange);
+		: (Object.fromEntries(present.map((p) => [p, shadows[p]])) as ShadowLayerRange);
 }
 
 export function checkShadows(
@@ -213,25 +213,25 @@ export function checkShadows(
 
 export function resolveShadows(shadows: ShadowsInput, selection: Selection): ResolvedShadows {
 	let ordinary = ordinaryOf(shadows);
-	let ranges: Record<string, LayerRange> = { ...(shadows.ranges ?? {}) };
+	let ranges: Record<string, ShadowLayerRange> = { ...(shadows.ranges ?? {}) };
 	for (const entry of selectedEntries(shadows.modes, selection)) {
 		const changed = ordinaryOf(entry);
 		if (changed && ordinary) ordinary = { ...ordinary, ...changed };
 		for (const [name, range] of Object.entries(
-			(entry.ranges ?? {}) as Record<string, LayerRange>
+			(entry.ranges ?? {}) as Record<string, ShadowLayerRange>
 		)) {
 			ranges = { ...ranges, [name]: { ...ranges[name], ...range } };
 		}
 	}
 	const ordinaryDirections = directionsOf(shadows);
-	const expanded: [string, LayerRange][] = [];
+	const expanded: [string, ShadowLayerRange][] = [];
 	if (ordinary && ordinaryDirections) expanded.push(...expand(ordinary, ordinaryDirections, ''));
 	for (const [name, range] of Object.entries(ranges)) {
 		const directions = directionsOf(range);
 		expanded.push(
 			...(directions
 				? expand(positionsOf(range), directions, `${name}-`)
-				: [[name, range] as [string, LayerRange]])
+				: [[name, range] as [string, ShadowLayerRange]])
 		);
 	}
 	return {
@@ -248,7 +248,12 @@ export function resolveShadows(shadows: ShadowsInput, selection: Selection): Res
 	};
 }
 
-function checkLayer(issues: Issues, path: string, layer: Layer, colors: readonly string[]): void {
+function checkLayer(
+	issues: Issues,
+	path: string,
+	layer: ShadowLayer,
+	colors: readonly string[]
+): void {
 	// Directional layers may leave x and y out (offset is checked with the set's directions).
 	const directional = layer.offset !== undefined;
 	checkKeys(issues, path, layer, ['x', 'y', 'offset', 'blur', 'spread', 'inset', 'color']);
@@ -277,7 +282,7 @@ function checkLayer(issues: Issues, path: string, layer: Layer, colors: readonly
 function checkRange(
 	issues: Issues,
 	path: string,
-	range: LayerRange,
+	range: ShadowLayerRange,
 	colors: readonly string[]
 ): void {
 	for (const position of LO_HI_POSITIONS) {

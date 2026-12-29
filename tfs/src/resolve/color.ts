@@ -1,4 +1,4 @@
-import { ALPHA_POSITIONS, POLARITIES } from '../const.js';
+import { LO_HI_X_POSITIONS, POLARITIES } from '../const.js';
 import type { Oklch } from '../define/color.js';
 import type { SystemInput } from './input.js';
 import type { Issues } from './issues.js';
@@ -20,7 +20,7 @@ function checkAlphaValues(
 	path: string,
 	values: Readonly<Record<string, number>>
 ): void {
-	const entries = ALPHA_POSITIONS.map((position) => [position, values[position]] as const);
+	const entries = LO_HI_X_POSITIONS.map((position) => [position, values[position]] as const);
 	for (const [position, value] of entries) {
 		issues.check(
 			isFiniteNumber(value),
@@ -28,7 +28,7 @@ function checkAlphaValues(
 			`is required and must be a finite number`
 		);
 	}
-	checkKeys(issues, path, values, ALPHA_POSITIONS);
+	checkKeys(issues, path, values, LO_HI_X_POSITIONS);
 	if (entries.some(([, value]) => !isFiniteNumber(value))) return;
 	const numbers = entries as unknown as [string, number][];
 	issues.check(numbers[0]![1] > 0, `${path}.min`, `must be greater than 0 (non is the fixed 0)`);

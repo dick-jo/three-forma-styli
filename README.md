@@ -57,7 +57,7 @@ pnpm tfs dev
 `output: { figma: {} }` in `tfs.config.ts` writes `generated/figma.json` (optionally
 `figma: { modes: { size: ['regular'] } }`; Figma allows 4 modes per collection).
 Colours and numbers become variables (one collection per axis, plus `base`); text
-and shadows become styles bound to them. Easing and time are listed as not exported.
+and shadows become styles bound to them. Easing, time and layers are listed as not exported.
 
 Install the plugin once: `pnpm install && pnpm build` in this repo, then Figma desktop
 → Plugins → Development → **Import plugin from manifest…** →

@@ -1,4 +1,4 @@
-import { ALPHA_POSITIONS, GENERATED_HEADER } from '../const.js';
+import { LO_HI_X_POSITIONS, GENERATED_HEADER } from '../const.js';
 import type { ResolvedSystem } from '../resolve/index.js';
 import { Issues, TfsError } from '../resolve/issues.js';
 import type { ColorThemeConfig } from '../runtime/theme.js';
@@ -48,7 +48,7 @@ function contract(resolved: ResolvedSystem, colorThemes: ColorThemesInput) {
 		colors: colorThemes.colors,
 		alpha: {
 			non: 0,
-			...Object.fromEntries(ALPHA_POSITIONS.map((p) => [p, input.alpha!.values[p]!])),
+			...Object.fromEntries(LO_HI_X_POSITIONS.map((p) => [p, input.alpha!.values[p]!])),
 		} as ColorThemeConfig['alpha'],
 		luminance: rule,
 	};
@@ -81,7 +81,7 @@ export function emitColorThemeTypes(
 			.join('; ')} } }`;
 	return `${GENERATED_HEADER}export declare const colorTheme: {
 	readonly colors: ${tuple(value.colors)};
-	readonly alpha: { ${['non', ...ALPHA_POSITIONS].map((p) => `readonly ${JSON.stringify(p)}: number`).join('; ')} };
+	readonly alpha: { ${['non', ...LO_HI_X_POSITIONS].map((p) => `readonly ${JSON.stringify(p)}: number`).join('; ')} };
 	readonly luminance: ${
 		value.luminance
 			? `{ readonly minimumLuminanceDelta: number; readonly backgroundColors: ${tuple(value.luminance.backgroundColors)}; readonly foregroundColors: ${tuple(value.luminance.foregroundColors)} }`

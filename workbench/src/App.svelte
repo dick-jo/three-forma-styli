@@ -6,6 +6,7 @@
 	import ModeBar from './lib/ModeBar.svelte';
 	import Problems from './lib/Problems.svelte';
 	import ColorSection from './sections/ColorSection.svelte';
+	import LayersSection from './sections/LayersSection.svelte';
 	import MotionSection from './sections/MotionSection.svelte';
 	import ShadowSection from './sections/ShadowSection.svelte';
 	import SpacingSection from './sections/SpacingSection.svelte';
@@ -87,6 +88,9 @@
 			{/if}
 			{#if data.shadows.length}
 				<ShadowSection shadows={data.shadows} />
+			{/if}
+			{#if data.layers.length}
+				<LayersSection layers={data.layers} {preview} {readStamp} />
 			{/if}
 			{#if data.easings.length || data.time.length}
 				<MotionSection time={data.time} easings={data.easings} {preview} {readStamp} />

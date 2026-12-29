@@ -10,7 +10,7 @@ export type Modes<Fields> = Readonly<Record<string, Readonly<Record<string, Fiel
 export type AlphaValues = Readonly<Record<string, number>>;
 export type SpacingRef = 'min' | number;
 /** Fixed layers give `x, y`; directional layers give `offset` (and x or y across it). */
-export type Layer = {
+export type ShadowLayer = {
 	readonly x: number;
 	readonly y: number;
 	readonly offset?: number;
@@ -19,7 +19,7 @@ export type Layer = {
 	readonly inset?: boolean;
 	readonly color: { readonly color: string; readonly alpha?: string };
 };
-export type LayerRange = Readonly<Record<string, readonly Layer[]>>;
+export type ShadowLayerRange = Readonly<Record<string, readonly ShadowLayer[]>>;
 export type Easing =
 	| { readonly type: 'cubicBezier'; readonly value: readonly number[] }
 	| { readonly type: 'linear'; readonly value: readonly (readonly number[])[] };
@@ -105,9 +105,10 @@ export type SystemInput = {
 	readonly shadows?: Readonly<Record<string, unknown>> & {
 		readonly unit: string;
 		readonly directions?: readonly string[];
-		readonly ranges?: Readonly<Record<string, LayerRange>>;
+		readonly ranges?: Readonly<Record<string, ShadowLayerRange>>;
 		readonly modes?: Modes<Readonly<Record<string, unknown>>>;
 	};
+	readonly layers?: Readonly<Record<string, number>>;
 	readonly time?: {
 		readonly unit: string;
 		readonly values: Readonly<Record<string, number>>;
