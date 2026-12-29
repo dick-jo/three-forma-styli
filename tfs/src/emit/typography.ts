@@ -13,7 +13,7 @@ type RoleShape = {
 };
 
 function roleShapes(resolved: ResolvedSystem): Record<string, RoleShape> {
-	const roles = resolved.input.typography?.roles ?? {};
+	const roles = resolved.input.textRoles ?? {};
 	return Object.fromEntries(
 		Object.entries(roles).map(([name, role]) => [
 			name,
@@ -31,7 +31,7 @@ function roleShapes(resolved: ResolvedSystem): Record<string, RoleShape> {
  * overrides the row's defaults at equal specificity.
  */
 function rules(resolved: ResolvedSystem): Rule[] {
-	const roles = resolved.input.typography?.roles ?? {};
+	const roles = resolved.input.textRoles ?? {};
 	const sizeRules: Rule[] = [];
 	const choiceRules: Rule[] = [];
 	for (const [role, definition] of Object.entries(roles)) {

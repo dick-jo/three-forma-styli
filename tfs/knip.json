@@ -6,7 +6,7 @@
 		"src/cli.ts",
 		"tests/**/*.test.ts",
 		"tests/fixtures/**/*.ts",
-		"themes/standard/*.ts"
+		"themes/standard/**/*.ts"
 	],
-	"project": ["src/**/*.ts", "tests/**/*.ts", "themes/standard/*.ts"]
+	"project": ["src/**/*.ts", "tests/**/*.ts", "themes/standard/**/*.ts"]
 }

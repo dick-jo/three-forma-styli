@@ -6,5 +6,5 @@
 		"moduleResolution": "Bundler",
 		"paths": { "three-forma-styli": ["../src/index.ts"] }
 	},
-	"include": ["standard/*.ts"]
+	"include": ["standard/*.ts", "standard/foundations", "standard/roles"]
 }

@@ -3,7 +3,7 @@
  * names from other files. Register once in tfs.config.ts:
  *
  *   declare module 'three-forma-styli' {
- *     interface Register { axes: typeof axes; colors: typeof colors }
+ *     interface Register { axes: typeof axes; colors: typeof colors; fonts: typeof fonts }
  *   }
  */
 

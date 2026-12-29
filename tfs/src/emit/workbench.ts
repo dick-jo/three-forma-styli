@@ -171,7 +171,7 @@ export function workbenchData(
 			name: easing,
 			token: name(P.easing, easing),
 		})),
-		roles: Object.entries(input.typography?.roles ?? {}).map(([role, definition]) => ({
+		roles: Object.entries(input.textRoles ?? {}).map(([role, definition]) => ({
 			name: role,
 			rows: sizesInOrder(definition.sizes).map(([size]) => {
 				const row = name(P.text, sizedName(role, size));

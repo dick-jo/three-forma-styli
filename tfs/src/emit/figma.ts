@@ -268,7 +268,7 @@ function figmaData(
 	}
 
 	const textStyles: FigmaData['textStyles'][number][] = [];
-	for (const [role, definition] of Object.entries(input.typography?.roles ?? {})) {
+	for (const [role, definition] of Object.entries(input.textRoles ?? {})) {
 		const family = figmaFamily(stacks[role]);
 		if (!family) {
 			skipped.push(

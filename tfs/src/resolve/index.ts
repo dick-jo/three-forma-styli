@@ -37,15 +37,17 @@ import {
 	type ResolvedWidth,
 } from './spacing.js';
 import {
+	checkResolvedRoles,
+	checkRoles,
+	resolveRoleSizes,
+	type ResolvedRoleSizes,
+} from './text-roles.js';
+import {
 	checkFontSize,
 	checkFonts,
 	checkResolvedFontSize,
-	checkResolvedRoles,
-	checkRoles,
 	resolveFontSize,
-	resolveRoleSizes,
 	type ResolvedFontSize,
-	type ResolvedRoleSizes,
 } from './typography.js';
 
 const DOMAINS = [
@@ -59,7 +61,8 @@ const DOMAINS = [
 	'time',
 	'easings',
 	'fontSize',
-	'typography',
+	'fonts',
+	'textRoles',
 ] as const satisfies readonly (keyof SystemInput)[];
 
 /** Every value that modes can change, resolved for one selection. */
@@ -96,9 +99,7 @@ function resolveValues(system: SystemInput, selection: Selection): ModalValues {
 			: {}),
 		...(system.shadows ? { shadows: resolveShadows(system.shadows, selection) } : {}),
 		...(system.fontSize ? { fontSize: resolveFontSize(system.fontSize, selection) } : {}),
-		...(system.typography
-			? { roleSizes: resolveRoleSizes(system.typography.roles, selection) }
-			: {}),
+		...(system.textRoles ? { roleSizes: resolveRoleSizes(system.textRoles, selection) } : {}),
 	};
 }
 
@@ -120,8 +121,8 @@ function checkValues(
 		checkResolvedShadows(issues, values.shadows, Object.keys(values.colors?.tokens ?? {}), where);
 	if (values.fontSize) {
 		checkResolvedFontSize(issues, values.fontSize, where);
-		if (system.typography && values.roleSizes) {
-			checkResolvedRoles(issues, system.typography.roles, values.roleSizes, values.fontSize, where);
+		if (system.textRoles && values.roleSizes) {
+			checkResolvedRoles(issues, system.textRoles, values.roleSizes, values.fontSize, where);
 		}
 	}
 }
@@ -158,7 +159,8 @@ function checkDependencies(issues: Issues, system: SystemInput): void {
 	needs(system.shadows, system.colors, 'shadows', 'colors');
 	needs(system.gap, system.spacing, 'gap', 'spacing');
 	needs(system.border, system.spacing, 'border', 'spacing');
-	needs(system.typography, system.fontSize, 'typography', 'fontSize');
+	needs(system.textRoles, system.fontSize, 'textRoles', 'fontSize');
+	needs(system.textRoles, system.fonts, 'textRoles', 'fonts');
 }
 
 /**
@@ -182,8 +184,7 @@ export function resolveSystem(system: SystemInput): ResolvedSystem {
 	}
 	if (system.shadows) checkShadows(issues, system.shadows, axes);
 	if (system.fontSize) checkFontSize(issues, system.fontSize, axes);
-	if (system.typography)
-		checkRoles(issues, system.typography.roles, Object.keys(system.typography.fonts), axes);
+	if (system.textRoles) checkRoles(issues, system.textRoles, Object.keys(system.fonts ?? {}), axes);
 
 	// Mode values are only checked once the structure above is sound; otherwise they are noise.
 	const structureSound = issues.list.length === 0;
@@ -192,7 +193,7 @@ export function resolveSystem(system: SystemInput): ResolvedSystem {
 	if (system.alpha) checkAlpha(issues, system.alpha);
 	if (system.time) checkTime(issues, system.time);
 	if (system.easings) checkEasings(issues, system.easings);
-	if (system.typography) checkFonts(issues, system.typography.fonts);
+	if (system.fonts) checkFonts(issues, system.fonts);
 
 	if (structureSound) {
 		const seen = new Set<string>();

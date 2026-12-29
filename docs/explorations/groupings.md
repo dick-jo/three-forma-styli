@@ -10,15 +10,14 @@ what is decided-but-unbuilt and what is still open.
   "controls" kind. Generic named ranges of one scale; symmetric sizes; ranges live
   with the scale they pick from. Path there: controls → gauge → rungs → semantic
   range like Gap. Companions (padding, icon gap) were rejected: they vary by situation.
+- **Tiers in files:** `foundations/` (one property per position) and `roles/` (several);
+  text roles are `defineTextRoles` in `roles/text.ts`. Later: `surface.ts` in `roles/`, and
+  `layout/`. References point down or sideways only.
 - TFS owns kinds and laws; author owns names and values; standard theme owns defaults.
   Built in only with a law or a derivation.
 
 ## Decided, not built
 
-- **Tiers in files:** `foundations/` (one property per position: colour, spacing,
-  border, shadow, layers, motion, type) and `roles/` (several properties per position:
-  `text.ts` with label/body, later surfaces), `layout/` later. Text roles move out of
-  `typography.ts`. References point down or sideways only.
 - **Layers** (approved values): `layers.ts` in foundations, explicit numbers checked
   (`base` 0, strictly increasing, −1…12) → `--z-*`. Native top layer
   (`<dialog>.showModal()`, `popover`) needs no z-index, so this covers in-flow only.

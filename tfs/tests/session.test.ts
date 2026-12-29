@@ -22,7 +22,7 @@ async function everythingInto(): Promise<LoadedConfig> {
 describe('loading tfs.config.ts', () => {
 	it('runs the config and lists every file it imports', async () => {
 		const loaded = await loadConfig(project);
-		expect(Object.keys(loaded.config.system)).toContain('typography');
+		expect(Object.keys(loaded.config.system)).toContain('textRoles');
 		expect(loaded.inputs.map((input) => input.split('/').pop())).toEqual(
 			expect.arrayContaining([
 				'tfs.config.ts',
@@ -30,6 +30,7 @@ describe('loading tfs.config.ts', () => {
 				'color.ts',
 				'spacing.ts',
 				'typography.ts',
+				'text.ts',
 			])
 		);
 	});
@@ -168,7 +169,7 @@ describe('the standard theme', () => {
 		const outDir = join(await mkdtemp(join(tmpdir(), 'tfs-standard-')), 'generated');
 		temporary.push(outDir);
 		const { resolved } = await buildProject({ ...loaded, outDir });
-		expect(Object.keys(resolved.input.typography!.roles)).toEqual(['prose', 'heading', 'label']);
+		expect(Object.keys(resolved.input.textRoles!)).toEqual(['prose', 'heading', 'label']);
 		expect(await readFile(join(outDir, 'fonts.css'), 'utf8')).toContain(
 			'"JetBrains Mono fallback"'
 		);
@@ -198,15 +199,11 @@ describe('the standard theme', () => {
 		await writeFile(join(target, 'package.json'), '{}');
 		expect(await initProject(target)).toEqual([
 			'axes.ts',
-			'border.ts',
-			'color.ts',
 			'fonts',
-			'motion.ts',
-			'shadow.ts',
-			'spacing.ts',
+			'foundations',
+			'roles',
 			'tfs.config.ts',
 			'tsconfig.json',
-			'typography.ts',
 		]);
 		await expect(initProject(target)).rejects.toThrow('already has files (axes.ts');
 	});

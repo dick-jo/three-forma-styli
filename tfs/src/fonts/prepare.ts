@@ -128,17 +128,17 @@ export async function prepareFonts(
 	system: SystemInput,
 	projectDir: string
 ): Promise<PreparedFonts> {
-	const typography = system.typography!;
+	const { fonts = {}, textRoles = {} } = system;
 	const issues = new Issues();
 	const faces: Record<string, FontFace[]> = {};
 	const fontStacks: Record<string, string> = {};
 
-	for (const [id, font] of Object.entries(typography.fonts)) {
+	for (const [id, font] of Object.entries(fonts)) {
 		if (font.files === undefined) {
 			fontStacks[id] = [font.name, ...font.fallbacks].map(family).join(', ');
 			continue;
 		}
-		const path = `typography.fonts.${id}.files`;
+		const path = `fonts.${id}.files`;
 		faces[id] = font.files.flatMap((file) => {
 			try {
 				return [inspectFontFile(resolve(projectDir, file))];
@@ -175,7 +175,7 @@ export async function prepareFonts(
 		);
 	}
 
-	for (const [roleName, role] of Object.entries(typography.roles)) {
+	for (const [roleName, role] of Object.entries(textRoles)) {
 		const available = faces[role.font];
 		if (!available) continue;
 		for (const { style, weight } of offered(role)) {
@@ -184,7 +184,7 @@ export async function prepareFonts(
 			);
 			issues.check(
 				covered,
-				`typography.roles.${roleName}`,
+				`textRoles.${roleName}`,
 				`${style} ${weight} is not in the font files (${describe(available, style)})`
 			);
 		}
@@ -204,7 +204,7 @@ export async function prepareFonts(
 	const files: Record<string, Record<string, Partial<Record<Slice, string>>>> = {};
 	const stacks: Record<string, string> = {};
 	try {
-		for (const [id, font] of Object.entries(typography.fonts) as [string, FileFont][]) {
+		for (const [id, font] of Object.entries(fonts) as [string, FileFont][]) {
 			if (font.files === undefined) continue;
 			const name = font.name ?? faces[id]![0]!.family;
 			files[id] = {};
@@ -226,7 +226,7 @@ export async function prepareFonts(
 
 			const category = font.category;
 			const generic = CATEGORY_STACK[category as keyof typeof CATEGORY_STACK] ?? [];
-			const roles = Object.entries(typography.roles).filter(([, role]) => role.font === id);
+			const roles = Object.entries(textRoles).filter(([, role]) => role.font === id);
 			if (category !== 'sans' && category !== 'mono') {
 				for (const [roleName] of roles)
 					stacks[roleName] = [name, ...generic].map(family).join(', ');
@@ -318,7 +318,7 @@ export async function prepareFonts(
 			scratchDirectories.map((directory) => rm(directory, { recursive: true, force: true }))
 		);
 	}
-	for (const [roleName, role] of Object.entries(typography.roles))
+	for (const [roleName, role] of Object.entries(textRoles))
 		stacks[roleName] ??= fontStacks[role.font]!;
 	return { css: rules.map((rule) => `${rule}\n`).join(''), stacks, faces, files, assets };
 }

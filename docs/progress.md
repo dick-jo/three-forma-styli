@@ -6,8 +6,7 @@ The agreed runbook and where we are. Decisions live in [founder-board.md](./foun
 
 - Blueprint ratified and v0.5 rebuild done (runbook below), 2026-09-28.
 - npm `latest` is 0.7.0 (2026-10-29). `master` is ahead with breaking changes for
-  0.8.0: light/dark axis renamed `scheme`; spacing ranges (`--sp-ctl-h-*`); sized
-  positions symmetric around `base`. Each release tagged `vX.Y.Z`. Recovery: tag
+  0.8.0, listed in [CHANGELOG.md](../tfs/CHANGELOG.md). Each release tagged `vX.Y.Z`. Recovery: tag
   `pre-v05-cleanup`, published `@three-forma-styli/*@0.4.0`.
 - Scatter is shutting down (Dec 2026): no further Scatter work. The next consumers are
   static candidate pages (several sites, one template, a baked theme each) and a
@@ -18,8 +17,7 @@ The agreed runbook and where we are. Decisions live in [founder-board.md](./foun
 
 **A. Before the new projects (0.8.0):**
 
-1. Tiers: standard theme and fixture into `foundations/` + `roles/`; text roles to
-   `roles/text.ts`. Output byte-identical.
+1. ~~Tiers: `foundations/` + `roles/`, `defineTextRoles`; output byte-identical.~~ Done.
 2. Layers (approved values) → `--z-*`.
 3. Baked themes, minimum: prove one template + per-site config (shared base, spread
    overrides) builds cleanly; first-class `themes` only if that hurts.

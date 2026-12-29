@@ -1,17 +1,19 @@
 import { defineConfig } from 'three-forma-styli';
 import { axes } from './axes.js';
-import { alpha, colors } from './color.js';
-import { spacing, gap } from './spacing.js';
-import { border } from './border.js';
-import { shadows } from './shadow.js';
-import { time, easings } from './motion.js';
-import { fontSize, typography } from './typography.js';
+import { alpha, colors } from './foundations/color.js';
+import { spacing, gap } from './foundations/spacing.js';
+import { border } from './foundations/border.js';
+import { shadows } from './foundations/shadow.js';
+import { time, easings } from './foundations/motion.js';
+import { fonts, fontSize } from './foundations/typography.js';
+import { textRoles } from './roles/text.js';
 
-// Lets every define…() check mode and colour names across files while typing.
+// Lets every define…() check mode, colour and font names across files while typing.
 declare module 'three-forma-styli' {
 	interface Register {
 		axes: typeof axes;
 		colors: typeof colors;
+		fonts: typeof fonts;
 	}
 }
 
@@ -27,7 +29,8 @@ export default defineConfig({
 		time,
 		easings,
 		fontSize,
-		typography,
+		fonts,
+		textRoles,
 	},
 	runtime: {
 		// Colours customers may set in their own themes at runtime.

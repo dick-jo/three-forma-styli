@@ -125,8 +125,8 @@ export function tokensFor(
 		for (let n = 1; n <= count; n++) add(name(P.fontSize, n), length(start + step * (n - 1), unit));
 	}
 
-	if (input.typography && values.roleSizes) {
-		for (const [role, definition] of Object.entries(input.typography.roles)) {
+	if (input.textRoles && values.roleSizes) {
+		for (const [role, definition] of Object.entries(input.textRoles)) {
 			const stack = stacks[role];
 			if (stack === undefined)
 				throw new Error(`No font-family stack for role "${role}"; prepare fonts first.`);

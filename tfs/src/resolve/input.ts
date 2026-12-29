@@ -129,8 +129,6 @@ export type SystemInput = {
 			readonly step?: number;
 		}>;
 	};
-	readonly typography?: {
-		readonly fonts: Readonly<Record<string, FontInput>>;
-		readonly roles: Readonly<Record<string, RoleInput>>;
-	};
+	readonly fonts?: Readonly<Record<string, FontInput>>;
+	readonly textRoles?: Readonly<Record<string, RoleInput>>;
 };

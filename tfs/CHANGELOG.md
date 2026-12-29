@@ -4,6 +4,21 @@
 
 ### Breaking
 
+- **`defineTypography` is now `defineTextRoles`,** and fonts and text roles are separate domains:
+
+  ```ts
+  // 0.7.0
+  export const typography = defineTypography({ fonts, roles: { label: {…} } });
+  // system: { fontSize, typography }
+
+  // 0.8.0
+  export const textRoles = defineTextRoles({ label: {…} });
+  // system: { fontSize, fonts, textRoles }
+  ```
+
+  Add `fonts: typeof fonts` to `Register` in `tfs.config.ts` so font names are checked while
+  typing. Generated files are unchanged.
+
 - **The standard theme's light/dark axis is `scheme`, not `theme`:** `data-theme-mode` is now
   `data-scheme-mode`. Your own `axes.ts` is yours: nothing changes until you rename it there.
   If you do, also rename `modes.theme` in your colours, and expect a new Figma collection
@@ -18,6 +33,11 @@
 - **Spacing ranges:** `defineSpacing({ ranges: { 'ctl-h': { min: 3, s: 4, base: 5, l: 6, max: 7 } } })`
   → `--sp-ctl-h-min` … `--sp-ctl-h-max`, with `--sp-ctl-h` for `base`. They follow Spacing
   through modes and export to Figma. The standard theme ships `ctl-h`.
+
+### Changed
+
+- The standard theme keeps its files in `foundations/` and `roles/`. Existing projects need not
+  move theirs.
 
 ### Fixed
 

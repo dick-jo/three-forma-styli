@@ -84,7 +84,7 @@ export function emitTokensTypes(resolved: ResolvedSystem, stacks: FontStacks = {
 		['TimeScale', union(Object.keys(input.time?.scales ?? {}))],
 		['EasingIdentity', union(Object.keys(input.easings ?? {}))],
 		['FontSizePosition', union(input.fontSize ? numbered(input.fontSize.count) : [])],
-		['TextRole', union(Object.keys(input.typography?.roles ?? {}))],
+		['TextRole', union(Object.keys(input.textRoles ?? {}))],
 		['TextSize', union(SIZE_POSITIONS)],
 		['TokenName', union(tokenNames)],
 	];

@@ -43,7 +43,7 @@ function textFiles(
 		files['fonts.d.ts'] = emitFontsTypes(fonts.files);
 		styles.push('fonts.css');
 	}
-	if (resolved.input.typography) {
+	if (resolved.input.textRoles) {
 		Object.assign(files, {
 			'typography.css': emitTypographyCss(resolved),
 			'typography.module.css': emitTypographyModuleCss(resolved),
@@ -81,7 +81,7 @@ function checkConfig({ config }: LoadedConfig): void {
 async function generateInto(loaded: LoadedConfig, directory: string): Promise<BuildResult> {
 	checkConfig(loaded);
 	const resolved = resolveSystem(loaded.config.system);
-	const fonts = loaded.config.system.typography
+	const fonts = loaded.config.system.fonts
 		? await prepareFonts(loaded.config.system, loaded.projectDir)
 		: undefined;
 	const files = textFiles(loaded, resolved, fonts);

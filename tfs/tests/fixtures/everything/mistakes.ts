@@ -6,11 +6,10 @@ import {
 	defineGap,
 	defineShadows,
 	defineSpacing,
+	defineTextRoles,
 	defineTime,
-	defineTypography,
 	oklch,
 } from 'three-forma-styli';
-import { fonts } from './typography.js';
 
 const c = oklch(0.5, 0, 0);
 const m = { fontSize: 2, lineHeight: 1.2, letterSpacing: 0 } as const;
@@ -96,80 +95,58 @@ defineShadows({
 // @ts-expect-error Time needs all four values.
 defineTime({ unit: 'ms', values: { min: 50, lo: 100, hi: 200 } });
 
-// ---- Typography ----
+// ---- Text roles ----
 
-defineTypography({
-	fonts,
+defineTextRoles({
 	// @ts-expect-error `s` without `l`: sizes are symmetric around base.
-	roles: { caption: { font: 'sans', weights: 400, sizes: { s: { ...m, fontSize: 1 }, base: m } } },
+	caption: { font: 'sans', weights: 400, sizes: { s: { ...m, fontSize: 1 }, base: m } },
 });
 
-defineTypography({
-	fonts,
-	roles: {
-		// @ts-expect-error `serif` is not a declared font.
-		quote: { font: 'serif', weights: 400, sizes: { base: m } },
+defineTextRoles({
+	// @ts-expect-error `serif` is not a declared font.
+	quote: { font: 'serif', weights: 400, sizes: { base: m } },
+});
+
+defineTextRoles({
+	// @ts-expect-error A one-weight role's sizes cannot name a weight.
+	caption: { font: 'sans', weights: 400, sizes: { base: { ...m, weight: 'lo' } } },
+});
+
+defineTextRoles({
+	// @ts-expect-error A several-weight role's size must state its weight.
+	label: { font: 'mono', weights: { min: 400, max: 700 }, sizes: { base: m } },
+});
+
+defineTextRoles({
+	badge: {
+		font: 'mono',
+		weights: { min: 500, max: 700 },
+		// @ts-expect-error `hi` is not offered; only min and max.
+		sizes: { base: { ...m, weight: 'hi' } },
 	},
 });
 
-defineTypography({
-	fonts,
-	roles: {
-		// @ts-expect-error A one-weight role's sizes cannot name a weight.
-		caption: { font: 'sans', weights: 400, sizes: { base: { ...m, weight: 'lo' } } },
+defineTextRoles({
+	badge: {
+		font: 'mono',
+		weights: { min: 500, max: 700 },
+		sizes: { base: { ...m, weight: 'min' } },
+		// @ts-expect-error A mode cannot add a size the role does not have.
+		modes: { size: { l: { sizes: { l: { lineHeight: 1 } } } } },
 	},
 });
 
-defineTypography({
-	fonts,
-	roles: {
-		// @ts-expect-error A several-weight role's size must state its weight.
-		label: { font: 'mono', weights: { min: 400, max: 700 }, sizes: { base: m } },
+defineTextRoles({
+	badge: {
+		font: 'mono',
+		weights: { min: 500, max: 700 },
+		sizes: { base: { ...m, weight: 'min' } },
+		// @ts-expect-error A mode cannot change which weights exist.
+		modes: { size: { s: { weights: { min: 400, max: 700 } } } },
 	},
 });
 
-defineTypography({
-	fonts,
-	roles: {
-		badge: {
-			font: 'mono',
-			weights: { min: 500, max: 700 },
-			// @ts-expect-error `hi` is not offered; only min and max.
-			sizes: { base: { ...m, weight: 'hi' } },
-		},
-	},
-});
-
-defineTypography({
-	fonts,
-	roles: {
-		badge: {
-			font: 'mono',
-			weights: { min: 500, max: 700 },
-			sizes: { base: { ...m, weight: 'min' } },
-			// @ts-expect-error A mode cannot add a size the role does not have.
-			modes: { size: { l: { sizes: { l: { lineHeight: 1 } } } } },
-		},
-	},
-});
-
-defineTypography({
-	fonts,
-	roles: {
-		badge: {
-			font: 'mono',
-			weights: { min: 500, max: 700 },
-			sizes: { base: { ...m, weight: 'min' } },
-			// @ts-expect-error A mode cannot change which weights exist.
-			modes: { size: { s: { weights: { min: 400, max: 700 } } } },
-		},
-	},
-});
-
-defineTypography({
-	fonts,
-	roles: {
-		// @ts-expect-error Unknown physical style.
-		code: { font: 'mono', weights: 400, styles: ['oblique'], sizes: { base: m } },
-	},
+defineTextRoles({
+	// @ts-expect-error Unknown physical style.
+	code: { font: 'mono', weights: 400, styles: ['oblique'], sizes: { base: m } },
 });

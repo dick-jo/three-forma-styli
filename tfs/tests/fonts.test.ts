@@ -33,10 +33,10 @@ const MONO_SLICES = [
 ];
 const file = (slice: string) => `mono-normal-100-800-${slice}.woff2`;
 
-/** The everything-project with its typography changed by `change`. */
-function withTypography(change: (typography: any) => void): SystemInput {
+/** The everything-project with its fonts or text roles changed by `change`. */
+function withChange(change: (system: any) => void): SystemInput {
 	const copy = structuredClone(system) as any;
-	change(copy.typography);
+	change(copy);
 	return copy;
 }
 
@@ -98,19 +98,19 @@ describe('preparation', () => {
 
 describe('roles are checked against the files', () => {
 	it('rejects a weight the files do not have', async () => {
-		const changed = withTypography((t) => (t.roles.label.weights.max = 900));
+		const changed = withChange((s) => (s.textRoles.label.weights.max = 900));
 		const error = await prepareFonts(changed, project).catch((e) => e);
 		expect(error).toBeInstanceOf(TfsError);
 		expect(error.issues).toContainEqual({
-			path: 'typography.roles.label',
+			path: 'textRoles.label',
 			message: 'normal 900 is not in the font files (normal 100–800)',
 		});
 	});
 
 	it('reports a missing file', async () => {
-		const changed = withTypography((t) => (t.fonts.mono.files = ['./fonts/Missing.ttf']));
+		const changed = withChange((s) => (s.fonts.mono.files = ['./fonts/Missing.ttf']));
 		const error = await prepareFonts(changed, project).catch((e) => e);
-		expect(error.issues[0].path).toBe('typography.fonts.mono.files');
+		expect(error.issues[0].path).toBe('fonts.mono.files');
 		expect(error.issues[0].message).toMatch(/cannot read .*Missing\.ttf/);
 	});
 });
@@ -120,9 +120,9 @@ describe('roles are checked against the files', () => {
 const size = (fontSize: number | 'min') => ({
 	base: { fontSize, lineHeight: 1.2, letterSpacing: 0 },
 });
-const interSystem = withTypography((t) => {
-	t.fonts = { inter: { files: ['../inter/Inter[opsz,wght].ttf'], category: 'sans' } };
-	t.roles = {
+const interSystem = withChange((s) => {
+	s.fonts = { inter: { files: ['../inter/Inter[opsz,wght].ttf'], category: 'sans' } };
+	s.textRoles = {
 		body: { font: 'inter', textTransform: 'none', weights: 400, sizes: size(2) },
 		small: { font: 'inter', textTransform: 'capitalize', weights: 400, sizes: size('min') },
 		caps: { font: 'inter', textTransform: 'uppercase', weights: 400, sizes: size(2) },

@@ -65,12 +65,28 @@ once in code and reused by types, checks, output and Workbench.
 
 ## Authoring conventions
 
-- One file per family, one `defineX({...})` call per domain:
-  `axes.ts`, `color.ts` (alpha + colours), `spacing.ts` (spacing + gap),
-  `border.ts` (radius + width), `shadow.ts`, `motion.ts` (time + easing),
-  `typography.ts` (font size + fonts + roles), `tfs.config.ts` (assembly).
+- One file per family, one `defineX({...})` call per domain, in folders by tier:
+
+  ```text
+  tfs.config.ts        assembly
+  axes.ts              axes and modes; registration, not a foundation
+  foundations/         one property per position
+    color.ts           alpha + colours
+    spacing.ts         spacing + ranges + gap
+    border.ts          radius + width
+    shadow.ts
+    motion.ts          time + easing
+    typography.ts      font size + fonts
+  roles/               several properties per position
+    text.ts            text roles
+  fonts/               font files; paths start from the config's folder
+  ```
+
+  The folders are the standard theme's convention. TFS reads only what
+  `tfs.config.ts` imports, so a project may lay its files out differently.
+
 - `defineX()` helpers check names inside the file and against other files
-  (colours, fonts, axes, modes) while typing.
+  (colours, fonts, axes, modes) while typing, through `Register` in `tfs.config.ts`.
 - **Unnamed ordinary scale.** Where a domain can have several scales, the ordinary
   one sits unnamed at the top level and gets short token names; named extras go in
   `scales` / `ranges` and include their name. No `defaultScale` / `defaultRange`.
@@ -268,7 +284,10 @@ defineFonts({
   nothing is checked.
 - Font licensing is outside TFS: no licence fields, attestations or permission gates.
 
-**Roles**
+### Text roles (`roles/text.ts`)
+
+`defineTextRoles({ label: {...}, prose: {...} })`. Named for the role, not `Text`: that is
+an app's component. Each role:
 
 ```ts
 label: {
@@ -279,6 +298,7 @@ label: {
   sizes: {
     s:    { fontSize: 1, weight: 'lo', lineHeight: 1.25, letterSpacing: 0.015 },
     base: { fontSize: 2, weight: 'lo', lineHeight: 1.2,  letterSpacing: 0.01 },
+    l:    { fontSize: 3, weight: 'lo', lineHeight: 1.15, letterSpacing: 0.005 },
   },
   modes: { size: { s: { sizes: { base: { lineHeight: 1.1 } } } } },
 }

@@ -138,7 +138,7 @@ describe('problems are reported with their path', () => {
 		[
 			'unknown domains',
 			(s: any) => (s.layer = {}),
-			'layer: is not one of axes, alpha, colors, spacing, gap, border, shadows, time, easings, fontSize, typography',
+			'layer: is not one of axes, alpha, colors, spacing, gap, border, shadows, time, easings, fontSize, fonts, textRoles',
 		],
 		[
 			'misspelled fields',
@@ -192,18 +192,18 @@ describe('problems are reported with their path', () => {
 		],
 		[
 			'role sizes grow',
-			(s: any) => (s.typography.roles.label.sizes.l.fontSize = 2),
-			'typography.roles.label.sizes.l.fontSize: must be larger than base',
+			(s: any) => (s.textRoles.label.sizes.l.fontSize = 2),
+			'textRoles.label.sizes.l.fontSize: must be larger than base',
 		],
 		[
 			'role weight must be offered',
-			(s: any) => (s.typography.roles.label.sizes.base.weight = 'mid'),
-			'typography.roles.label.sizes.base.weight: must be one of min, lo, hi, max',
+			(s: any) => (s.textRoles.label.sizes.base.weight = 'mid'),
+			'textRoles.label.sizes.base.weight: must be one of min, lo, hi, max',
 		],
 		[
 			'role sizes are symmetric around base',
-			(s: any) => delete s.typography.roles.label.sizes.min,
-			'typography.roles.label.sizes.max: needs min as well (sizes are symmetric around base)',
+			(s: any) => delete s.textRoles.label.sizes.min,
+			'textRoles.label.sizes.max: needs min as well (sizes are symmetric around base)',
 		],
 		[
 			'shadow blur not negative',
@@ -283,8 +283,8 @@ describe('problems are reported with their path', () => {
 		],
 		[
 			'font files are fonts',
-			(s: any) => (s.typography.fonts.sans.files = ['./notes.txt']),
-			'typography.fonts.sans.files: "./notes.txt" must be .woff2, .woff, .ttf or .otf',
+			(s: any) => (s.fonts.sans.files = ['./notes.txt']),
+			'fonts.sans.files: "./notes.txt" must be .woff2, .woff, .ttf or .otf',
 		],
 		[
 			'identities are CSS-safe',

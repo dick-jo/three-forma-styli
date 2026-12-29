@@ -37,7 +37,7 @@
 		const format = (v: number) => (field === 'lineHeight' ? String(v) : v === 0 ? '0' : `${v}em`);
 		changes.set({
 			key: `type:${role}:${row.size}:${field}`,
-			label: `typography.roles.${role}.sizes.${row.size}.${field} (viewing ${viewing})`,
+			label: `textRoles.${role}.sizes.${row.size}.${field} (viewing ${viewing})`,
 			from: format(values[field]),
 			to: format(value),
 			vars: { [token]: format(value) },

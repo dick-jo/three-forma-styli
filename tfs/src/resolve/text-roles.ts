@@ -1,0 +1,178 @@
+import { FONT_STYLES, LO_HI_POSITIONS, SIZE_POSITIONS, TEXT_TRANSFORMS } from '../const.js';
+import type { RoleInput, SizeRow, SystemInput } from './input.js';
+import type { Issues } from './issues.js';
+import { allowedKeys, checkModes, selectedEntries, type Selection } from './modes.js';
+import { checkFinite, checkIdentity, checkKeys, checkSizeShape, isFiniteNumber } from './rules.js';
+import { fontSizeValue, type ResolvedFontSize } from './typography.js';
+
+const ROW_FIELDS = ['fontSize', 'weight', 'lineHeight', 'letterSpacing'];
+
+export type ResolvedRoleSizes = Readonly<Record<string, Readonly<Record<string, SizeRow>>>>;
+
+function weightNames(role: RoleInput): readonly string[] {
+	return typeof role.weights === 'number' ? [] : Object.keys(role.weights);
+}
+
+function checkRoleStructure(
+	issues: Issues,
+	name: string,
+	role: RoleInput,
+	fonts: readonly string[],
+	axes: SystemInput['axes']
+): void {
+	const path = `textRoles.${name}`;
+	checkIdentity(issues, path, name);
+	checkKeys(issues, path, role, ['font', 'textTransform', 'styles', 'weights', 'sizes', 'modes']);
+	issues.check(fonts.includes(role.font), `${path}.font`, `"${role.font}" is not a declared font`);
+	if (role.textTransform !== undefined) {
+		issues.check(
+			(TEXT_TRANSFORMS as readonly string[]).includes(role.textTransform),
+			`${path}.textTransform`,
+			`must be one of ${TEXT_TRANSFORMS.join(', ')}`
+		);
+	}
+	const styles = role.styles ?? ['normal'];
+	issues.check(
+		styles.length > 0 &&
+			styles.every((style) => (FONT_STYLES as readonly string[]).includes(style)),
+		`${path}.styles`,
+		`must list normal and/or italic`
+	);
+	issues.check(new Set(styles).size === styles.length, `${path}.styles`, `lists a style twice`);
+
+	if (typeof role.weights === 'number') {
+		issues.check(
+			Number.isInteger(role.weights) && role.weights >= 1 && role.weights <= 1000,
+			`${path}.weights`,
+			`must be a whole number 1–1000`
+		);
+	} else {
+		const weights = role.weights;
+		const entries = LO_HI_POSITIONS.flatMap((position) =>
+			weights[position] === undefined ? [] : [[position, weights[position]!] as const]
+		);
+		checkKeys(issues, `${path}.weights`, weights, LO_HI_POSITIONS);
+		issues.check(
+			'min' in role.weights && 'max' in role.weights,
+			`${path}.weights`,
+			`needs min and max`
+		);
+		let previous = 0;
+		for (const [position, weight] of entries) {
+			issues.check(
+				Number.isInteger(weight) && weight > previous && weight <= 1000,
+				`${path}.weights.${position}`,
+				`must be a whole number up to 1000, above the previous weight`
+			);
+			previous = weight;
+		}
+	}
+
+	const sizes = Object.keys(role.sizes);
+	checkSizeShape(issues, `${path}.sizes`, role.sizes);
+	for (const [size, row] of Object.entries(role.sizes))
+		checkKeys(issues, `${path}.sizes.${size}`, row, ROW_FIELDS);
+
+	checkModes(issues, path, role.modes, axes, (entry, entryPath) =>
+		allowedKeys(issues, entryPath, entry, ['sizes']).flatMap(() =>
+			Object.entries(entry.sizes ?? {}).flatMap(([size, row]) => {
+				if (
+					!issues.check(
+						sizes.includes(size),
+						`${entryPath}.sizes.${size}`,
+						`is not a size of this role`
+					)
+				)
+					return [];
+				return allowedKeys(issues, `${entryPath}.sizes.${size}`, row, ROW_FIELDS).map(
+					(field) => `sizes.${size}.${field}`
+				);
+			})
+		)
+	);
+}
+
+export function checkRoles(
+	issues: Issues,
+	roles: Readonly<Record<string, RoleInput>>,
+	fonts: readonly string[],
+	axes: SystemInput['axes']
+): void {
+	for (const [name, role] of Object.entries(roles))
+		checkRoleStructure(issues, name, role, fonts, axes);
+}
+
+export function resolveRoleSizes(
+	roles: Readonly<Record<string, RoleInput>>,
+	selection: Selection
+): ResolvedRoleSizes {
+	return Object.fromEntries(
+		Object.entries(roles).map(([name, role]) => {
+			const sizes: Record<string, SizeRow> = { ...role.sizes };
+			for (const entry of selectedEntries(role.modes, selection)) {
+				for (const [size, row] of Object.entries(entry.sizes ?? {})) {
+					if (sizes[size]) sizes[size] = { ...sizes[size], ...row };
+				}
+			}
+			return [name, sizes];
+		})
+	);
+}
+
+/** Each row: valid Font size position, the right kind of weight, sane measurements; sizes grow. */
+export function checkResolvedRoles(
+	issues: Issues,
+	roles: Readonly<Record<string, RoleInput>>,
+	resolved: ResolvedRoleSizes,
+	fontSize: ResolvedFontSize,
+	where: string
+): void {
+	for (const [name, role] of Object.entries(roles)) {
+		const weights = weightNames(role);
+		const rows = SIZE_POSITIONS.flatMap((size) =>
+			resolved[name]?.[size] ? [[size, resolved[name]![size]!] as const] : []
+		);
+		let previous: readonly [string, number] | undefined;
+		for (const [size, row] of rows) {
+			const path = `textRoles.${name}.sizes.${size}`;
+			const ref = row.fontSize;
+			const validRef =
+				ref === 'min' || (Number.isInteger(ref) && ref >= 1 && ref <= fontSize.count);
+			issues.check(
+				validRef,
+				`${path}.fontSize${where}`,
+				`must be 'min' or a Font size position 1–${fontSize.count} (got ${String(ref)})`
+			);
+			if (typeof role.weights === 'number') {
+				issues.check(
+					row.weight === undefined,
+					`${path}.weight${where}`,
+					`must be omitted; the role has one weight`
+				);
+			} else {
+				issues.check(
+					row.weight !== undefined && weights.includes(row.weight),
+					`${path}.weight${where}`,
+					`must be one of ${weights.join(', ')}`
+				);
+			}
+			issues.check(
+				isFiniteNumber(row.lineHeight) && row.lineHeight > 0,
+				`${path}.lineHeight${where}`,
+				`must be greater than 0`
+			);
+			checkFinite(issues, `${path}.letterSpacing${where}`, row.letterSpacing);
+			if (validRef) {
+				const value = fontSizeValue(fontSize, ref);
+				if (previous) {
+					issues.check(
+						value > previous[1],
+						`${path}.fontSize${where}`,
+						`must be larger than ${previous[0]}`
+					);
+				}
+				previous = [size, value];
+			}
+		}
+	}
+}

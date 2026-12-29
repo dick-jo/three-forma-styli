@@ -21,7 +21,7 @@ function problemsOf(error: unknown): string[] {
 }
 
 function fontsOf(loaded: LoadedConfig) {
-	return Object.entries(loaded.config.system.typography?.fonts ?? {}).flatMap(([id, font]) =>
+	return Object.entries(loaded.config.system.fonts ?? {}).flatMap(([id, font]) =>
 		font.files
 			? [
 					{

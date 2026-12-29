@@ -1,17 +1,19 @@
 import { defineConfig } from 'three-forma-styli';
 import { axes } from './axes.js';
-import { border } from './border.js';
-import { alpha, colors } from './color.js';
-import { easings, time } from './motion.js';
-import { shadows } from './shadow.js';
-import { gap, spacing } from './spacing.js';
-import { fontSize, typography } from './typography.js';
+import { border } from './foundations/border.js';
+import { alpha, colors } from './foundations/color.js';
+import { easings, time } from './foundations/motion.js';
+import { shadows } from './foundations/shadow.js';
+import { gap, spacing } from './foundations/spacing.js';
+import { fonts, fontSize } from './foundations/typography.js';
+import { textRoles } from './roles/text.js';
 
-// Lets every define…() check mode and colour names across files while you type.
+// Lets every define…() check mode, colour and font names across files while you type.
 declare module 'three-forma-styli' {
 	interface Register {
 		axes: typeof axes;
 		colors: typeof colors;
+		fonts: typeof fonts;
 	}
 }
 
@@ -27,7 +29,8 @@ export default defineConfig({
 		time,
 		easings,
 		fontSize,
-		typography,
+		fonts,
+		textRoles,
 	},
 	// figma: {} also writes generated/figma.json for the TFS Figma plugin (all modes).
 	output: { directory: './generated', figma: {} },

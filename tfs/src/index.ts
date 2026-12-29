@@ -18,7 +18,8 @@ export {
 	linear,
 	type EasingValue,
 } from './define/motion.js';
-export { defineFonts, defineFontSize, defineTypography } from './define/typography.js';
+export { defineFonts, defineFontSize } from './define/typography.js';
+export { defineTextRoles } from './define/text-roles.js';
 export {
 	resolveSystem,
 	TfsError,
