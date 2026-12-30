@@ -1,7 +1,7 @@
 # Exploration: component conventions in TFS
 
 Proposal, 2026-12-30. Anatomy and clamp are ruled and built (see the [Board](../founder-board.md));
-the lint setup and the judgement file are next. The founder wants the personal CSS skill to become
+the lint setup is built; the judgement file is next. The founder wants the personal CSS skill to become
 first class in TFS: authorable, systematic, and delivered to agents.
 
 ## What exists
@@ -51,6 +51,22 @@ What a rank looks like stays in the component. TFS owns the words, not the butto
 - **Icons take `fill` from a `--loc-*` variable,** not `currentColor`: slightly tedious, but predictable.
 - **`.host`** stays on every component root.
 - **Buttons size themselves** by default (`fit` intrinsic on both axes).
+
+## Lint: what could be stock, and what could not
+
+Tried on the painting app (21 files) and Scatter (311), 2026-12-30.
+
+- **Property order is stock, and fixes itself.** The painting app already follows the group order
+  everywhere. Order within a group comes from what the founder usually writes. Fixing all 332 files
+  changed no winning value when both versions were compared in Chromium.
+- **Block order needed one small rule of our own.** Stock `order/order` flagged three blocks in the
+  painting app and all three were right. Its fix also moved `:hover` after `:active` in the button, so
+  a press would no longer show. Ours reports and never fixes.
+- **Unknown variables are stock** (`referenceFiles`). It found `--gap-m` and `--clr-ink-a-med` in
+  Scatter, neither of which exists. It skips a variable with a fallback, so fallbacks on design
+  system names are reported too.
+- **A value set from markup needs a default in the stylesheet,** or it can't be told from a typo. The
+  painting app has five (`--loc-rows`, `--loc-ratio` …).
 
 ## Page widths: `clamp`
 

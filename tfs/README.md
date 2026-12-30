@@ -150,6 +150,33 @@ Ranks use `--clrway`, never a named colour, so any rank works in any hue:
 - A mode set on an element inside a component does not change that component's `--clrway`.
 - These rules have no specificity, so anything a component writes itself wins.
 
+## Linting
+
+[Stylelint](https://stylelint.io) can hold people and agents to the design system:
+`npm i -D stylelint stylelint-order`, then
+
+```js
+// stylelint.config.mjs
+export default {
+	extends: 'three-forma-styli/stylelint',
+	referenceFiles: ['design-system/generated/*.css'],
+};
+```
+
+| Reports                                                          | `--fix` |
+| ---------------------------------------------------------------- | ------- |
+| a variable that doesn't exist, or a fallback on one that does    |         |
+| hex and named colours                                            |         |
+| `--sp-*` used for gap, padding or margin                         |         |
+| a transition that doesn't name its properties                    |         |
+| properties out of order: box, layout, background, border, text … | yes     |
+| blocks out of order: variables, properties, states, children     |         |
+
+- Block order is never fixed for you: moving `:hover` past `:active` would change which one wins.
+- A variable set from markup (`style="--loc-cols: 3"`) needs a default in the stylesheet.
+- For `.svelte` files, also install `postcss-html` and add
+  `overrides: [{ files: ['**/*.svelte'], customSyntax: 'postcss-html' }]`.
+
 ## Follow the visitor's settings
 
 A mode can also switch by media query, with no JavaScript:

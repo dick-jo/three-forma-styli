@@ -1,7 +1,7 @@
 # Exploration: agents that know the design system
 
-Proposal and tests, 2026-12-30. The guide and purposes are built (see the Board); the lint setup and
-shipped authoring docs are not. Real output:
+Proposal and tests, 2026-12-30. The guide, purposes and lint setup are built; shipped authoring docs
+are not. Real output:
 [guide.md](../../tfs/tests/fixtures/everything/expected/guide.md).
 
 **Problem:** agents don't know how TFS works, or what one particular system contains and what

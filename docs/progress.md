@@ -28,13 +28,15 @@ research in [explorations/agents.md](./explorations/agents.md).
 
 - ~~`purposes.ts`, `generated/guide.md`, comments in `tokens.css`; tested on 14 fresh agents.~~ Done.
 - ~~Anatomy (`rank`, `clrway`, `size`, `fit`) and content widths (`clamp`).~~ Done.
-- A lint setup and one judgement file, then a test on fresh agents. Rulings in
+- ~~Lint setup: `three-forma-styli/stylelint`.~~ Done.
+- One judgement file, then a test of both on fresh agents. Rulings in
   [explorations/conventions.md](./explorations/conventions.md). Next.
 - Docs in the npm package for agents that change a TFS system.
 
 **B. As the council pages start:**
 
-6. Figma: the plugin's first real sync, then "as typed" text style twins.
+6. ~~Figma: the plugin's first real sync.~~ Done with the low-fi theme: 146 created, nothing
+   unexpected. Next: "as typed" text style twins, and a second sync over sketches that use the tokens.
 7. ~~Modes that switch by media query, without JS (`activation.media`).~~ Done. Breakpoints as
    tokens are parked: they are usually the site's own.
 8. First law: listed text roles fit each control height in every mode.
@@ -52,23 +54,23 @@ research in [explorations/agents.md](./explorations/agents.md).
 
 One reviewable step at a time; each ends with its checks passing and a commit.
 
-| Step | Work                                                                                                              | Status                       |
-| ---- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| 1    | Recovery tag; delete stale docs, examples and blueprint mocks; short Board; new README; this runbook              | done                         |
-| 2    | Delete old packages/scripts; single-package skeleton; `define*()` + types; everything-project fixture type-checks | done                         |
-| 3    | Checks and mode resolution for every family                                                                       | done                         |
-| 4    | `tokens.css` with mode blocks and re-binding, verified in a browser                                               | done                         |
-| 5    | Typography: classes, whole-row tokens, `./typography`; fonts copied in (no licensing)                             | done                         |
-| 6    | `./tokens`: identity names, exact group types, `var()` helpers                                                    | done                         |
-| 7    | Runtime colour themes + luminance copied in; `./runtime`; decide `native-color-modes`                             | done                         |
-| 8    | `tfs build`, `tfs check`, `tfs dev` (watch, last valid output), `tfs fonts inspect`; knip in CI                   | done                         |
-| 8b   | Workbench rewritten: live read-only view served by `tfs dev`, disposable sliders                                  | done                         |
-| 9    | Standard theme (0.4.0 values, JetBrains Mono for label) + `tfs init`                                              | done                         |
-| 10   | Founder test drive: a new project started with `tfs init`; fix what it finds                                      | done                         |
-| 11   | Merge `v0.5-rebuild` to `master`; publish 0.5 to npm                                                              | done                         |
-| 12   | Figma: `generated/figma.json` + TFS Token Sync plugin (`figma-plugin/`)                                           | built; first real sync is B6 |
-| 13   | Scatter upgrade to 0.5: separate agreed scope, values unchanged                                                   | done (Scatter on 0.6)        |
-| 14   | Codebase tour (finish-line checks already pass; see below)                                                        | dropped                      |
+| Step | Work                                                                                                              | Status                           |
+| ---- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| 1    | Recovery tag; delete stale docs, examples and blueprint mocks; short Board; new README; this runbook              | done                             |
+| 2    | Delete old packages/scripts; single-package skeleton; `define*()` + types; everything-project fixture type-checks | done                             |
+| 3    | Checks and mode resolution for every family                                                                       | done                             |
+| 4    | `tokens.css` with mode blocks and re-binding, verified in a browser                                               | done                             |
+| 5    | Typography: classes, whole-row tokens, `./typography`; fonts copied in (no licensing)                             | done                             |
+| 6    | `./tokens`: identity names, exact group types, `var()` helpers                                                    | done                             |
+| 7    | Runtime colour themes + luminance copied in; `./runtime`; decide `native-color-modes`                             | done                             |
+| 8    | `tfs build`, `tfs check`, `tfs dev` (watch, last valid output), `tfs fonts inspect`; knip in CI                   | done                             |
+| 8b   | Workbench rewritten: live read-only view served by `tfs dev`, disposable sliders                                  | done                             |
+| 9    | Standard theme (0.4.0 values, JetBrains Mono for label) + `tfs init`                                              | done                             |
+| 10   | Founder test drive: a new project started with `tfs init`; fix what it finds                                      | done                             |
+| 11   | Merge `v0.5-rebuild` to `master`; publish 0.5 to npm                                                              | done                             |
+| 12   | Figma: `generated/figma.json` + TFS Token Sync plugin (`figma-plugin/`)                                           | done; first real sync 2026-12-30 |
+| 13   | Scatter upgrade to 0.5: separate agreed scope, values unchanged                                                   | done (Scatter on 0.6)            |
+| 14   | Codebase tour (finish-line checks already pass; see below)                                                        | dropped                          |
 
 ## Kept list
 

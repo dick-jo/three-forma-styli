@@ -50,6 +50,9 @@
 - **Clamp:** `defineClamp({ unit: 'px', min: 640, s: 960, l: 1200, max: 1600 })` → `--clamp-min` …
   `--clamp-max`, the widest a block of content may get. Exports to Figma. Existing projects opt in
   with a `clamp` entry.
+- **Lint rules:** `extends: 'three-forma-styli/stylelint'` reports variables that don't exist,
+  hard-coded colours, size tokens used as space and unnamed transitions, and puts properties in
+  order. Needs `stylelint` 18 and `stylelint-order` 9 in the app; nothing changes without them.
 - **Modes by media query:** `activation: { attribute, media: { light: '(prefers-color-scheme: light)' } }`
   switches a mode without JavaScript while `<html>` names no mode of that axis. A named mode
   still wins. `tokens.js` exports the queries. Without `media`, generated files are unchanged.
