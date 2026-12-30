@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
@@ -7,8 +8,14 @@ import type { ConfigInput } from '../define/config.js';
 import type { SystemInput } from '../resolve/input.js';
 import { DEFAULT_FOLDER } from './init.js';
 
+/** The config with everything it extends filled in; `extends` stays, for checking names. */
+type CompleteConfig = Pick<ConfigInput, 'runtime' | 'output'> & {
+	readonly system: SystemInput;
+	readonly extends?: CompleteConfig;
+};
+
 export type LoadedConfig = {
-	readonly config: ConfigInput & { readonly system: SystemInput };
+	readonly config: CompleteConfig;
 	readonly configPath: string;
 	/** Directory the config lives in; font paths and output resolve from here. */
 	readonly projectDir: string;
@@ -35,6 +42,18 @@ function configPathFor(target: string): string {
 	return found;
 }
 
+/** Entries are replaced whole, never merged inside. `output` is each config's own. */
+function complete(config: ConfigInput): CompleteConfig {
+	if (!config.extends) return config as CompleteConfig;
+	const base = complete(config.extends);
+	return {
+		...config,
+		extends: base,
+		system: { ...base.system, ...config.system },
+		runtime: config.runtime ?? base.runtime,
+	};
+}
+
 /**
  * Runs tfs.config.ts and its imports. esbuild bundles the project's own files
  * (packages such as three-forma-styli stay external) into a temporary module
@@ -43,7 +62,7 @@ function configPathFor(target: string): string {
 export async function loadConfig(target: string): Promise<LoadedConfig> {
 	const configPath = configPathFor(target);
 	const projectDir = dirname(configPath);
-	const bundle = join(projectDir, `.tfs-config-${process.pid}-${Date.now()}.mjs`);
+	const bundle = join(projectDir, `.tfs-config-${randomUUID()}.mjs`);
 	let result;
 	try {
 		result = await build({
@@ -68,12 +87,12 @@ export async function loadConfig(target: string): Promise<LoadedConfig> {
 	}
 	try {
 		const module = await import(pathToFileURL(bundle).href);
-		const config = module.default as LoadedConfig['config'] | undefined;
-		if (!config || typeof config !== 'object' || !('system' in config)) {
+		const config = module.default as ConfigInput | undefined;
+		if (!config || typeof config !== 'object' || !('system' in config || 'extends' in config)) {
 			throw new Error(`${configPath} must default-export defineConfig({ system, ... })`);
 		}
 		return {
-			config,
+			config: complete(config),
 			configPath,
 			projectDir,
 			outDir: resolve(projectDir, config.output?.directory ?? './generated'),

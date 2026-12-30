@@ -19,8 +19,7 @@ The agreed runbook and where we are. Decisions live in [founder-board.md](./foun
 
 1. ~~Tiers: `foundations/` + `roles/`, `defineTextRoles`; output byte-identical.~~ Done.
 2. ~~Layers: `defineLayers` → `--z-min` … `--z-max`.~~ Done.
-3. Baked themes, minimum: prove one template + per-site config (shared base, spread
-   overrides) builds cleanly; first-class `themes` only if that hurts.
+3. ~~Baked themes: one config per site, `extends` the shared one, names checked.~~ Done.
 4. Housekeeping: delete merged branches (tag unmerged), dev-tool bumps (vitest, knip,
    playwright, @types/node).
 5. Publish 0.8.0; deprecate the four `@three-forma-styli/*` packages.

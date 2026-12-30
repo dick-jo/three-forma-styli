@@ -33,6 +33,9 @@ pnpm tfs init .     # this folder is the design system
 pnpm tfs dev
 ```
 
+**Several sites from one template:** a small config per site that `extends` the shared one.
+See [tfs/README.md](tfs/README.md#several-sites-one-design-system).
+
 `tfs build` writes `generated/`; `tfs check` fails CI when it is stale;
 `tfs fonts inspect <files>` shows what font files offer.
 

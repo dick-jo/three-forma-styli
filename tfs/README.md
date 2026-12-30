@@ -28,6 +28,50 @@ that is its own project, run `npx tfs init .` inside that project instead.
 | `tfs check [dir]`            | fail if `generated/` is out of date (for CI)                                           |
 | `tfs fonts inspect <files…>` | show what font files offer                                                             |
 
+`tfs dev`, `build` and `check` also take one config file, for themes (below). A build
+replaces and removes only the files TFS writes; anything else in the folder is left alone.
+
+## Several sites, one design system
+
+One template, a different look per site: give each site a theme, a small config beside
+`tfs.config.ts` holding only what differs.
+
+```ts
+// design-system/alice.config.ts
+import { defineColors, defineConfig, defineFonts, oklch } from 'three-forma-styli';
+import base from './tfs.config.js';
+
+const { colors, fonts } = base.system;
+const { light } = colors.modes.scheme;
+
+export default defineConfig({
+	extends: base,
+	system: {
+		colors: defineColors({
+			...colors,
+			tokens: { ...colors.tokens, pri: oklch(0.78, 0.15, 150) },
+			modes: {
+				scheme: { light: { ...light, tokens: { ...light.tokens, pri: oklch(0.45, 0.15, 150) } } },
+			},
+		}),
+		fonts: defineFonts({ ...fonts, sans: { name: 'Georgia', fallbacks: ['serif'] } }),
+	},
+	output: { directory: './generated/alice' },
+});
+```
+
+```sh
+npx tfs dev design-system/alice.config.ts      # preview one site
+npx tfs build design-system/alice.config.ts    # in that site's build
+```
+
+That site imports `design-system/generated/alice/styles.css`; the template never changes.
+
+- Each `system` entry replaces the base's **whole** entry. Spread the base's (as above) to
+  change part of it, modes included.
+- A theme changes values, never names. A missing or misspelled colour, a role without a size
+  the base has, or a different `count` fails the build.
+
 ## What an app gets
 
 `generated/styles.css` (all CSS: tokens, fonts, typography classes),

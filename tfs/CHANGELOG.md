@@ -33,13 +33,17 @@
 - **Spacing ranges:** `defineSpacing({ ranges: { 'ctl-h': { min: 3, s: 4, base: 5, l: 6, max: 7 } } })`
   → `--sp-ctl-h-min` … `--sp-ctl-h-max`, with `--sp-ctl-h` for `base`. They follow Spacing
   through modes and export to Figma. The standard theme ships `ctl-h`.
-
 - **Layers:** `defineLayers({ min: -1, 'lo-x': 1, lo: 2, hi: 4, 'hi-x': 6, max: 12 })` →
   `--z-min` … `--z-max`, for stacking within the page. The page itself is 0 and has no token.
   The standard theme ships these values; existing projects opt in with a `layers` entry.
+- **Themes:** `defineConfig({ extends: base, system: { colors }, output: { directory: './generated/alice' } })`
+  builds another look from the same design system, for several sites on one template. It
+  replaces whole entries and must offer exactly the base's names.
 
 ### Changed
 
+- A build removes only files TFS writes. It used to delete everything else in the output folder,
+  and `tfs check` used to report it.
 - The standard theme keeps its files in `foundations/` and `roles/`. Existing projects need not
   move theirs.
 

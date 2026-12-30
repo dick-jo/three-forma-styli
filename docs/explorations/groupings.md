@@ -17,6 +17,9 @@ what is decided-but-unbuilt and what is still open.
   0 is the page and has no token. Rejected: semantic names (`--z-sticky` is wrong the first
   time a sticky header must sit above the nav), numbered steps (`--z-3: 4` misleads,
   `--z-3: 3` adds nothing), a `--z` or `--z-base` token (always 0, never needed).
+- **Baked themes** are one config per site that `extends` the shared one; values only, names
+  checked. Rejected: `themes: { alice, bob }` in one config (puts every site in one file and
+  builds them all together), plain spreading with no check (a forgotten colour built fine).
 - TFS owns kinds and laws; author owns names and values; standard theme owns defaults.
   Built in only with a law or a derivation.
 
@@ -53,9 +56,6 @@ Draft state model (ui-sdk data attributes are the hooks):
 separation (border / shadow / tone) · tempo · palette · type. Radical looks come from
 channels, not values: components wire every channel; knobs switch channels on or off.
 Prior art: Radix Themes, Material 3 schemes.
-
-**Baked themes:** `themes: { alice, bob }` in one config; values only, anatomy
-checked; may change fonts (modes may not); one CSS per site.
 
 **Breakpoints:** `@custom-media` emitted, expanded by Lightning CSS / postcss until
 browsers ship it (Firefox flag only, Dec 2026); TS constants; modes switch at them.

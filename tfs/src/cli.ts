@@ -21,7 +21,8 @@ const HELP = `tfs — Three Forma Styli
   tfs check [dir]               fail if generated/ is out of date (for CI)
   tfs fonts inspect <files...>  show what font files offer
 
-[dir] is the design-system folder. Default: the current folder, or ./design-system inside it.`;
+[dir] is the design-system folder. Default: the current folder, or ./design-system inside it.
+For a theme, name its config: tfs build design-system/alice.config.ts`;
 
 async function main(argv: string[]): Promise<number> {
 	const { positionals, values } = parseArgs({

@@ -114,6 +114,26 @@ bare name (no `--gap`, `--sp`, `--z`). Only sized positions have a `base`.
   follows Spacing, roles follow Font size). Correct CSS in nested scopes is TFS's job.
 - Whole Color swatches and whole Shadow layer lists are replaced, never merged.
 
+## Themes
+
+One design system, several looks, chosen when a site is built (a mode is chosen in the
+browser). Each theme is its own config beside `tfs.config.ts`:
+
+```ts
+defineConfig({
+	extends: base,
+	system: { colors, fonts },
+	output: { directory: './generated/alice' },
+});
+```
+
+- `extends` takes the other config. Each `system` entry replaces the base's whole entry,
+  never merged inside; `runtime` carries over; `output` is always the theme's own.
+- A theme changes values, never names: names, counts, sizes, weights and styles on offer and
+  mode attributes must match the base exactly, or the build fails. Unlike a mode, it
+  may change fonts.
+- One config per site, not a `themes` list in one file: each site builds only its own.
+
 ## Domains
 
 ### Alpha (`color.ts`)
@@ -333,6 +353,9 @@ label: {
 - Resolution: size → explicit style/weight choice.
 
 ## Outputs
+
+A build replaces and removes only files TFS writes. Anything else in the output folder is
+left alone.
 
 **CSS**
 

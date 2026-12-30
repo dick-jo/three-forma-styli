@@ -1,5 +1,5 @@
 import { readdir, readFile, rename, rm, writeFile, mkdir } from 'node:fs/promises';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, normalize, relative } from 'node:path';
 import { emitColorThemeJs, emitColorThemeTypes } from '../emit/color-theme.js';
 import { emitTokensCss } from '../emit/css.js';
 import { emitFigmaJson } from '../emit/figma.js';
@@ -16,6 +16,7 @@ import { prepareFonts, writeFontAssets, type PreparedFonts } from '../fonts/prep
 import { Issues, TfsError } from '../resolve/issues.js';
 import { checkKeys } from '../resolve/rules.js';
 import { resolveSystem, type ResolvedSystem } from '../resolve/index.js';
+import { checkSameNames } from '../resolve/names.js';
 import { GENERATED_HEADER } from '../const.js';
 import type { LoadedConfig } from './config.js';
 
@@ -24,14 +25,41 @@ type BuildResult = {
 	readonly fonts: PreparedFonts | undefined;
 };
 
-/** Every text file in generated/, by name. Font files are added separately. */
+/** Every text file TFS can write. */
+const TEXT_FILES = [
+	'styles.css',
+	'tokens.css',
+	'tokens.js',
+	'tokens.d.ts',
+	'fonts.css',
+	'fonts.js',
+	'fonts.d.ts',
+	'typography.css',
+	'typography.module.css',
+	'typography.module.css.d.ts',
+	'typography.js',
+	'typography.d.ts',
+	'color-theme.js',
+	'color-theme.d.ts',
+	'figma.json',
+] as const;
+type TextFiles = Partial<Record<(typeof TEXT_FILES)[number], string>>;
+
+/** Whether TFS could have written this file. Anything else in the folder is left alone. */
+function isOurs(file: string): boolean {
+	return (
+		(TEXT_FILES as readonly string[]).includes(file) || /^fonts[\\/][^\\/]+\.woff2$/.test(file)
+	);
+}
+
+/** This build's text files, by name. Font files are added separately. */
 function textFiles(
 	loaded: LoadedConfig,
 	resolved: ResolvedSystem,
 	fonts: PreparedFonts | undefined
-): Record<string, string> {
+): TextFiles {
 	const stacks = fonts?.stacks ?? {};
-	const files: Record<string, string> = {
+	const files: TextFiles = {
 		'tokens.css': emitTokensCss(resolved, stacks),
 		'tokens.js': emitTokensJs(resolved, stacks),
 		'tokens.d.ts': emitTokensTypes(resolved, stacks),
@@ -50,7 +78,7 @@ function textFiles(
 			'typography.module.css.d.ts': emitTypographyModuleTypes(resolved),
 			'typography.js': emitTypographyJs(resolved),
 			'typography.d.ts': emitTypographyTypes(resolved),
-		});
+		} satisfies TextFiles);
 		styles.push('typography.css');
 	}
 	const colorThemes = loaded.config.runtime?.colorThemes;
@@ -69,18 +97,44 @@ const GIT_IGNORE = '.gitignore';
 /** tfs.config.ts itself: like the system, a misspelled option fails instead of being ignored. */
 function checkConfig({ config }: LoadedConfig): void {
 	const issues = new Issues();
-	checkKeys(issues, '', config, ['system', 'runtime', 'output']);
+	checkKeys(issues, '', config, ['extends', 'system', 'runtime', 'output']);
 	checkKeys(issues, 'runtime', config.runtime, ['colorThemes']);
 	checkKeys(issues, 'runtime.colorThemes', config.runtime?.colorThemes, ['colors']);
 	checkKeys(issues, 'output', config.output, ['directory', 'figma']);
 	checkKeys(issues, 'output.figma', config.output?.figma, ['modes']);
+	if (config.extends) {
+		const folder = ({ output }: LoadedConfig['config']) =>
+			normalize(`${output?.directory ?? './generated'}/`);
+		issues.check(
+			folder(config) !== folder(config.extends),
+			'output.directory',
+			`must be this theme's own folder, not the one of the config it extends`
+		);
+	}
 	if (issues.list.length > 0) throw new TfsError(issues.list);
+}
+
+/** The system, checked. A theme must also offer exactly the names of what it extends. */
+function resolveConfig({ config }: LoadedConfig): ResolvedSystem {
+	if (!config.extends) return resolveSystem(config.system);
+	let base: ResolvedSystem;
+	try {
+		base = resolveSystem(config.extends.system);
+	} catch (error) {
+		if (!(error instanceof TfsError)) throw error;
+		throw new TfsError(
+			error.issues.map(({ path, message }) => ({ path: `extends.${path}`, message }))
+		);
+	}
+	const theme = resolveSystem(config.system);
+	checkSameNames(base, theme);
+	return theme;
 }
 
 /** Runs every check and writes the complete output into `directory`. */
 async function generateInto(loaded: LoadedConfig, directory: string): Promise<BuildResult> {
 	checkConfig(loaded);
-	const resolved = resolveSystem(loaded.config.system);
+	const resolved = resolveConfig(loaded);
 	const fonts = loaded.config.system.fonts
 		? await prepareFonts(loaded.config.system, loaded.projectDir)
 		: undefined;
@@ -95,8 +149,8 @@ async function generateInto(loaded: LoadedConfig, directory: string): Promise<Bu
 /**
  * Checks everything and generates into a staging folder first, so an invalid
  * system writes nothing. Then moves only the changed files into the existing
- * output folder and removes files no longer generated. The folder itself is never
- * replaced, so file watchers (Vite, editors) keep seeing changes. The staging
+ * output folder and removes TFS files no longer generated; other files are left
+ * alone. The folder itself is never replaced, so file watchers (Vite, editors) keep seeing changes. The staging
  * folder ignores itself for git, so an interrupted build can't be committed.
  */
 export async function buildProject(loaded: LoadedConfig): Promise<BuildResult> {
@@ -119,7 +173,7 @@ export async function buildProject(loaded: LoadedConfig): Promise<BuildResult> {
 			await mkdir(dirname(target), { recursive: true });
 			await rename(join(staging, file), target);
 		}
-		for (const file of current.filter((f) => !fresh.includes(f)))
+		for (const file of current.filter((f) => isOurs(f) && !fresh.includes(f)))
 			await rm(join(loaded.outDir, file));
 		return result;
 	} finally {
@@ -149,7 +203,7 @@ export async function checkProject(loaded: LoadedConfig): Promise<string[]> {
 		const differences = [
 			...expected.filter((file) => !actual.includes(file)).map((file) => `missing: ${file}`),
 			...actual
-				.filter((file) => !expected.includes(file))
+				.filter((file) => isOurs(file) && !expected.includes(file))
 				.map((file) => `not generated by this config: ${file}`),
 		];
 		for (const file of expected.filter((f) => actual.includes(f))) {
