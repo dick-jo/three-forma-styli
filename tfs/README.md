@@ -111,6 +111,13 @@ size: {
 (`fontFiles`: each font file's URL, for `<link rel="preload">`), and optional
 `generated/color-theme.js` with `three-forma-styli/runtime` for customer themes.
 
+With cascade layers (Tailwind, most component libraries), import it into a low one. CSS outside
+any layer beats every layer, so without this the typography classes would override your components:
+
+```css
+@import '../design-system/generated/styles.css' layer(base);
+```
+
 `tokens.css` sets `color-scheme` from each palette's polarity, so `light-dark()`
 and native controls follow the scheme. A customer theme's result carries the
 matching `colorScheme`: set it on the element that gets its `customProperties`.

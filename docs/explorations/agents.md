@@ -77,9 +77,24 @@ instruction to use its variables. The [scorer](./agent-test/score.mjs) was fixed
 - Not covered: an app that has only `generated/` (a published component library), smaller models,
   long sessions.
 
-**Round 2, before building:** the same page with only `generated/`, and a guide that says it is
-complete.
-
 Every agent also built the same missing pieces: a focus ring of `calc(var(--bdw) * 2)`, and a page
 width of `calc(var(--sp-12) * 8)` (one used 9). Evidence for the parked `focus` and layout ideas in
 [groupings.md](./groupings.md).
+
+## Test, round 2 (2026-12-30)
+
+Same page and scorer, two agents each, with only `generated/`: no source, so no authored comments.
+
+|                                     | Nothing   | Purposes as comments in `tokens.css` | Guide     |
+| ----------------------------------- | --------- | ------------------------------------ | --------- |
+| Wrong-purpose choices, of 35 a page | 1 · 5     | 0 · 0                                | 0 · 0     |
+| Invented names, hard-coded values   | 0         | 0                                    | 0         |
+| Tokens used                         | 80k · 76k | 85k · 83k                            | 60k · 63k |
+
+- Purposes fix the choices wherever they are written. Without them, agents also got layers wrong.
+- The guide costs about a quarter less, because it says it is complete: neither agent read all of
+  `tokens.css`. In round 1, without that line, all three did.
+- Two agents each is a small sample. Both rounds point the same way.
+
+**Conclusion:** build the guide, and print the same purposes as comments in `tokens.css` for anyone,
+person or agent, who opens that instead.

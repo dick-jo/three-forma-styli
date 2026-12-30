@@ -47,6 +47,7 @@
 
 - A build removes only files TFS writes. It used to delete everything else in the output folder,
   and `tfs check` used to report it.
+- The standard theme's green and red are easier to read as text. Existing projects keep their own.
 - The standard theme keeps its files in `foundations/` and `roles/`. Existing projects need not
   move theirs.
 

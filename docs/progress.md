@@ -24,7 +24,9 @@ The agreed runbook and where we are. Decisions live in [founder-board.md](./foun
 5. Publish 0.8.0; deprecate the four `@three-forma-styli/*` packages.
 
 **Capstone (high priority, before publishing):** agents that know a TFS system. Proposal and
-research in [explorations/agents.md](./explorations/agents.md). Purposes ruled; test round 1 done, round 2 next.
+research in [explorations/agents.md](./explorations/agents.md). Purposes ruled; both test rounds done: build the guide,
+plus the same purposes as comments in `tokens.css`. Then the founder's CSS and component
+conventions as part of TFS: [explorations/conventions.md](./explorations/conventions.md).
 
 **B. As the council pages start:**
 
@@ -33,7 +35,13 @@ research in [explorations/agents.md](./explorations/agents.md). Purposes ruled; 
    tokens are parked: they are usually the site's own.
 8. First law: listed text roles fit each control height in every mode.
 
-**C. Driven by real designs:** surfaces, states, rows, marks, layout, knobs.
+**C. Driven by real designs:** surfaces, states, rows, marks, layout, knobs. Two have evidence now
+(every test agent built them by hand):
+
+- One universal focus ring. Agents and the founder's own past work agree on a ring `2 × --bdw`
+  wide with a gap; colour and gap to choose by eye.
+- Page and reading widths. `calc(var(--sp-12) * 8)` is a workaround; one or two named widths, not a
+  longer spacing scale.
 
 **D. Backlog:** see below.
 

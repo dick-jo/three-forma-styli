@@ -13,7 +13,7 @@ export const colors = defineColors({
 		neu: oklch(0.9302, 0.0371, 299.19), // neutral accent
 		pri: oklch(0.7969, 0.1178, 296.37), // primary accent
 		pos: oklch(0.7625, 0.203, 150.49), // positive
-		neg: oklch(0.6875, 0.2113, 7.38), // negative
+		neg: oklch(0.72, 0.19, 10), // negative
 		shd: oklch(0, 0, 0), // shadow ink
 	},
 	polarity: 'negative',
@@ -40,8 +40,8 @@ export const colors = defineColors({
 					ink: oklch(0.25, 0.03, 299),
 					neu: oklch(0.4, 0.03, 299),
 					pri: oklch(0.5, 0.16, 296),
-					pos: oklch(0.55, 0.17, 150),
-					neg: oklch(0.55, 0.2, 20),
+					pos: oklch(0.48, 0.14, 151),
+					neg: oklch(0.52, 0.2, 18),
 					shd: oklch(0.2, 0, 0),
 				},
 				polarity: 'positive',
