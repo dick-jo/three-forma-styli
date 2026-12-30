@@ -100,9 +100,9 @@ Every component offers the same choices, as classes on its root. State is not a 
 | `size--{x}` | `min` `s` `base` `l` `max` | each component styles its own; `base` is the default |
 | `fit-x--{x}` `fit-y--{x}` | `intrinsic` `extrinsic` | who sizes it on that axis: its content, or its parent; already styled |
 
-- `pri`: the one main thing in view
-- `duo`: sits beside pri
-- `tri`: routine controls
+- `rank--pri`: the one main thing in view
+- `rank--duo`: sits beside pri
+- `rank--tri`: routine controls
 
 A clrway class sets `--clrway` and its faded steps `--clrway-a-{step}`. Inside a component, colour every rank with those, never a named hue. Always give the root one clrway class, or it takes its parent's.
 
