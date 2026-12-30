@@ -7,7 +7,7 @@ import type { Oklch } from '../define/color.js';
 
 export type Modes<Fields> = Readonly<Record<string, Readonly<Record<string, Fields>>>>;
 
-export type AlphaValues = Readonly<Record<string, number>>;
+type AlphaValues = Readonly<Record<string, number>>;
 export type SpacingRef = 'min' | number;
 /** Fixed layers give `x, y`; directional layers give `offset` (and x or y across it). */
 export type ShadowLayer = {

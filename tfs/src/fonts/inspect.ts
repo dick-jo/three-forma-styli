@@ -3,8 +3,8 @@ import { extname } from 'node:path';
 import * as fontkit from 'fontkit';
 import type { Font } from 'fontkit';
 
-export type FontStyle = 'normal' | 'italic' | 'oblique';
-export type FontFormat = 'woff2' | 'woff' | 'truetype' | 'opentype';
+type FontStyle = 'normal' | 'italic' | 'oblique';
+type FontFormat = 'woff2' | 'woff' | 'truetype' | 'opentype';
 
 /** What one font file actually offers. */
 export type FontFace = {

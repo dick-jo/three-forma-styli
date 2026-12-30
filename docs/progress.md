@@ -20,8 +20,7 @@ The agreed runbook and where we are. Decisions live in [founder-board.md](./foun
 1. ~~Tiers: `foundations/` + `roles/`, `defineTextRoles`; output byte-identical.~~ Done.
 2. ~~Layers: `defineLayers` → `--z-min` … `--z-max`.~~ Done.
 3. ~~Baked themes: one config per site, `extends` the shared one, names checked.~~ Done.
-4. Housekeeping: delete merged branches (tag unmerged), dev-tool bumps (vitest, knip,
-   playwright, @types/node).
+4. ~~Housekeeping: old branches archived and deleted, dev tools and CI updated.~~ Done.
 5. Publish 0.8.0; deprecate the four `@three-forma-styli/*` packages.
 
 **B. As the council pages start:**
@@ -89,6 +88,11 @@ handled one axis only).
 - Releases: bump `tfs/package.json`, `npm publish` from `tfs/` (needs npm 2FA), tag
   `vX.Y.Z`. Trusted publishing from CI is the later upgrade. The four old
   `@three-forma-styli/*` packages get deprecated with 0.8.0 (A5).
+
+- Old unmerged branches are kept as tags `archive/pre-reorder-0.7.0` and `archive/v05-foundation`.
+  Two more are only on the founder's machine, because they hold account notes and this repository
+  is public: `git for-each-ref refs/archive`. Do not push them.
+- `@types/node` stays on 24, the oldest Node TFS supports.
 
 ## Backlog
 

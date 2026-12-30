@@ -18,7 +18,7 @@ export type FigmaValue =
 	| number
 	| { readonly alias: string };
 
-export type FigmaVariable = {
+type FigmaVariable = {
 	readonly name: string;
 	readonly type: 'COLOR' | 'FLOAT';
 	readonly scopes: readonly string[];
