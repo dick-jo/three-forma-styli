@@ -89,9 +89,8 @@ handled one axis only).
   `vX.Y.Z`. Trusted publishing from CI is the later upgrade. The four old
   `@three-forma-styli/*` packages get deprecated with 0.8.0 (A5).
 
-- Old unmerged branches are kept as tags `archive/pre-reorder-0.7.0` and `archive/v05-foundation`.
-  Two more are only on the founder's machine, because they hold account notes and this repository
-  is public: `git for-each-ref refs/archive`. Do not push them.
+- Old unmerged branches are kept as tags: `archive/pre-reorder-0.7.0`, `archive/v05-foundation`,
+  `archive/figma-plugin-wip` and `archive/pre-v05-mixed-wip`.
 - `@types/node` stays on 24, the oldest Node TFS supports.
 
 ## Backlog
