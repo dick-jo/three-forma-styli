@@ -1,6 +1,6 @@
 # Exploration: agents that know the design system
 
-Proposal, 2026-12-30; nothing here is ruled or built. Sample output:
+Proposal, 2026-12-30. Purposes are ruled; nothing is built. Sample output:
 [agent-guide-sample.md](./agent-guide-sample.md).
 
 **Problem:** agents don't know how TFS works, or what one particular system contains and what
@@ -22,7 +22,7 @@ each name is for. Today they would read 624 lines of `tokens.css`, which has val
 - A theme (`extends`) has the same names, so it inherits every purpose.
 - Only a new name needs a new line. The build mentions one without a purpose; it never fails.
 
-**Who writes them, and when** (recommended, not ruled): a person, or an agent working with them,
+**Who writes them, and when** (ruled 2026-12-30): a person, or an agent working with them,
 while designing. The line sits beside the value, is reviewed and is committed. The build only
 arranges these lines into the guide; no AI runs in a build, so the same files always give the
 same output. If a name has no line, the guide says so and nothing is guessed. For example:
@@ -30,7 +30,7 @@ same output. If a name has no line, the guide says so and nothing is guessed. Fo
 ```ts
 defineColors({
 	tokens: { bg: oklch(…), ev: oklch(…) },
-	purposes: { ev: 'surfaces raised off the page: cards, menus' }, // field name not ruled
+	purposes: { ev: 'surfaces raised off the page: cards, menus' },
 });
 ```
 
@@ -55,8 +55,31 @@ Personal CSS style stays in the founder's own skill: taste across projects, not 
 
 No controlled test of a design-system guide turned up, so ours needs its own.
 
-## Test before building
+## Test, round 1 (2026-12-30)
 
-Fresh agents build the same page from the standard theme, with and without the sample guide. Count
-invented variables, hard-coded values, wrong-purpose choices and tokens used. Build it only if it
-clearly helps, and keep the test to check later wording.
+Six fresh agents (Opus 5.6) built the same page ([brief](./agent-test/BRIEF.md)), three with the
+sample guide. All had the design system's folder, source and comments included, and the same
+instruction to use its variables. The [scorer](./agent-test/score.mjs) was fixed beforehand.
+
+|                                     | With guide | Without   |
+| ----------------------------------- | ---------- | --------- |
+| Wrong-purpose choices, of 35 a page | 0 · 0 · 0  | 3 · 1 · 3 |
+| Invented variables or classes       | 0          | 0         |
+| Hard-coded values (an icon's `1em`) | 0          | 1 page    |
+| Tokens used, average                | 75k        | 75k       |
+
+- Every wrong choice was the same one: `--sp-*` for padding instead of `--gap-*`. It looks
+  identical today and drifts apart once a theme changes Gap.
+- The rest was right without a guide, because the standard theme's source has comments. The
+  worded purposes work; this says little about the guide file itself.
+- The guide saved nothing: all three agents given it still opened `tokens.css`. It has to say
+  that it is complete.
+- Not covered: an app that has only `generated/` (a published component library), smaller models,
+  long sessions.
+
+**Round 2, before building:** the same page with only `generated/`, and a guide that says it is
+complete.
+
+Every agent also built the same missing pieces: a focus ring of `calc(var(--bdw) * 2)`, and a page
+width of `calc(var(--sp-12) * 8)` (one used 9). Evidence for the parked `focus` and layout ideas in
+[groupings.md](./groupings.md).

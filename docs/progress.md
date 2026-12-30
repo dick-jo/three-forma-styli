@@ -24,7 +24,7 @@ The agreed runbook and where we are. Decisions live in [founder-board.md](./foun
 5. Publish 0.8.0; deprecate the four `@three-forma-styli/*` packages.
 
 **Capstone (high priority, before publishing):** agents that know a TFS system. Proposal and
-research in [explorations/agents.md](./explorations/agents.md).
+research in [explorations/agents.md](./explorations/agents.md). Purposes ruled; test round 1 done, round 2 next.
 
 **B. As the council pages start:**
 
