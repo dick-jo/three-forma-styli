@@ -201,7 +201,7 @@ export function emitGuide(resolved: ResolvedSystem, stacks: FontStacks = {}): st
 				choices.map(([name, values, about]) => [code(name), values.map(code).join(' '), about])
 			),
 			(anatomy?.rank ?? [])
-				.map((rank) => `- ${code(rank)}: ${input.purposes?.rank?.[rank] ?? UNSAID}\n`)
+				.map((rank) => `- ${code(`${A.rank}--${rank}`)}: ${input.purposes?.rank?.[rank] ?? UNSAID}\n`)
 				.join(''),
 			line(
 				clrways.length,
