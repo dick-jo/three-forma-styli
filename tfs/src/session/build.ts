@@ -1,5 +1,6 @@
 import { readdir, readFile, rename, rm, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, join, normalize, relative } from 'node:path';
+import { emitAnatomyCss, emitAnatomyJs, emitAnatomyTypes } from '../emit/anatomy.js';
 import { emitColorThemeJs, emitColorThemeTypes } from '../emit/color-theme.js';
 import { emitTokensCss } from '../emit/css.js';
 import { emitFigmaJson } from '../emit/figma.js';
@@ -40,6 +41,9 @@ const TEXT_FILES = [
 	'typography.module.css.d.ts',
 	'typography.js',
 	'typography.d.ts',
+	'anatomy.css',
+	'anatomy.js',
+	'anatomy.d.ts',
 	'color-theme.js',
 	'color-theme.d.ts',
 	'figma.json',
@@ -83,6 +87,14 @@ function textFiles(
 			'typography.d.ts': emitTypographyTypes(resolved),
 		} satisfies TextFiles);
 		styles.push('typography.css');
+	}
+	if (resolved.input.anatomy) {
+		Object.assign(files, {
+			'anatomy.css': emitAnatomyCss(resolved),
+			'anatomy.js': emitAnatomyJs(resolved),
+			'anatomy.d.ts': emitAnatomyTypes(resolved),
+		} satisfies TextFiles);
+		styles.push('anatomy.css');
 	}
 	const colorThemes = loaded.config.runtime?.colorThemes;
 	if (colorThemes) {

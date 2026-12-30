@@ -1,5 +1,5 @@
 import { LO_HI_X_POSITIONS, type POLARITIES } from '../const.js';
-import type { ModeCatalogue } from './axes.js';
+import type { ModeCatalogue, Register } from './axes.js';
 
 /** Structural OKLCH colour; no colour-library types required. */
 export type Oklch = {
@@ -76,6 +76,14 @@ type ColorDraft<Tokens extends Record<string, Oklch>> = {
 export type ColorIdentity<Colors> = Colors extends { readonly tokens: infer T }
 	? Extract<keyof T, string>
 	: never;
+
+/** The project's colours once registered; any names before that. */
+export type RegisteredColors = Register extends { readonly colors: infer C }
+	? C
+	: { tokens: Record<string, Oklch> };
+export type ColorGroupName = RegisteredColors extends { readonly groups: infer G }
+	? keyof G & string
+	: string;
 
 type Names<C> = C extends { readonly tokens: infer T } ? keyof T : never;
 type OnlyNames<List, C> = {

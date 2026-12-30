@@ -98,6 +98,9 @@ export function tokensFor(
 		for (const position of S_L_POSITIONS)
 			add(name(P.radius, position), spacingRef(values.radius[position]));
 	if (values.width) add(P.width, length(values.width.value, values.width.unit));
+	if (input.clamp)
+		for (const position of S_L_POSITIONS)
+			add(name(P.clamp, position), length(input.clamp[position], input.clamp.unit));
 	if (values.shadows) {
 		const { unit, ordinary, ranges } = values.shadows;
 		if (ordinary) tokens.push(...shadowTokens(P.shadow, ordinary, unit));

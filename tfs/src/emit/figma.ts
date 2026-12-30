@@ -168,6 +168,15 @@ function variableSpecs(resolved: ResolvedSystem): Spec[] {
 			scopes: ['STROKE_FLOAT'],
 			get: (v) => px(v.width!.value, v.width!.unit),
 		});
+	const { clamp } = input;
+	for (const position of clamp ? S_L_POSITIONS : []) {
+		specs.push({
+			name: `clamp/${position}`,
+			type: 'FLOAT',
+			scopes: ['WIDTH_HEIGHT'],
+			get: () => px(clamp![position], clamp!.unit),
+		});
+	}
 	if (input.fontSize) {
 		const fs = (v: ModalValues, value: (f: NonNullable<ModalValues['fontSize']>) => number) =>
 			px(value(v.fontSize!), v.fontSize!.unit);

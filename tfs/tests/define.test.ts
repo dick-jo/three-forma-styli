@@ -55,6 +55,7 @@ describe('the everything-project assembles', () => {
 			'spacing',
 			'gap',
 			'border',
+			'clamp',
 			'shadows',
 			'layers',
 			'time',
@@ -62,6 +63,7 @@ describe('the everything-project assembles', () => {
 			'fontSize',
 			'fonts',
 			'textRoles',
+			'anatomy',
 			'purposes',
 		]);
 		expect(Object.keys(config.system.shadows.ranges)).toEqual(['glow-pri', 'glow-duo']);

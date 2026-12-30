@@ -6,6 +6,7 @@
 	import { Live } from './lib/live.svelte';
 	import ModeBar from './lib/ModeBar.svelte';
 	import Problems from './lib/Problems.svelte';
+	import ClampSection from './sections/ClampSection.svelte';
 	import ColorSection from './sections/ColorSection.svelte';
 	import LayersSection from './sections/LayersSection.svelte';
 	import MotionSection from './sections/MotionSection.svelte';
@@ -96,6 +97,9 @@
 					{changes}
 					{viewing}
 				/>
+			{/if}
+			{#if data.clamp.length}
+				<ClampSection clamp={data.clamp} {preview} {readStamp} />
 			{/if}
 			{#if data.shadows.length}
 				<ShadowSection shadows={data.shadows} />

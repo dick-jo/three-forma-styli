@@ -1848,6 +1848,46 @@
 					"values": [
 						1
 					]
+				},
+				{
+					"name": "clamp/min",
+					"type": "FLOAT",
+					"scopes": [
+						"WIDTH_HEIGHT"
+					],
+					"values": [
+						640
+					]
+				},
+				{
+					"name": "clamp/s",
+					"type": "FLOAT",
+					"scopes": [
+						"WIDTH_HEIGHT"
+					],
+					"values": [
+						960
+					]
+				},
+				{
+					"name": "clamp/l",
+					"type": "FLOAT",
+					"scopes": [
+						"WIDTH_HEIGHT"
+					],
+					"values": [
+						1200
+					]
+				},
+				{
+					"name": "clamp/max",
+					"type": "FLOAT",
+					"scopes": [
+						"WIDTH_HEIGHT"
+					],
+					"values": [
+						1600
+					]
 				}
 			]
 		}

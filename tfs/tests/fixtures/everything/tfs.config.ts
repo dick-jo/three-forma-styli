@@ -1,8 +1,10 @@
 import { defineConfig } from 'three-forma-styli';
+import { anatomy } from './anatomy.js';
 import { axes } from './axes.js';
 import { alpha, colors } from './foundations/color.js';
 import { spacing, gap } from './foundations/spacing.js';
 import { border } from './foundations/border.js';
+import { clamp } from './foundations/clamp.js';
 import { shadows } from './foundations/shadow.js';
 import { layers } from './foundations/layers.js';
 import { time, easings } from './foundations/motion.js';
@@ -27,6 +29,7 @@ export default defineConfig({
 		spacing,
 		gap,
 		border,
+		clamp,
 		shadows,
 		layers,
 		time,
@@ -34,6 +37,7 @@ export default defineConfig({
 		fontSize,
 		fonts,
 		textRoles,
+		anatomy,
 		purposes,
 	},
 	runtime: {

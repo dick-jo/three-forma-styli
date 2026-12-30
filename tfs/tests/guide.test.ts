@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { emitGuide, resolveSystem } from 'three-forma-styli';
+import { emitAnatomyCss, emitGuide, resolveSystem } from 'three-forma-styli';
 import { familiesOf } from '../src/emit/families.js';
 import { tokensFor } from '../src/emit/tokens.js';
 import { missingPurposes } from '../src/resolve/purposes.js';
@@ -26,7 +26,9 @@ describe.each([
 	it('every variable the guide writes in full exists', () => {
 		const written = [...guide.matchAll(/`--([a-z0-9-]+)`/g)].map((match) => match[1]!);
 		expect(written.length).toBeGreaterThan(15);
-		expect(written.filter((name) => !tokens.includes(name))).toEqual([]);
+		const anatomy = emitAnatomyCss(project);
+		const exists = (name: string) => tokens.includes(name) || anatomy.includes(`--${name}`);
+		expect(written.filter((name) => !exists(name))).toEqual([]);
 	});
 });
 
@@ -60,5 +62,5 @@ it('a small system gets a small guide', () => {
 		resolveSystem({ axes: {}, spacing: { unit: 'rem', min: 0.25, step: 0.5, count: 4 } })
 	);
 	expect(guide).toContain('| `--sp-{p}` | `min` 0.25rem · `1`–`4` from 0.5rem, 0.5rem apart |');
-	expect(guide).not.toMatch(/## (Modes|Colour|Text|Depth|Motion)|undefined|3\. Never/);
+	expect(guide).not.toMatch(/## (Modes|Colour|Text|Depth|Motion|Components)|undefined|3\. Never/);
 });

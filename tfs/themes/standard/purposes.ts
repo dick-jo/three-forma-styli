@@ -7,7 +7,7 @@ export const purposes = definePurposes({
 		bg: 'page background; text on a solid fill',
 		ev: 'surfaces raised off the page: cards, menus',
 		ink: 'text and icons',
-		neu: 'neutral accent: quiet buttons, borders',
+		neu: 'neutral accent: quiet buttons and their borders; at `-a-min`, the structural lines that divide a layout: section borders, dividers, panel edges',
 		pri: 'the main action or highlight',
 		pos: 'success',
 		neg: 'errors and destructive actions',
@@ -35,5 +35,12 @@ export const purposes = definePurposes({
 		prose: 'sentences and paragraphs',
 		heading: 'titles',
 		label: 'buttons, tags, form labels',
+	},
+	rank: {
+		pri: 'loudest: the one main thing in view',
+		duo: 'supporting: sits beside pri',
+		tri: 'quiet: routine controls',
+		tet: 'very quiet: dense rows and toolbars',
+		pen: 'barely there until hovered or focused',
 	},
 });

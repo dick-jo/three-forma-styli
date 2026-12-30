@@ -55,7 +55,7 @@ identities are always allowed. No preset or alias registry.
 | Positions                           | Used by                    | Completeness                                         |
 | ----------------------------------- | -------------------------- | ---------------------------------------------------- |
 | `min / 1 / 2 / … / n`               | Spacing, Font size         | generated from inputs                                |
-| `min / s / l / max`                 | Gap, Radius                | all four                                             |
+| `min / s / l / max`                 | Gap, Radius, Clamp         | all four                                             |
 | `min / lo / hi / max`               | Time, Shadow; role weights | all four; weights: endpoints, middles optional       |
 | `min / lo-x / lo / hi / hi-x / max` | Alpha, Layers              | all six; Alpha adds a fixed `non: 0`                 |
 | `min / s / base / l / max`          | Role sizes, Spacing ranges | `base` required; symmetric: `min` ⇔ `max`, `s` ⇔ `l` |
@@ -77,12 +77,15 @@ bare name (no `--gap`, `--sp`, `--z`). Only sized positions have a `base`.
     color.ts           alpha + colours
     spacing.ts         spacing + ranges + gap
     border.ts          radius + width
+    clamp.ts           content widths
     shadow.ts
     layers.ts          stacking order (z-index)
     motion.ts          time + easing
     typography.ts      font size + fonts
   roles/               several properties per position
     text.ts            text roles
+  anatomy.ts           the choices every component shares
+  purposes.ts          what each chosen name is for
   fonts/               font files; paths start from the config's folder
   ```
 
@@ -147,6 +150,23 @@ defineConfig({
   it to that.
 - A purpose for a name that doesn't exist fails. A name without one is mentioned, never guessed.
 - TFS does not edit an app's `AGENTS.md`; `tfs init` prints the one line to add.
+
+## Anatomy
+
+```ts
+defineAnatomy({ rank: ['pri', 'duo', 'tri', 'tet', 'pen'], clrway: 'colorways', fit: true });
+```
+
+- The choices every component shares, as classes on its root. TFS owns the choices and their classes;
+  what a rank or size looks like stays in the component.
+- **rank:** how loud, strongest first. The author names them.
+- **clrway:** which hue, from one colour group. `.clrway--{x}` sets `--clrway` and `--clrway-a-*`, and
+  ranks use only those, so ranks and hues add up instead of multiplying.
+- **size:** always `min s base l max`, so there is nothing to author.
+- **fit:** who sizes it on each axis, its content (`intrinsic`) or its parent (`extrinsic`). A
+  component with its own fixed size sets `--fit-width` / `--fit-height`.
+- Every rule is `:where()`, so any component rule wins. Fit is proven in 8 parent layouts, both axes.
+- A theme offers the same ranks, hues and fit as its base.
 
 ## Domains
 
@@ -238,6 +258,16 @@ defineBorder({ radius: { min: 'min', s: 1, l: 2, max: 3 }, width: { unit: 'px', 
 
 Radius references Spacing like Gap (`--bdr-*`). Width is one non-negative scalar
 (`--bdw`), zero allowed.
+
+### Clamp (`clamp.ts`)
+
+```ts
+defineClamp({ unit: 'px', min: 640, s: 960, l: 1200, max: 1600 }); // → --clamp-min … --clamp-max
+```
+
+- The widest a block of content may get: `width: min(100%, var(--clamp-l))`. The name says what it
+  does, not where (no `page` or `content`): the same width serves a page, a section or a dialog.
+- Own lengths, not Spacing positions. Positive, strictly increasing. Modes cannot change them.
 
 ### Shadow (`shadow.ts`)
 

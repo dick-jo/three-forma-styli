@@ -96,6 +96,14 @@ export function familiesOf(resolved: ResolvedSystem, tokens: readonly Token[]): 
 		add('space', 'radius', P.radius, S_L_POSITIONS, 'corner radius');
 		add('space', 'width', P.width, [''], 'every border');
 	}
+	if (input.clamp)
+		add(
+			'space',
+			'clamp',
+			P.clamp,
+			S_L_POSITIONS,
+			'the widest a block may get: `width: min(100%, var(--clamp-l))`; `min` suits reading text; not CSS `clamp()`'
+		);
 	if (input.shadows) {
 		type Set = { readonly directions?: readonly (keyof typeof DIRECTION_PURPOSES)[] };
 		const { directions, ranges = {} } = input.shadows as Set & {

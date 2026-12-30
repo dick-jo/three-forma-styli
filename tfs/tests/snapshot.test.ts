@@ -1,5 +1,8 @@
 import { expect, it } from 'vitest';
 import {
+	emitAnatomyCss,
+	emitAnatomyJs,
+	emitAnatomyTypes,
 	emitColorThemeJs,
 	emitColorThemeTypes,
 	emitFigmaJson,
@@ -31,6 +34,9 @@ const outputs = {
 	'typography.module.css.d.ts': emitTypographyModuleTypes(resolved),
 	'typography.js': emitTypographyJs(resolved),
 	'typography.d.ts': emitTypographyTypes(resolved),
+	'anatomy.css': emitAnatomyCss(resolved),
+	'anatomy.js': emitAnatomyJs(resolved),
+	'anatomy.d.ts': emitAnatomyTypes(resolved),
 	'figma.json': emitFigmaJson(resolved, fonts.stacks),
 	'color-theme.js': emitColorThemeJs(resolved, config.runtime.colorThemes),
 	'color-theme.d.ts': emitColorThemeTypes(resolved, config.runtime.colorThemes),

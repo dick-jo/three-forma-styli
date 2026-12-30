@@ -112,6 +112,11 @@
 	--bdr-max: var(--sp-3);
 	/* every border */
 	--bdw: 1px;
+	/* the widest a block may get: `width: min(100%, var(--clamp-l))`; `min` suits reading text; not CSS `clamp()` */
+	--clamp-min: 640px;
+	--clamp-s: 960px;
+	--clamp-l: 1200px;
+	--clamp-max: 1600px;
 	/* elevation: cards, menus, most things */
 	--shd-down-min: 0px 1px 2px var(--clr-shd-a-min);
 	--shd-down-lo: 1px 1px 2px var(--clr-shd-a-lo), 0px 6px 18px -4px var(--clr-shd-a-min);

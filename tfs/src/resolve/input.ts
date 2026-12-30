@@ -3,6 +3,7 @@
  * Authoring types (define/) are stricter; these accept anything so every problem
  * can be reported with its path instead of crashing.
  */
+import type { S_L_POSITIONS } from '../const.js';
 import type { Oklch } from '../define/color.js';
 
 export type Modes<Fields> = Readonly<Record<string, Readonly<Record<string, Fields>>>>;
@@ -108,6 +109,9 @@ export type SystemInput = {
 			readonly modes?: Modes<{ readonly value?: number }>;
 		};
 	};
+	readonly clamp?: { readonly unit: string } & Readonly<
+		Record<(typeof S_L_POSITIONS)[number], number>
+	>;
 	readonly shadows?: Readonly<Record<string, unknown>> & {
 		readonly unit: string;
 		readonly directions?: readonly string[];
@@ -138,5 +142,10 @@ export type SystemInput = {
 	};
 	readonly fonts?: Readonly<Record<string, FontInput>>;
 	readonly textRoles?: Readonly<Record<string, RoleInput>>;
+	readonly anatomy?: {
+		readonly rank?: readonly string[];
+		readonly clrway?: string;
+		readonly fit?: boolean;
+	};
 	readonly purposes?: Readonly<Record<string, Readonly<Record<string, string>>>>;
 };

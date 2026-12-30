@@ -1,6 +1,7 @@
 # Exploration: component conventions in TFS
 
-Proposal, 2026-12-30; nothing here is ruled or built. The founder wants the personal CSS skill to become
+Proposal, 2026-12-30. Anatomy and clamp are ruled and built (see the [Board](../founder-board.md));
+the lint setup and the judgement file are next. The founder wants the personal CSS skill to become
 first class in TFS: authorable, systematic, and delivered to agents.
 
 ## What exists
@@ -51,14 +52,19 @@ What a rank looks like stays in the component. TFS owns the words, not the butto
 - **`.host`** stays on every component root.
 - **Buttons size themselves** by default (`fit` intrinsic on both axes).
 
-## Open: page widths
+## Page widths: `clamp`
 
-The founder hand-writes these, undecided on name and shape. Scatter had `--clamp-content-width-*`: 640,
-960, 1200 and 1600px. That is already TFS's four-step pattern, the one Gap and Radius use:
+Built as `defineClamp` with Scatter's four widths: 640, 960, 1200 and 1600px. The founder wondered about
+"page clamp" or "content clamp". Plain `clamp` won: like `gap`, it says what it does, not where, so it is
+still right inside a dialog. Its purpose line says it is not CSS's own `clamp()`.
 
-```ts
-defineClamp({ unit: 'px', min: 640, s: 960, l: 1200, max: 1600 }); // → --clamp-min … --clamp-max
-```
+## `neu` draws the structure
 
-`width: min(100%, var(--clamp-l))`. `min` is also a comfortable reading width, so prose needs no token of
-its own. The risk is CSS's own `clamp()`, which means something else; the purpose line has to say so.
+Scatter's 154 one-sided borders in `neu` split 119 at `-a-min`, 17 at `-a-lo`, 13 at `-a-lo-x`: the
+faintest neutral is what divides a layout. The standard theme's `neu` purpose now says so.
+
+## Fit in three browsers
+
+The painting app's `fit.css` was proven in Chromium only. In Firefox an extrinsic height did nothing:
+`-moz-available` is accepted as a height, has no effect, and overrode the working
+`-webkit-fill-available` before it. TFS's version is fixed and holds in Chromium, Firefox and WebKit.

@@ -26,4 +26,5 @@ export const purposes = definePurposes({
 		heading: 'titles',
 		label: 'buttons, tags, form labels',
 	},
+	rank: { pri: 'the one main thing in view', duo: 'sits beside pri', tri: 'routine controls' },
 });

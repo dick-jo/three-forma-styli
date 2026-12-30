@@ -1,7 +1,9 @@
 // Each @ts-expect-error proves TypeScript rejects the mistake while typing.
 // An unused directive fails typecheck, so every case must keep failing.
 import {
+	defineAnatomy,
 	defineAxes,
+	defineClamp,
 	defineColors,
 	defineFontSize,
 	defineGap,
@@ -47,6 +49,15 @@ definePurposes({ colors: { prii: 'the main action' } });
 definePurposes({ colorGroups: { tints: 'tints' } });
 // @ts-expect-error `colour` is not a section.
 definePurposes({ colour: {} });
+
+// ---- Anatomy and clamp ----
+
+// @ts-expect-error `hues` is not a colour group.
+defineAnatomy({ clrway: 'hues' });
+// @ts-expect-error at least one rank.
+defineAnatomy({ rank: [] });
+// @ts-expect-error no `max`.
+defineClamp({ unit: 'px', min: 640, s: 960, l: 1200 });
 
 // ---- Spacing ranges: symmetric around base ----
 

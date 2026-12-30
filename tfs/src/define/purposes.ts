@@ -1,9 +1,4 @@
-import type { Register } from './axes.js';
-import type { ColorIdentity, Oklch } from './color.js';
-
-/** The project's colours once registered; any names before that. */
-type Colors = Register extends { readonly colors: infer C } ? C : { tokens: Record<string, Oklch> };
-type ColorGroups = Colors extends { readonly groups: infer G } ? keyof G & string : string;
+import type { ColorGroupName, ColorIdentity, RegisteredColors } from './color.js';
 
 type Purposes<Name extends string = string> = { readonly [N in Name]?: string };
 
@@ -12,8 +7,8 @@ type Purposes<Name extends string = string> = { readonly [N in Name]?: string };
  * layers, …). Agents and people read these in generated/guide.md and tokens.css.
  */
 type PurposesDraft = {
-	readonly colors?: Purposes<ColorIdentity<Colors>>;
-	readonly colorGroups?: Purposes<ColorGroups>;
+	readonly colors?: Purposes<ColorIdentity<RegisteredColors>>;
+	readonly colorGroups?: Purposes<ColorGroupName>;
 	/** Alpha scales. */
 	readonly alpha?: Purposes;
 	/** Spacing ranges. */
@@ -24,6 +19,8 @@ type PurposesDraft = {
 	readonly time?: Purposes;
 	readonly easings?: Purposes;
 	readonly textRoles?: Purposes;
+	/** Ranks from anatomy. */
+	readonly rank?: Purposes;
 };
 
 export function definePurposes(purposes: PurposesDraft): PurposesDraft {

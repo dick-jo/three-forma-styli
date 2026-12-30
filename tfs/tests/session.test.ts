@@ -214,6 +214,7 @@ describe('the standard theme', () => {
 		temporary.push(target);
 		await writeFile(join(target, 'package.json'), '{}');
 		expect(await initProject(target)).toEqual([
+			'anatomy.ts',
 			'axes.ts',
 			'fonts',
 			'foundations',
@@ -222,7 +223,7 @@ describe('the standard theme', () => {
 			'tfs.config.ts',
 			'tsconfig.json',
 		]);
-		await expect(initProject(target)).rejects.toThrow('already has files (axes.ts');
+		await expect(initProject(target)).rejects.toThrow('already has files (anatomy.ts');
 	});
 
 	it('explains when there is no design system to find', async () => {

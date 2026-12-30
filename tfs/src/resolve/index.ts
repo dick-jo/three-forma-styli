@@ -1,3 +1,5 @@
+import { checkAnatomy } from './anatomy.js';
+import { checkClamp } from './clamp.js';
 import {
 	checkAlpha,
 	checkColors,
@@ -60,6 +62,7 @@ const DOMAINS = [
 	'spacing',
 	'gap',
 	'border',
+	'clamp',
 	'shadows',
 	'layers',
 	'time',
@@ -67,6 +70,7 @@ const DOMAINS = [
 	'fontSize',
 	'fonts',
 	'textRoles',
+	'anatomy',
 	'purposes',
 ] as const satisfies readonly (keyof SystemInput)[];
 
@@ -83,7 +87,7 @@ export type ModalValues = {
 };
 
 export type ResolvedSystem = {
-	/** The authored input; values that no mode changes (alpha, layers, time, easings, fonts, role options) are read from here. */
+	/** The authored input; values that no mode changes (alpha, clamp, layers, time, easings, fonts, role options) are read from here. */
 	readonly input: SystemInput;
 	readonly groups: Readonly<Record<string, readonly string[]>>;
 	readonly ordinary: ModalValues;
@@ -170,6 +174,7 @@ function checkDependencies(issues: Issues, system: SystemInput): void {
 	needs(system.shadows, system.colors, 'shadows', 'colors');
 	needs(system.gap, system.spacing, 'gap', 'spacing');
 	needs(system.border, system.spacing, 'border', 'spacing');
+	needs(system.anatomy?.clrway, system.colors, 'anatomy.clrway', 'colors');
 	needs(system.textRoles, system.fontSize, 'textRoles', 'fontSize');
 	needs(system.textRoles, system.fonts, 'textRoles', 'fonts');
 }
@@ -202,10 +207,12 @@ export function resolveSystem(system: SystemInput): ResolvedSystem {
 
 	// Domains that modes never change are checked regardless.
 	if (system.alpha) checkAlpha(issues, system.alpha);
+	if (system.clamp) checkClamp(issues, system.clamp);
 	if (system.layers) checkLayers(issues, system.layers);
 	if (system.time) checkTime(issues, system.time);
 	if (system.easings) checkEasings(issues, system.easings);
 	if (system.fonts) checkFonts(issues, system.fonts);
+	if (system.anatomy) checkAnatomy(issues, system.anatomy, groups);
 	if (system.purposes) checkPurposes(issues, system, groups);
 
 	if (structureSound) {

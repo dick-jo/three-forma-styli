@@ -138,7 +138,7 @@ describe('problems are reported with their path', () => {
 		[
 			'unknown domains',
 			(s: any) => (s.layer = {}),
-			'layer: is not one of axes, alpha, colors, spacing, gap, border, shadows, layers, time, easings, fontSize, fonts, textRoles, purposes',
+			'layer: is not one of axes, alpha, colors, spacing, gap, border, clamp, shadows, layers, time, easings, fontSize, fonts, textRoles, anatomy, purposes',
 		],
 		[
 			'misspelled fields',
@@ -163,7 +163,7 @@ describe('problems are reported with their path', () => {
 		[
 			'a misspelled purposes section',
 			(s: any) => (s.purposes.roles = {}),
-			'purposes.roles: is not one of colors, colorGroups, alpha, spacing, shadows, time, easings, textRoles',
+			'purposes.roles: is not one of colors, colorGroups, alpha, spacing, shadows, time, easings, textRoles, rank',
 		],
 		[
 			'a media query for a mode the axis lacks',
@@ -317,6 +317,52 @@ describe('problems are reported with their path', () => {
 			'layers have no names of their own',
 			(s: any) => (s.layers.sticky = 3),
 			'layers.sticky: is not one of min, lo-x, lo, hi, hi-x, max',
+		],
+		[
+			'clamp increases',
+			(s: any) => (s.clamp.l = 900),
+			'clamp: l (900) must be greater than s (960)',
+		],
+		[
+			'clamp needs every position',
+			(s: any) => delete s.clamp.max,
+			'clamp.max: must be a finite number (got undefined)',
+		],
+		['clamp widths are real', (s: any) => (s.clamp.min = 0), 'clamp.min: must be more than 0'],
+		[
+			'clamp units exist',
+			(s: any) => (s.clamp.unit = 'pixels'),
+			'clamp.unit: "pixels" is not a supported CSS length unit',
+		],
+		[
+			'clamp has no modes',
+			(s: any) => (s.clamp.modes = {}),
+			'clamp.modes: is not one of unit, min, s, l, max',
+		],
+		[
+			'clrway names a colour group',
+			(s: any) => (s.anatomy.clrway = 'hues'),
+			'anatomy.clrway: "hues" is not a colour group',
+		],
+		[
+			'ranks are listed once',
+			(s: any) => (s.anatomy.rank = ['pri', 'pri']),
+			'anatomy.rank: lists a rank twice',
+		],
+		[
+			'ranks are CSS-safe',
+			(s: any) => s.anatomy.rank.push('Loud'),
+			'anatomy.rank: "Loud" must be lowercase letters, digits and single hyphens, starting with a letter',
+		],
+		[
+			'anatomy is a fixed set of choices',
+			(s: any) => (s.anatomy.emphasis = ['hi']),
+			'anatomy.emphasis: is not one of rank, clrway, fit',
+		],
+		[
+			'purposes for ranks exist',
+			(s: any) => (s.purposes.rank.pen = 'faint'),
+			'purposes.rank.pen: there is no "pen"',
 		],
 		[
 			'time increases',

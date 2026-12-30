@@ -27,8 +27,9 @@ The agreed runbook and where we are. Decisions live in [founder-board.md](./foun
 research in [explorations/agents.md](./explorations/agents.md).
 
 - ~~`purposes.ts`, `generated/guide.md`, comments in `tokens.css`; tested on 14 fresh agents.~~ Done.
-- Component conventions: anatomy (`rank`, `clrway`, `size`, `fit`), a lint setup, one judgement file.
-  Rulings in [explorations/conventions.md](./explorations/conventions.md). Next.
+- ~~Anatomy (`rank`, `clrway`, `size`, `fit`) and content widths (`clamp`).~~ Done.
+- A lint setup and one judgement file, then a test on fresh agents. Rulings in
+  [explorations/conventions.md](./explorations/conventions.md). Next.
 - Docs in the npm package for agents that change a TFS system.
 
 **B. As the council pages start:**
@@ -38,13 +39,12 @@ research in [explorations/agents.md](./explorations/agents.md).
    tokens are parked: they are usually the site's own.
 8. First law: listed text roles fit each control height in every mode.
 
-**C. Driven by real designs:** surfaces, states, rows, marks, layout, knobs. Two have evidence now
+**C. Driven by real designs:** surfaces, states, rows, marks, layout, knobs. Two had evidence
 (every test agent built them by hand):
 
 - One universal focus ring. Agents and the founder's own past work agree on a ring `2 × --bdw`
   wide with a gap; colour and gap to choose by eye.
-- Page and reading widths. `calc(var(--sp-12) * 8)` is a workaround; one or two named widths, not a
-  longer spacing scale.
+- ~~Page and reading widths.~~ Done: `clamp`.
 
 **D. Backlog:** see below.
 

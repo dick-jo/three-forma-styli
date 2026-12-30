@@ -43,6 +43,13 @@
   values and what it is for. `definePurposes({ colors: { ev: '…' } })` words the names you chose;
   the standard theme's are written. The same lines are comments in `tokens.css`. Existing projects
   opt in with a `purposes` entry; without one, the build lists the names agents have to guess.
+- **Anatomy:** `defineAnatomy({ rank: ['pri', 'duo'], clrway: 'colorways', fit: true })` names the
+  choices every component shares. `anatomy.css` holds the hue classes (`.clrway--neg` sets `--clrway`
+  and its faded steps) and the fit classes; `anatomy.js` has the types and `fitClasses()`. The guide
+  gains a Components section. Existing projects opt in with an `anatomy` entry.
+- **Clamp:** `defineClamp({ unit: 'px', min: 640, s: 960, l: 1200, max: 1600 })` → `--clamp-min` …
+  `--clamp-max`, the widest a block of content may get. Exports to Figma. Existing projects opt in
+  with a `clamp` entry.
 - **Modes by media query:** `activation: { attribute, media: { light: '(prefers-color-scheme: light)' } }`
   switches a mode without JavaScript while `<html>` names no mode of that axis. A named mode
   still wins. `tokens.js` exports the queries. Without `media`, generated files are unchanged.

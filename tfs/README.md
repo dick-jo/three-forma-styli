@@ -95,6 +95,61 @@ export const purposes = definePurposes({
 - A name without one still builds: the build mentions it, and the guide says it is unknown.
 - Themes inherit them. The same lines appear as comments in `tokens.css`.
 
+## Components
+
+`anatomy.ts` names the choices every component shares:
+
+```ts
+export const anatomy = defineAnatomy({
+	rank: ['pri', 'duo', 'tri', 'tet', 'pen'], // how loud, strongest first
+	clrway: 'colorways', // which hue: a colour group from color.ts
+	fit: true, // who sizes it, per axis: itself (intrinsic) or its parent (extrinsic)
+});
+```
+
+| Class                          | Styled by                                                               |
+| ------------------------------ | ----------------------------------------------------------------------- |
+| `rank--duo`, `size--s`         | each component; sizes are always `min s base l max`                     |
+| `clrway--neg`                  | TFS: sets `--clrway` and its faded steps, `--clrway-a-min` and so on    |
+| `fit-x--extrinsic`, `fit-y--…` | TFS: fills the parent on that axis, or keeps its own size (`intrinsic`) |
+
+Ranks use `--clrway`, never a named colour, so any rank works in any hue:
+
+```svelte
+<script lang="ts">
+	import { fitClasses, type Clrway, type FitProps, type Rank } from '$design/anatomy.js';
+
+	type Props = FitProps & { rank?: Extract<Rank, 'pri' | 'duo'>; clrway?: Clrway };
+	let { rank = 'pri', clrway = 'neu', fit, fitX, fitY }: Props = $props();
+</script>
+
+<button
+	class={[
+		'button',
+		`rank--${rank}`,
+		`clrway--${clrway}`,
+		fitClasses({ fit, fitX, fitY }, { x: 'intrinsic', y: 'intrinsic' }),
+	]}>…</button
+>
+
+<style>
+	.button {
+		--fit-height: var(--sp-ctl-h); /* its own height, when intrinsic */
+		color: var(--clr-bg);
+		background-color: var(--clrway);
+
+		&.rank--duo {
+			color: var(--clrway);
+			background-color: var(--clrway-a-min);
+		}
+	}
+</style>
+```
+
+- Always give a component one clrway class: `--clrway` is inherited, so its icon and text follow it.
+- A mode set on an element inside a component does not change that component's `--clrway`.
+- These rules have no specificity, so anything a component writes itself wins.
+
 ## Follow the visitor's settings
 
 A mode can also switch by media query, with no JavaScript:
@@ -128,9 +183,10 @@ size: {
 
 ## What an app gets
 
-`generated/styles.css` (all CSS: tokens, fonts, typography classes),
+`generated/styles.css` (all CSS: tokens, fonts, typography and component classes),
 `generated/tokens.d.ts` (exact names and group types, `cssVar()`),
-`generated/typography.d.ts` (`typographyClassName()`), `generated/fonts.js`
+`generated/typography.d.ts` (`typographyClassName()`), `generated/anatomy.js` (component
+choices and `fitClasses()`), `generated/fonts.js`
 (`fontFiles`: each font file's URL, for `<link rel="preload">`), and optional
 `generated/color-theme.js` with `three-forma-styli/runtime` for customer themes.
 

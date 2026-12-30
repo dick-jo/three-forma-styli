@@ -31,7 +31,13 @@ describe('a theme (extends)', () => {
 			buildProject({ ...withoutFontFiles(alice), outDir }),
 		]);
 		const read = (directory: string, file: string) => readFile(join(directory, file), 'utf8');
-		for (const file of ['tokens.d.ts', 'typography.d.ts', 'typography.css', 'color-theme.d.ts'])
+		for (const file of [
+			'tokens.d.ts',
+			'typography.d.ts',
+			'typography.css',
+			'anatomy.css',
+			'color-theme.d.ts',
+		])
 			expect(await read(outDir, file)).toBe(await read(baseDir, file));
 		const css = await read(outDir, 'tokens.css');
 		expect(css).toContain('--clr-pri: oklch(0.78 0.15 150);');
@@ -88,6 +94,7 @@ it('any value may differ', () => {
 			s.spacing.ranges.icon = { s: 1, base: 3, l: 4 };
 			s.colors.polarity = 'positive';
 			s.layers.hi = 3;
+			s.clamp = { unit: 'rem', min: 30, s: 50, l: 70, max: 90 };
 			delete s.purposes;
 			s.axes.size.activation.media.s = '(width < 30rem)';
 			s.fonts.sans = { name: 'Georgia', fallbacks: ['serif'] };
@@ -132,6 +139,14 @@ it.each<[string, (s: any) => void, string[]]>([
 		(s) => delete s.textRoles.prose.weights.hi,
 		[`textRoles.prose.weights.hi: ${MISSING}`],
 	],
+	['a rank', (s) => s.anatomy.rank.pop(), [`anatomy.rank.tri: ${MISSING}`]],
+	[
+		'the hues on offer',
+		(s) => s.colors.groups.accents.identities.pop(),
+		[`colors.groups.accents.duo: ${MISSING}`],
+	],
+	['fit', (s) => delete s.anatomy.fit, [`anatomy.fit: ${MISSING}`]],
+	['clamp', (s) => delete s.clamp, [`clamp: ${MISSING}`]],
 	[
 		'styles on offer',
 		(s) => delete s.textRoles.prose.styles,

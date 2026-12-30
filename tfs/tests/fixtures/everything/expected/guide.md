@@ -28,7 +28,7 @@ This lists every name. You do not need to open `tokens.css` or `typography.css`.
 | `--clr-duo` | not said; ask before using |
 | `--clr-shd` | shadows only |
 
-Faded: `--clr-{name}-a-{step}`, faint to strong: `non` `min` `lo-x` `lo` `hi` `hi-x` `max`. Tints and dividers use `min` to `lo`; secondary text uses the text colour at `hi`.
+Faded: `--clr-{name}-a-{step}`, faint to strong: `non` `min` `lo-x` `lo` `hi` `hi-x` `max`. Tints use `min` to `lo`; secondary text uses the text colour at `hi`.
 
 - accents (the hues a component can be tinted with): `pri` `duo`
 
@@ -46,6 +46,7 @@ Faded: `--clr-{name}-a-{step}`, faint to strong: `non` `min` `lo-x` `lo` `hi` `h
 | `--sp-icon` `--sp-icon-{p}` | `s` 16px · (none) 24px · `l` 32px | icon size |
 | `--bdr-{p}` | `min` 4px · `s` 8px · `l` 16px · `max` 24px | corner radius |
 | `--bdw` | 1px | every border |
+| `--clamp-{p}` | `min` 640px · `s` 960px · `l` 1200px · `max` 1600px | the widest a block may get: `width: min(100%, var(--clamp-l))`; `min` suits reading text; not CSS `clamp()` |
 
 ## Text
 
@@ -87,3 +88,22 @@ Text takes one class, never separate font properties. A weight or style class go
 | `--ease-neu` | cubic-bezier(0.2, 0, 0.38, 0.9) | calm; most things |
 | `--ease-pri` | cubic-bezier(0.34, 1.56, 0.64, 1) | overshoots a little |
 | `--ease-duo` | linear | constant speed |
+
+## Components
+
+Every component offers the same choices, as classes on its root. State is not a class: use `:disabled`, then `aria-*`, then `data-*`. Types and `fitClasses()` are in `anatomy.js`.
+
+| Class | `{x}` | For |
+| - | - | - |
+| `rank--{x}` | `pri` `duo` `tri` | how loud, strongest first; each component styles its own |
+| `clrway--{x}` | `pri` `duo` | which hue, whatever the rank; already styled, see below |
+| `size--{x}` | `min` `s` `base` `l` `max` | each component styles its own; `base` is the default |
+| `fit-x--{x}` `fit-y--{x}` | `intrinsic` `extrinsic` | who sizes it on that axis: its content, or its parent; already styled |
+
+- `pri`: the one main thing in view
+- `duo`: sits beside pri
+- `tri`: routine controls
+
+A clrway class sets `--clrway` and its faded steps `--clrway-a-{step}`. Inside a component, colour every rank with those, never a named hue. Always give the root one clrway class, or it takes its parent's.
+
+For a fixed size of its own, such as a control height, a component sets `--fit-width` or `--fit-height`, not `width` or `height`.

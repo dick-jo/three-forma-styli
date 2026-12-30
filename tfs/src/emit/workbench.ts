@@ -44,6 +44,7 @@ export type WorkbenchData = {
 	readonly gap: readonly string[];
 	readonly radius: readonly string[];
 	readonly width: string | null;
+	readonly clamp: readonly string[];
 	readonly shadows: readonly { readonly name: string; readonly tokens: readonly string[] }[];
 	readonly layers: readonly string[];
 	readonly time: readonly { readonly name: string; readonly tokens: readonly string[] }[];
@@ -78,6 +79,7 @@ export function workbenchData(
 		gap: [],
 		radius: [],
 		width: null,
+		clamp: [],
 		shadows: [],
 		layers: [],
 		time: [],
@@ -152,6 +154,7 @@ export function workbenchData(
 		gap: input.gap ? S_L_POSITIONS.map((position) => name(P.gap, position)) : [],
 		radius: input.border ? S_L_POSITIONS.map((position) => name(P.radius, position)) : [],
 		width: input.border ? P.width : null,
+		clamp: input.clamp ? S_L_POSITIONS.map((position) => name(P.clamp, position)) : [],
 		shadows: resolved.ordinary.shadows
 			? [
 					...(resolved.ordinary.shadows.ordinary

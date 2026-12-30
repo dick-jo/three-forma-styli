@@ -1,4 +1,11 @@
 // How an app uses the generated ./typography and ./tokens modules; typecheck proves the types.
+import {
+	fitClasses,
+	type Clrway,
+	type FitProps,
+	type Rank,
+	type Size,
+} from './expected/anatomy.js';
 import { axes, cssVar, type ColorGroup, type Mode } from './expected/tokens.js';
 import { typographyClassName, type TypographySelection } from './expected/typography.js';
 
@@ -19,6 +26,22 @@ cssVar('clr-pri-a-lo');
 cssVar('text-label-s');
 // @ts-expect-error no such token.
 cssVar('clr-pri-a-half');
+
+// ---- ./anatomy ----
+
+export type ButtonProps = FitProps & {
+	rank?: Extract<Rank, 'pri' | 'duo'>;
+	clrway?: Clrway;
+	size?: Size;
+};
+export const button: ButtonProps = { rank: 'duo', clrway: 'pri', size: 'base', fitX: 'extrinsic' };
+// @ts-expect-error tet is not one of this system's ranks.
+export const rank: Rank = 'tet';
+// @ts-expect-error neu is not in the group that clrway takes.
+export const clrway: Clrway = 'neu';
+fitClasses(button, { x: 'intrinsic', y: 'intrinsic' });
+// @ts-expect-error a component states its default on both axes.
+fitClasses(button, { x: 'intrinsic' });
 
 // ---- ./typography ----
 

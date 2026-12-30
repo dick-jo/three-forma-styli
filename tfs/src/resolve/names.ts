@@ -50,16 +50,22 @@ function namesOf({ input, groups }: ResolvedSystem): Map<string, string | number
 		add(`textRoles.${role}.weights`, typeof weights === 'number' ? [] : Object.keys(weights));
 		add(`textRoles.${role}.styles`, styles ?? ['normal']);
 	}
+	const { rank, clrway, fit } = input.anatomy ?? {};
+	if (rank) names.set('anatomy.rank', true);
+	add('anatomy.rank', rank ?? []);
+	if (clrway) names.set('anatomy.clrway', clrway);
+	if (fit) names.set('anatomy.fit', true);
 	return names;
 }
 
 /**
- * A theme (`extends`), checked. Names come first: purposes are inherited, so a forgotten
- * colour would otherwise be reported as a purpose without a colour.
+ * A theme (`extends`), checked. Names come first: purposes and anatomy are inherited and refer to
+ * colours and groups, so a forgotten one would otherwise be reported as their problem.
  */
 export function resolveTheme(base: ResolvedSystem, system: SystemInput): ResolvedSystem {
-	const { purposes: _purposes, ...values } = system;
-	checkSameNames(base, resolveSystem(values));
+	const { purposes: _purposes, anatomy, ...values } = system;
+	const named = resolveSystem(values);
+	checkSameNames(base, { ...named, input: { ...values, ...(anatomy ? { anatomy } : {}) } });
 	return resolveSystem(system);
 }
 

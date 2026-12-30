@@ -16,6 +16,7 @@ function authoredNames(
 		time: Object.keys(input.time?.scales ?? {}),
 		easings: Object.keys(input.easings ?? {}),
 		textRoles: Object.keys(input.textRoles ?? {}),
+		rank: [...(input.anatomy?.rank ?? [])],
 	};
 }
 

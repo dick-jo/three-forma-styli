@@ -1,6 +1,8 @@
 import { defineConfig } from 'three-forma-styli';
+import { anatomy } from './anatomy.js';
 import { axes } from './axes.js';
 import { border } from './foundations/border.js';
+import { clamp } from './foundations/clamp.js';
 import { alpha, colors } from './foundations/color.js';
 import { layers } from './foundations/layers.js';
 import { easings, time } from './foundations/motion.js';
@@ -27,6 +29,7 @@ export default defineConfig({
 		spacing,
 		gap,
 		border,
+		clamp,
 		shadows,
 		layers,
 		time,
@@ -34,6 +37,7 @@ export default defineConfig({
 		fontSize,
 		fonts,
 		textRoles,
+		anatomy,
 		purposes,
 	},
 	// figma: {} also writes generated/figma.json for the TFS Figma plugin (all modes).

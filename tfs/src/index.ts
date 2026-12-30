@@ -10,6 +10,7 @@ export {
 } from './define/color.js';
 export { defineGap, defineSpacing } from './define/spacing.js';
 export { defineBorder } from './define/border.js';
+export { defineClamp } from './define/clamp.js';
 export { defineShadows, shadowsForColors } from './define/shadow.js';
 export { defineLayers } from './define/layers.js';
 export {
@@ -21,6 +22,7 @@ export {
 } from './define/motion.js';
 export { defineFonts, defineFontSize } from './define/typography.js';
 export { defineTextRoles } from './define/text-roles.js';
+export { defineAnatomy } from './define/anatomy.js';
 export { definePurposes } from './define/purposes.js';
 export {
 	resolveSystem,
@@ -30,6 +32,7 @@ export {
 	type SystemInput,
 } from './resolve/index.js';
 export { emitTokensCss } from './emit/css.js';
+export { emitAnatomyCss, emitAnatomyJs, emitAnatomyTypes } from './emit/anatomy.js';
 export { emitGuide } from './emit/guide.js';
 export { emitFontsJs, emitFontsTypes } from './emit/fonts.js';
 export {
