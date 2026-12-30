@@ -466,8 +466,8 @@ tfs/            the one npm package: three-forma-styli
   src/fonts/    inspection, Unicode slices, conversion, fallback metrics
   src/session/  tfs dev, build, check
   src/runtime/  three-forma-styli/runtime: OKLCH, luminance, customer colour themes
-  src/stylelint/ three-forma-styli/stylelint: lint rules for apps
                 (small, no dependencies)
+  src/stylelint/ three-forma-styli/stylelint: lint rules for apps
   themes/standard/
   tests/        including the everything-project fixture
 workbench/      UI; reads the data file TFS writes, nothing else
