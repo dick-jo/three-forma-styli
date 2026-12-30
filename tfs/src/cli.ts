@@ -5,7 +5,7 @@ import { loadConfig } from './session/config.js';
 import { startDev } from './session/dev.js';
 import { resolve } from 'node:path';
 import { DEFAULT_FOLDER, initProject } from './session/init.js';
-import { describeError, describeFontFiles } from './session/report.js';
+import { describeError, describeFontFiles, describeMissingPurposes } from './session/report.js';
 
 /** The command prefix for whichever package manager ran us. */
 function runner(): string {
@@ -23,6 +23,10 @@ const HELP = `tfs — Three Forma Styli
 
 [dir] is the design-system folder. Default: the current folder, or ./design-system inside it.
 For a theme, name its config: tfs build design-system/alice.config.ts`;
+
+/** What an app's agent instructions need to say. The guide carries the rest. */
+const agentLine = (folder: string) =>
+	`Before styling anything, read ${folder}generated/guide.md. Use only the names it lists.`;
 
 async function main(argv: string[]): Promise<number> {
 	const { positionals, values } = parseArgs({
@@ -48,14 +52,17 @@ async function main(argv: string[]): Promise<number> {
 				...(here
 					? []
 					: ['', `Your app imports ${folder}/generated/styles.css once, from its entry file.`]),
+				'',
+				'For coding agents, add this line to AGENTS.md (and CLAUDE.md, unless it imports AGENTS.md):',
+				`  ${agentLine(here ? '' : `${folder}/`)}`,
 			].join('\n')
 		);
 		return 0;
 	}
 	if (command === 'build') {
 		const loaded = await loadConfig(rest[0] ?? '.');
-		await buildProject(loaded);
-		console.log(`✓ built ${loaded.outDir}`);
+		const { resolved } = await buildProject(loaded);
+		console.log([`✓ built ${loaded.outDir}`, ...describeMissingPurposes(resolved)].join('\n'));
 		return 0;
 	}
 	if (command === 'check') {

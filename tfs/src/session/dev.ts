@@ -5,7 +5,7 @@ import { TfsError } from '../resolve/issues.js';
 import type { ResolvedSystem } from '../resolve/index.js';
 import { buildProject } from './build.js';
 import { loadConfig, type LoadedConfig } from './config.js';
-import { describeError, describeFontFiles } from './report.js';
+import { describeError, describeFontFiles, describeMissingPurposes } from './report.js';
 import { startWorkbenchServer, type WorkbenchServer } from './server.js';
 
 type DevSession = {
@@ -48,6 +48,7 @@ export async function startDev(
 	let lastValid: ResolvedSystem | undefined;
 	let server: WorkbenchServer | undefined;
 	let fontsShown = '';
+	let missingShown = '';
 	let running = Promise.resolve();
 
 	const run = () =>
@@ -66,6 +67,9 @@ export async function startDev(
 				log(
 					`✓ built ${relative(process.cwd(), loaded.outDir) || '.'} in ${Date.now() - started}ms`
 				);
+				const missing = describeMissingPurposes(lastValid).join('\n');
+				if (missing && missing !== missingShown) log(missing);
+				missingShown = missing;
 			} catch (error) {
 				server?.publish(workbenchData(lastValid, problemsOf(error), fonts));
 				log(`✗ ${describeError(error)}\n  (previous output kept)`);

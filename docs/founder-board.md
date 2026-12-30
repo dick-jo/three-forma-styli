@@ -138,6 +138,16 @@ defineConfig({
   build fails. Unlike a mode, it may change fonts.
 - One config per site, not a `themes` list in one file: each site builds only its own.
 
+## Purposes and the guide
+
+- `purposes.ts` says what each name the author chose is for, in one line, written while designing
+  and reviewed like any value. TFS words the names it owns.
+- Every build arranges them into `generated/guide.md` and into comments in `tokens.css`. No AI runs
+  in a build. The guide lists every token, so an agent need not open `tokens.css`; a test holds
+  it to that.
+- A purpose for a name that doesn't exist fails. A name without one is mentioned, never guessed.
+- TFS does not edit an app's `AGENTS.md`; `tfs init` prints the one line to add.
+
 ## Domains
 
 ### Alpha (`color.ts`)

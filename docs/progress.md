@@ -24,9 +24,12 @@ The agreed runbook and where we are. Decisions live in [founder-board.md](./foun
 5. Publish 0.8.0; deprecate the four `@three-forma-styli/*` packages.
 
 **Capstone (high priority, before publishing):** agents that know a TFS system. Proposal and
-research in [explorations/agents.md](./explorations/agents.md). Purposes ruled; both test rounds done: build the guide,
-plus the same purposes as comments in `tokens.css`. Then the founder's CSS and component
-conventions as part of TFS: [explorations/conventions.md](./explorations/conventions.md).
+research in [explorations/agents.md](./explorations/agents.md).
+
+- ~~`purposes.ts`, `generated/guide.md`, comments in `tokens.css`; tested on 14 fresh agents.~~ Done.
+- Component conventions: anatomy (`rank`, `clrway`, `size`, `fit`), a lint setup, one judgement file.
+  Rulings in [explorations/conventions.md](./explorations/conventions.md). Next.
+- Docs in the npm package for agents that change a TFS system.
 
 **B. As the council pages start:**
 

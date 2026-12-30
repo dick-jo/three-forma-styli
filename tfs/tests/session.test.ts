@@ -217,6 +217,7 @@ describe('the standard theme', () => {
 			'axes.ts',
 			'fonts',
 			'foundations',
+			'purposes.ts',
 			'roles',
 			'tfs.config.ts',
 			'tsconfig.json',

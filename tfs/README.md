@@ -72,6 +72,29 @@ That site imports `design-system/generated/alice/styles.css`; the template never
 - A theme changes values, never names. A missing or misspelled colour, a role without a size
   the base has, or a different `count` fails the build.
 
+## Coding agents
+
+Every build writes `generated/guide.md`: each name in your system, its values and what it is for,
+short enough to read before every styling task. Add one line to your app's `AGENTS.md` (and to
+`CLAUDE.md`, unless it imports `AGENTS.md`):
+
+```md
+Before styling anything, read design-system/generated/guide.md. Use only the names it lists.
+```
+
+TFS words the names it owns, such as gap and layers. The ones you choose are worded in `purposes.ts`:
+
+```ts
+export const purposes = definePurposes({
+	colors: { ev: 'surfaces raised off the page: cards, menus' },
+	spacing: { 'ctl-h': 'shared height for anything that can sit in a row with a button' },
+});
+```
+
+- The standard theme comes with its purposes written. Write a line only when you add a name.
+- A name without one still builds: the build mentions it, and the guide says it is unknown.
+- Themes inherit them. The same lines appear as comments in `tokens.css`.
+
 ## Follow the visitor's settings
 
 A mode can also switch by media query, with no JavaScript:

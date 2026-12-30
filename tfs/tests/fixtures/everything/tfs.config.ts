@@ -8,6 +8,7 @@ import { layers } from './foundations/layers.js';
 import { time, easings } from './foundations/motion.js';
 import { fonts, fontSize } from './foundations/typography.js';
 import { textRoles } from './roles/text.js';
+import { purposes } from './purposes.js';
 
 // Lets every define…() check mode, colour and font names across files while typing.
 declare module 'three-forma-styli' {
@@ -33,6 +34,7 @@ export default defineConfig({
 		fontSize,
 		fonts,
 		textRoles,
+		purposes,
 	},
 	runtime: {
 		// Colours customers may set in their own themes at runtime.

@@ -3,6 +3,7 @@ import { dirname, join, normalize, relative } from 'node:path';
 import { emitColorThemeJs, emitColorThemeTypes } from '../emit/color-theme.js';
 import { emitTokensCss } from '../emit/css.js';
 import { emitFigmaJson } from '../emit/figma.js';
+import { emitGuide } from '../emit/guide.js';
 import { emitFontsJs, emitFontsTypes } from '../emit/fonts.js';
 import { emitTokensJs, emitTokensTypes } from '../emit/tokens-module.js';
 import {
@@ -16,7 +17,7 @@ import { prepareFonts, writeFontAssets, type PreparedFonts } from '../fonts/prep
 import { Issues, TfsError } from '../resolve/issues.js';
 import { checkKeys } from '../resolve/rules.js';
 import { resolveSystem, type ResolvedSystem } from '../resolve/index.js';
-import { checkSameNames } from '../resolve/names.js';
+import { resolveTheme } from '../resolve/names.js';
 import { GENERATED_HEADER } from '../const.js';
 import type { LoadedConfig } from './config.js';
 
@@ -42,6 +43,7 @@ const TEXT_FILES = [
 	'color-theme.js',
 	'color-theme.d.ts',
 	'figma.json',
+	'guide.md',
 ] as const;
 type TextFiles = Partial<Record<(typeof TEXT_FILES)[number], string>>;
 
@@ -63,6 +65,7 @@ function textFiles(
 		'tokens.css': emitTokensCss(resolved, stacks),
 		'tokens.js': emitTokensJs(resolved, stacks),
 		'tokens.d.ts': emitTokensTypes(resolved, stacks),
+		'guide.md': emitGuide(resolved, stacks),
 	};
 	const styles = ['tokens.css'];
 	if (fonts && fonts.css) {
@@ -126,9 +129,7 @@ function resolveConfig({ config }: LoadedConfig): ResolvedSystem {
 			error.issues.map(({ path, message }) => ({ path: `extends.${path}`, message }))
 		);
 	}
-	const theme = resolveSystem(config.system);
-	checkSameNames(base, theme);
-	return theme;
+	return resolveTheme(base, config.system);
 }
 
 /** Runs every check and writes the complete output into `directory`. */

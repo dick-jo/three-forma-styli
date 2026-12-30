@@ -2,8 +2,8 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { resolveSystem, TfsError } from 'three-forma-styli';
-import { checkSameNames } from '../src/resolve/names.js';
+import { TfsError } from 'three-forma-styli';
+import { resolveTheme } from '../src/resolve/names.js';
 import { buildProject } from '../src/session/build.js';
 import { loadConfig, type LoadedConfig } from '../src/session/config.js';
 import { project, resolved, system } from './everything.js';
@@ -70,7 +70,7 @@ function problems(change: (s: any) => void): string[] {
 	const theme = structuredClone(system);
 	change(theme);
 	try {
-		checkSameNames(resolved, resolveSystem(theme));
+		resolveTheme(resolved, theme);
 		return [];
 	} catch (error) {
 		if (!(error instanceof TfsError)) throw error;
@@ -88,6 +88,7 @@ it('any value may differ', () => {
 			s.spacing.ranges.icon = { s: 1, base: 3, l: 4 };
 			s.colors.polarity = 'positive';
 			s.layers.hi = 3;
+			delete s.purposes;
 			s.axes.size.activation.media.s = '(width < 30rem)';
 			s.fonts.sans = { name: 'Georgia', fallbacks: ['serif'] };
 			s.textRoles.heading.textTransform = 'none';
@@ -138,6 +139,12 @@ it.each<[string, (s: any) => void, string[]]>([
 	],
 ])('%s', (_name, change, expected) => {
 	expect(problems(change)).toEqual(expected);
+});
+
+it('a purpose for a name the theme does not have still fails', () => {
+	expect(problems((s) => (s.purposes = { colors: { brand: 'the brand' } }))).toEqual([
+		'purposes.colors.brand: there is no "brand"',
+	]);
 });
 
 it('a forgotten or misspelled colour', () => {

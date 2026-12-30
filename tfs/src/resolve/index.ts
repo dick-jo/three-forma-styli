@@ -17,6 +17,7 @@ import {
 	type Selection,
 } from './modes.js';
 import { checkEasings, checkTime } from './motion.js';
+import { checkPurposes } from './purposes.js';
 import { checkIdentity, checkKeys } from './rules.js';
 import {
 	checkResolvedShadows,
@@ -66,6 +67,7 @@ const DOMAINS = [
 	'fontSize',
 	'fonts',
 	'textRoles',
+	'purposes',
 ] as const satisfies readonly (keyof SystemInput)[];
 
 /** Every value that modes can change, resolved for one selection. */
@@ -204,6 +206,7 @@ export function resolveSystem(system: SystemInput): ResolvedSystem {
 	if (system.time) checkTime(issues, system.time);
 	if (system.easings) checkEasings(issues, system.easings);
 	if (system.fonts) checkFonts(issues, system.fonts);
+	if (system.purposes) checkPurposes(issues, system, groups);
 
 	if (structureSound) {
 		const seen = new Set<string>();

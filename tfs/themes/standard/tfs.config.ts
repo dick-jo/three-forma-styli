@@ -7,6 +7,7 @@ import { easings, time } from './foundations/motion.js';
 import { shadows } from './foundations/shadow.js';
 import { gap, spacing } from './foundations/spacing.js';
 import { fonts, fontSize } from './foundations/typography.js';
+import { purposes } from './purposes.js';
 import { textRoles } from './roles/text.js';
 
 // Lets every define…() check mode, colour and font names across files while you type.
@@ -33,6 +34,7 @@ export default defineConfig({
 		fontSize,
 		fonts,
 		textRoles,
+		purposes,
 	},
 	// figma: {} also writes generated/figma.json for the TFS Figma plugin (all modes).
 	output: { directory: './generated', figma: {} },

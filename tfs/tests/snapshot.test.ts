@@ -5,6 +5,7 @@ import {
 	emitFigmaJson,
 	emitFontsJs,
 	emitFontsTypes,
+	emitGuide,
 	emitTokensCss,
 	emitTokensJs,
 	emitTokensTypes,
@@ -18,6 +19,7 @@ import { config, fonts, resolved } from './everything.js';
 
 // The full generated output, committed so every change to it is a readable diff.
 const outputs = {
+	'guide.md': emitGuide(resolved, fonts.stacks),
 	'tokens.css': emitTokensCss(resolved, fonts.stacks),
 	'tokens.js': emitTokensJs(resolved, fonts.stacks),
 	'tokens.d.ts': emitTokensTypes(resolved, fonts.stacks),

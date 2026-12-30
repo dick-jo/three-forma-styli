@@ -2,6 +2,7 @@ import { GENERATED_HEADER } from '../const.js';
 import type { ModalValues, ResolvedSystem } from '../resolve/index.js';
 import type { Polarity } from '../runtime/luminance.js';
 import { COLOR_SCHEMES } from '../runtime/theme.js';
+import { familiesOf } from './families.js';
 import { tokensFor, type FontStacks, type Token } from './tokens.js';
 
 type Values = ReadonlyMap<string, string>;
@@ -16,11 +17,15 @@ function block(
 	selector: string,
 	names: readonly string[],
 	values: Values,
-	colorScheme?: string
+	colorScheme?: string,
+	comments: Values = new Map()
 ): string {
 	const lines = [
 		...(colorScheme ? [`\tcolor-scheme: ${colorScheme};`] : []),
-		...names.map((name) => `\t--${name}: ${values.get(name)};`),
+		...names.flatMap((name) => [
+			...(comments.has(name) ? [`\t/* ${comments.get(name)} */`] : []),
+			`\t--${name}: ${values.get(name)};`,
+		]),
 	];
 	return lines.length === 0 ? '' : `${selector} {\n${lines.join('\n')}\n}\n`;
 }
@@ -34,6 +39,14 @@ function colorScheme(values: ModalValues): string {
 function modeSelector(attribute: string, mode: string): string {
 	return `[${attribute}="${mode}"]`;
 }
+
+/** Rules for whoever opens tokens.css instead of the guide. */
+const RULES = `/*
+ * Use only these names; never invent one or hard-code a value they cover.
+ * Light, dark and size changes happen by themselves when a mode is set.
+ * Text takes a class from typography.css. The comments say what each name is for.
+ */
+`;
 
 /**
  * tokens.css: every token on :root, then one block per mode.
@@ -110,7 +123,12 @@ export function emitTokensCss(resolved: ResolvedSystem, stacks: FontStacks = {})
 		})
 	);
 
-	let css = `${GENERATED_HEADER}${block(':root', names, ordinary, rootScheme)}`;
+	const purposes = new Map(
+		familiesOf(resolved, ordinaryTokens).flatMap(({ purpose, tokens }) =>
+			purpose === undefined || tokens.length === 0 ? [] : [[tokens[0]!, purpose] as const]
+		)
+	);
+	let css = `${GENERATED_HEADER}${RULES}${block(':root', names, ordinary, rootScheme, purposes)}`;
 	let combined = '';
 	let media = '';
 	for (const axis of axes) {

@@ -42,7 +42,23 @@ export const anatomy = defineAnatomy({
 
 What a rank looks like stays in the component. TFS owns the words, not the button.
 
-## Open questions
+## Ruled (2026-12-30)
 
-Asked 2026-12-30: rank as the word; classes for props and attributes for state; icon colour; `.host`;
-the button's default fit; which frameworks.
+- **`rank`** is the word for how loud something is; `emphasis`, `intent` and `variant` are retired.
+- **Classes for choices, attributes for state.** `rank--duo` is a class. State uses the browser's own
+  first (`:disabled`), then aria (`[aria-expanded]`), then `data-*`.
+- **Icons take `fill` from a `--loc-*` variable,** not `currentColor`: slightly tedious, but predictable.
+- **`.host`** stays on every component root.
+- **Buttons size themselves** by default (`fit` intrinsic on both axes).
+
+## Open: page widths
+
+The founder hand-writes these, undecided on name and shape. Scatter had `--clamp-content-width-*`: 640,
+960, 1200 and 1600px. That is already TFS's four-step pattern, the one Gap and Radius use:
+
+```ts
+defineClamp({ unit: 'px', min: 640, s: 960, l: 1200, max: 1600 }); // → --clamp-min … --clamp-max
+```
+
+`width: min(100%, var(--clamp-l))`. `min` is also a comfortable reading width, so prose needs no token of
+its own. The risk is CSS's own `clamp()`, which means something else; the purpose line has to say so.

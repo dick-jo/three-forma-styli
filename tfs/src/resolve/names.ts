@@ -1,4 +1,5 @@
-import type { ResolvedSystem } from './index.js';
+import type { SystemInput } from './input.js';
+import { resolveSystem, type ResolvedSystem } from './index.js';
 import { Issues, TfsError } from './issues.js';
 
 /**
@@ -10,7 +11,8 @@ function namesOf({ input, groups }: ResolvedSystem): Map<string, string | number
 	const add = (path: string, keys: Iterable<string>) => {
 		for (const key of keys) names.set(`${path}.${key}`, true);
 	};
-	for (const [domain, value] of Object.entries(input)) if (value) names.set(domain, true);
+	for (const [domain, value] of Object.entries(input))
+		if (value && domain !== 'purposes') names.set(domain, true);
 
 	for (const [axis, { modes, activation }] of Object.entries(input.axes)) {
 		names.set(`axes.${axis}`, true);
@@ -51,8 +53,18 @@ function namesOf({ input, groups }: ResolvedSystem): Map<string, string | number
 	return names;
 }
 
-/** A theme (`extends`) must offer exactly its base's names, so one app fits both. */
-export function checkSameNames(base: ResolvedSystem, theme: ResolvedSystem): void {
+/**
+ * A theme (`extends`), checked. Names come first: purposes are inherited, so a forgotten
+ * colour would otherwise be reported as a purpose without a colour.
+ */
+export function resolveTheme(base: ResolvedSystem, system: SystemInput): ResolvedSystem {
+	const { purposes: _purposes, ...values } = system;
+	checkSameNames(base, resolveSystem(values));
+	return resolveSystem(system);
+}
+
+/** A theme must offer exactly its base's names, so one app fits both. */
+function checkSameNames(base: ResolvedSystem, theme: ResolvedSystem): void {
 	const issues = new Issues();
 	const expected = namesOf(base);
 	const actual = namesOf(theme);

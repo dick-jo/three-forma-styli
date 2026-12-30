@@ -62,6 +62,7 @@ describe('the everything-project assembles', () => {
 			'fontSize',
 			'fonts',
 			'textRoles',
+			'purposes',
 		]);
 		expect(Object.keys(config.system.shadows.ranges)).toEqual(['glow-pri', 'glow-duo']);
 	});

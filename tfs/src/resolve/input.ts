@@ -138,4 +138,5 @@ export type SystemInput = {
 	};
 	readonly fonts?: Readonly<Record<string, FontInput>>;
 	readonly textRoles?: Readonly<Record<string, RoleInput>>;
+	readonly purposes?: Readonly<Record<string, Readonly<Record<string, string>>>>;
 };

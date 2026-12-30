@@ -21,6 +21,7 @@ export {
 } from './define/motion.js';
 export { defineFonts, defineFontSize } from './define/typography.js';
 export { defineTextRoles } from './define/text-roles.js';
+export { definePurposes } from './define/purposes.js';
 export {
 	resolveSystem,
 	TfsError,
@@ -29,6 +30,7 @@ export {
 	type SystemInput,
 } from './resolve/index.js';
 export { emitTokensCss } from './emit/css.js';
+export { emitGuide } from './emit/guide.js';
 export { emitFontsJs, emitFontsTypes } from './emit/fonts.js';
 export {
 	inspectFontFile,

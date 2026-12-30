@@ -1,19 +1,20 @@
 # Exploration: agents that know the design system
 
-Proposal, 2026-12-30. Purposes are ruled; nothing is built. Sample output:
-[agent-guide-sample.md](./agent-guide-sample.md).
+Proposal and tests, 2026-12-30. The guide and purposes are built (see the Board); the lint setup and
+shipped authoring docs are not. Real output:
+[guide.md](../../tfs/tests/fixtures/everything/expected/guide.md).
 
 **Problem:** agents don't know how TFS works, or what one particular system contains and what
 each name is for. Today they would read 624 lines of `tokens.css`, which has values but no purposes.
 
 ## Proposal
 
-| Piece                   | Says                                                 | Written by                     | Loaded                 |
-| ----------------------- | ---------------------------------------------------- | ------------------------------ | ---------------------- |
-| Block in `AGENTS.md`    | "before styling, read the guide"; the few hard rules | TFS, between markers           | always; a few lines    |
-| `generated/guide.md`    | this system: every name, its purpose, its modes      | TFS, on every build            | when styling           |
-| Docs in the npm package | how to author and change a TFS system                | TFS, matches installed version | when editing a system  |
-| Stylelint setup         | fails on variables that don't exist                  | stock rule + `tokens.css`      | in the app's lint step |
+| Piece                   | Says                                            | Written by                     | Loaded                 |
+| ----------------------- | ----------------------------------------------- | ------------------------------ | ---------------------- |
+| Line in `AGENTS.md`     | "before styling, read the guide"                | the app; `tfs init` prints it  | always; one line       |
+| `generated/guide.md`    | this system: every name, its purpose, its modes | TFS, on every build            | when styling           |
+| Docs in the npm package | how to author and change a TFS system           | TFS, matches installed version | when editing a system  |
+| Stylelint setup         | fails on variables that don't exist             | stock rule + `tokens.css`      | in the app's lint step |
 
 **Purposes come worked out** (founder, 2026-12-30: writing them must not be a chore):
 
@@ -23,18 +24,13 @@ each name is for. Today they would read 624 lines of `tokens.css`, which has val
 - Only a new name needs a new line. The build mentions one without a purpose; it never fails.
 
 **Who writes them, and when** (ruled 2026-12-30): a person, or an agent working with them,
-while designing. The line sits beside the value, is reviewed and is committed. The build only
+while designing. The lines sit together in `purposes.ts`, are reviewed and are committed. The build only
 arranges these lines into the guide; no AI runs in a build, so the same files always give the
 same output. If a name has no line, the guide says so and nothing is guessed. For example:
 
 ```ts
-defineColors({
-	tokens: { bg: oklch(…), ev: oklch(…) },
-	purposes: { ev: 'surfaces raised off the page: cards, menus' },
-});
+definePurposes({ colors: { ev: 'surfaces raised off the page: cards, menus' } });
 ```
-
-This adds one optional field where the author names things; nothing else in TFS changes.
 
 The same text can also feed Workbench, editor hints and Figma variable descriptions.
 
@@ -57,8 +53,8 @@ No controlled test of a design-system guide turned up, so ours needs its own.
 
 ## Test, round 1 (2026-12-30)
 
-Six fresh agents (Opus 5.6) built the same page ([brief](./agent-test/BRIEF.md)), three with the
-sample guide. All had the design system's folder, source and comments included, and the same
+Six fresh agents (Opus 5.6) built the same page ([brief](./agent-test/BRIEF.md)), three with a
+hand-written sample guide. All had the design system's folder, source and comments included, and the same
 instruction to use its variables. The [scorer](./agent-test/score.mjs) was fixed beforehand.
 
 |                                     | With guide | Without   |
@@ -98,3 +94,10 @@ Same page and scorer, two agents each, with only `generated/`: no source, so no 
 
 **Conclusion:** build the guide, and print the same purposes as comments in `tokens.css` for anyone,
 person or agent, who opens that instead.
+
+## Check of the built guide (2026-12-30)
+
+Two more agents, only `generated/`, with the real guide and the one line `tfs init` prints: 0 · 0 wrong
+of 35, nothing invented or hard-coded, 67k · 63k tokens. Both still looked into part of `tokens.css`,
+one of them for the light colours, to work out contrast. The guide has no colour values; add them only
+if that keeps happening.

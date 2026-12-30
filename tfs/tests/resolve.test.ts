@@ -138,7 +138,7 @@ describe('problems are reported with their path', () => {
 		[
 			'unknown domains',
 			(s: any) => (s.layer = {}),
-			'layer: is not one of axes, alpha, colors, spacing, gap, border, shadows, layers, time, easings, fontSize, fonts, textRoles',
+			'layer: is not one of axes, alpha, colors, spacing, gap, border, shadows, layers, time, easings, fontSize, fonts, textRoles, purposes',
 		],
 		[
 			'misspelled fields',
@@ -149,6 +149,21 @@ describe('problems are reported with their path', () => {
 			'misspelled fields inside entries',
 			(s: any) => (s.shadows.lo[0].blurr = 2),
 			'shadows.lo[0].blurr: is not one of x, y, offset, blur, spread, inset, color',
+		],
+		[
+			'a purpose for a colour that does not exist',
+			(s: any) => (s.purposes.colors.brand = 'the brand'),
+			'purposes.colors.brand: there is no "brand"',
+		],
+		[
+			'a purpose of more than one line',
+			(s: any) => (s.purposes.colors.pri = 'one\ntwo'),
+			'purposes.colors.pri: must be one line of text',
+		],
+		[
+			'a misspelled purposes section',
+			(s: any) => (s.purposes.roles = {}),
+			'purposes.roles: is not one of colors, colorGroups, alpha, spacing, shadows, time, easings, textRoles',
 		],
 		[
 			'a media query for a mode the axis lacks',

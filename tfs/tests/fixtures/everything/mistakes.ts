@@ -6,6 +6,7 @@ import {
 	defineFontSize,
 	defineGap,
 	defineLayers,
+	definePurposes,
 	defineShadows,
 	defineSpacing,
 	defineTextRoles,
@@ -37,6 +38,15 @@ defineSpacing({
 
 // @ts-expect-error `density` is not a registered axis.
 defineGap({ min: 'min', s: 1, l: 2, max: 3, modes: { density: { s: { max: 2 } } } });
+
+// ---- Purposes ----
+
+// @ts-expect-error `prii` is not a colour in the palette.
+definePurposes({ colors: { prii: 'the main action' } });
+// @ts-expect-error `tints` is not a colour group.
+definePurposes({ colorGroups: { tints: 'tints' } });
+// @ts-expect-error `colour` is not a section.
+definePurposes({ colour: {} });
 
 // ---- Spacing ranges: symmetric around base ----
 
