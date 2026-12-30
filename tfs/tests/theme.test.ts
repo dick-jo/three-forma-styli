@@ -5,11 +5,19 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { resolveSystem, TfsError } from 'three-forma-styli';
 import { checkSameNames } from '../src/resolve/names.js';
 import { buildProject } from '../src/session/build.js';
-import { loadConfig } from '../src/session/config.js';
+import { loadConfig, type LoadedConfig } from '../src/session/config.js';
 import { project, resolved, system } from './everything.js';
 
 const temporary = await mkdtemp(join(tmpdir(), 'tfs-theme-'));
 afterAll(() => rm(temporary, { recursive: true, force: true }));
+
+/** The same config with its font file swapped for a system font: converting it proves nothing here. */
+function withoutFontFiles(loaded: LoadedConfig): LoadedConfig {
+	const config = structuredClone(loaded.config) as any;
+	for (const { system } of [config, config.extends].filter(Boolean))
+		system.fonts.mono = { name: 'Courier New', fallbacks: ['monospace'] };
+	return { ...loaded, config };
+}
 
 describe('a theme (extends)', () => {
 	const load = () => loadConfig(join(project, 'alice.config.ts'));
@@ -19,8 +27,8 @@ describe('a theme (extends)', () => {
 		const baseDir = join(temporary, 'generated');
 		const outDir = join(baseDir, 'alice');
 		await Promise.all([
-			buildProject({ ...base, outDir: baseDir }),
-			buildProject({ ...alice, outDir }),
+			buildProject({ ...withoutFontFiles(base), outDir: baseDir }),
+			buildProject({ ...withoutFontFiles(alice), outDir }),
 		]);
 		const read = (directory: string, file: string) => readFile(join(directory, file), 'utf8');
 		for (const file of ['tokens.d.ts', 'typography.d.ts', 'typography.css', 'color-theme.d.ts'])
