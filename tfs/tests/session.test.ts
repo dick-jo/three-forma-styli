@@ -36,8 +36,7 @@ describe('loading tfs.config.ts', () => {
 	});
 });
 
-// Each builds into its own folder, so they can run side by side.
-describe.concurrent('tfs build and tfs check', () => {
+describe('tfs build and tfs check', () => {
 	it('writes every output file, then reports it current', async () => {
 		const loaded = await everythingInto();
 		await buildProject(loaded);
