@@ -67,6 +67,11 @@ Install the plugin once: `pnpm install && pnpm build` in this repo, then Figma d
 `figma-plugin/manifest.json`. Run it, with `tfs dev` running, and press **Sync from
 tfs dev**. It creates and updates by name and never deletes; stale items are listed.
 
+**No colours yet?** `tfs/themes/lofi` is the standard theme in grey, for sketching. Build it with
+`node tfs/dist/cli.js build tfs/themes/lofi` and pick `tfs/themes/lofi/generated/lofi/figma.json` in
+the plugin. Syncing a real design system into the same file later recolours the sketches, because
+the names are the same.
+
 ## Developing TFS itself
 
 `pnpm install && pnpm check` in this repo. To try unreleased changes in another project:

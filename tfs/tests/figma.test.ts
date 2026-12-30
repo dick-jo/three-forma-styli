@@ -1,6 +1,9 @@
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { emitFigmaJson, resolveSystem, TfsError, type FigmaData } from 'three-forma-styli';
 import { oklchToSrgb } from '../src/emit/srgb.js';
+import { resolveTheme } from '../src/resolve/names.js';
+import { loadConfig } from '../src/session/config.js';
 import { fonts, resolved } from './everything.js';
 
 const data = (modes?: Record<string, string[]>): FigmaData =>
@@ -83,4 +86,22 @@ describe('figma.json', () => {
 			])
 		);
 	});
+});
+
+it('the low-fi theme: the standard names, in grey, with a text style for every role', async () => {
+	const { config } = await loadConfig(fileURLToPath(new URL('../themes/lofi', import.meta.url)));
+	const lofi = resolveTheme(resolveSystem(config.extends!.system), config.system);
+	const stacks = Object.fromEntries(
+		Object.entries(config.system.textRoles!).map(([role, { font }]) => [
+			role,
+			(config.system.fonts![font] as { name: string }).name,
+		])
+	);
+	const figma: FigmaData = JSON.parse(emitFigmaJson(lofi, stacks, config.output!.figma!));
+	expect(figma.textStyles).toHaveLength(15);
+	const colors = figma.collections[0]!.variables.flatMap(({ values }) => values);
+	for (const color of colors as { r: number; g: number; b: number }[]) {
+		expect(color.g).toBeCloseTo(color.r, 3);
+		expect(color.b).toBeCloseTo(color.r, 3);
+	}
 });
