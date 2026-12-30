@@ -104,4 +104,8 @@ it('the low-fi theme: the standard names, in grey, with a text style for every r
 		expect(color.g).toBeCloseTo(color.r, 3);
 		expect(color.b).toBeCloseTo(color.r, 3);
 	}
+	// Without a hue, only lightness can make the main action the loudest.
+	const valuesOf = (name: string) =>
+		figma.collections[0]!.variables.find((variable) => variable.name === name)!.values;
+	expect(valuesOf('clr/pri')).toEqual(valuesOf('clr/ink'));
 });
