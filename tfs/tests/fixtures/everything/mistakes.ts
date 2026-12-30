@@ -1,6 +1,7 @@
 // Each @ts-expect-error proves TypeScript rejects the mistake while typing.
 // An unused directive fails typecheck, so every case must keep failing.
 import {
+	defineAxes,
 	defineColors,
 	defineFontSize,
 	defineGap,
@@ -16,6 +17,14 @@ const c = oklch(0.5, 0, 0);
 const m = { fontSize: 2, lineHeight: 1.2, letterSpacing: 0 } as const;
 
 // ---- Modes ----
+
+defineAxes({
+	scheme: {
+		modes: ['dark', 'light'],
+		// @ts-expect-error `lite` is not one of the axis's modes.
+		activation: { attribute: 'data-scheme-mode', media: { lite: '(prefers-color-scheme: light)' } },
+	},
+});
 
 defineSpacing({
 	unit: 'px',

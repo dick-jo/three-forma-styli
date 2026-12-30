@@ -13,6 +13,7 @@ export const light: Mode<'scheme'> = 'light';
 // @ts-expect-error xl is not a size mode.
 export const xl: Mode<'size'> = 'xl';
 export const schemeAttribute: 'data-scheme-mode' = axes.scheme.attribute;
+export const lightQuery: '(prefers-color-scheme: light)' = axes.scheme.media.light;
 
 cssVar('clr-pri-a-lo');
 cssVar('text-label-s');

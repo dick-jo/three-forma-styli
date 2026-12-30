@@ -53,7 +53,13 @@ export type SystemInput = {
 	readonly axes: Readonly<
 		Record<
 			string,
-			{ readonly modes: readonly string[]; readonly activation: { readonly attribute: string } }
+			{
+				readonly modes: readonly string[];
+				readonly activation: {
+					readonly attribute: string;
+					readonly media?: Readonly<Record<string, string>>;
+				};
+			}
 		>
 	>;
 	readonly alpha?: {

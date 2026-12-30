@@ -21,7 +21,7 @@
 					data-is-active={selection[axis.name] === mode}
 					onclick={() => (selection[axis.name] = mode)}
 				>
-					{mode ?? '—'}
+					{mode ?? (axis.media.length > 0 ? 'auto' : '—')}
 				</button>
 			{/each}
 		</fieldset>

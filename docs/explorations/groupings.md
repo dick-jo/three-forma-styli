@@ -57,13 +57,11 @@ separation (border / shadow / tone) · tempo · palette · type. Radical looks c
 channels, not values: components wire every channel; knobs switch channels on or off.
 Prior art: Radix Themes, Material 3 schemes.
 
-**Breakpoints:** `@custom-media` emitted, expanded by Lightning CSS / postcss until
+**Breakpoints** (parked 2026-12-30: usually the site's own; reopen if several sites need the
+same ones): `@custom-media` emitted, expanded by Lightning CSS / postcss until
 browsers ship it (Firefox flag only, Dec 2026); TS constants; modes switch at them.
 
-**Media activation:** axes switch only by `data-*` attribute, so a no-JS static page
-can't follow `prefers-color-scheme` or switch size modes at a breakpoint. Proposed:
-`activation: { attribute, media: { light: '(prefers-color-scheme: light)' } }`,
-attribute still wins. (Progress B7.)
+**Media activation:** built 2026-12-30 (`activation.media`); see the Board, Axes and modes.
 
 ## Founder's taste and reasoning (read before proposing)
 

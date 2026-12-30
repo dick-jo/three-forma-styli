@@ -21,6 +21,8 @@ export type WorkbenchData = {
 		readonly name: string;
 		readonly attribute: string;
 		readonly modes: readonly string[];
+		/** In authored order: the last match wins. */
+		readonly media: readonly { readonly mode: string; readonly query: string }[];
 	}[];
 	readonly colors: readonly {
 		readonly name: string;
@@ -100,6 +102,7 @@ export function workbenchData(
 			name: axis,
 			attribute: activation.attribute,
 			modes,
+			media: Object.entries(activation.media ?? {}).map(([mode, query]) => ({ mode, query })),
 		})),
 		colors: Object.keys(input.colors?.tokens ?? {}).map((color) => ({
 			name: color,

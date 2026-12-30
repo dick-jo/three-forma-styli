@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { Changes } from './lib/changes.svelte';
 	import ChangesTray from './lib/ChangesTray.svelte';
 	import { Live } from './lib/live.svelte';
@@ -27,9 +28,19 @@
 			)
 		)
 	);
+	/** Each axis's media queries, live: with nothing selected, the last match applies. */
+	let media = $derived(
+		(data?.axes ?? []).map((axis) => ({
+			axis: axis.name,
+			queries: axis.media.map(({ mode, query }) => ({ mode, query: new MediaQuery(query) })),
+		}))
+	);
 	let viewing = $derived(
-		Object.entries(selection)
-			.flatMap(([axis, mode]) => (mode ? [`${axis} ${mode}`] : []))
+		media
+			.flatMap(({ axis, queries }) => {
+				const mode = selection[axis] ?? queries.filter(({ query }) => query.current).at(-1)?.mode;
+				return mode ? [`${axis} ${mode}`] : [];
+			})
 			.join(', ') || 'ordinary'
 	);
 	let overrides = $derived(
@@ -41,7 +52,7 @@
 	onMount(() => live.connect());
 
 	$effect(() => {
-		void [live.stamp, attributes, overrides];
+		void [live.stamp, attributes, viewing, overrides];
 		readStamp = performance.now();
 	});
 

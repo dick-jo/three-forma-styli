@@ -16,6 +16,7 @@ function namesOf({ input, groups }: ResolvedSystem): Map<string, string | number
 		names.set(`axes.${axis}`, true);
 		add(`axes.${axis}.modes`, modes);
 		names.set(`axes.${axis}.activation.attribute`, activation.attribute);
+		add(`axes.${axis}.activation.media`, Object.keys(activation.media ?? {}));
 	}
 	add('alpha.scales', Object.keys(input.alpha?.scales ?? {}));
 	add('colors.tokens', Object.keys(input.colors?.tokens ?? {}));

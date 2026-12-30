@@ -151,6 +151,16 @@ describe('problems are reported with their path', () => {
 			'shadows.lo[0].blurr: is not one of x, y, offset, blur, spread, inset, color',
 		],
 		[
+			'a media query for a mode the axis lacks',
+			(s: any) => (s.axes.scheme.activation.media.lite = 'print'),
+			'axes.scheme.activation.media.lite: "lite" is not a mode of scheme',
+		],
+		[
+			'a misspelled media feature',
+			(s: any) => (s.axes.scheme.activation.media.light = '(prefers-colour-scheme: light)'),
+			'axes.scheme.activation.media.light: "prefers-colour-scheme" is not a media feature',
+		],
+		[
 			'alpha must increase',
 			(s: any) => (s.alpha.values.hi = 0.2),
 			'alpha.values: hi (0.2) must be greater than lo (0.25)',

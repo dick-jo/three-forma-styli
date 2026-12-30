@@ -109,6 +109,10 @@ bare name (no `--gap`, `--sp`, `--z`). Only sized positions have a `base`.
 - The app sets the attribute. With nothing set, ordinary values apply. Selecting a
   mode with no changes restores ordinary values, even inside another mode.
   Unmarked descendants inherit.
+- A mode may also have a media query:
+  `activation: { attribute, media: { light: '(prefers-color-scheme: light)' } }`. It applies while `<html>` names no mode of that axis;
+  a named mode always wins; if several match, the last listed wins. Off in the standard
+  theme. Queries are checked down to the feature name.
 - Each complete value is controlled by at most one axis. No combined-mode syntax.
 - References follow upstream changes automatically (Shadow follows Color, Gap
   follows Spacing, roles follow Font size). Correct CSS in nested scopes is TFS's job.
@@ -129,9 +133,9 @@ defineConfig({
 
 - `extends` takes the other config. Each `system` entry replaces the base's whole entry,
   never merged inside; `runtime` carries over; `output` is always the theme's own.
-- A theme changes values, never names: names, counts, sizes, weights and styles on offer and
-  mode attributes must match the base exactly, or the build fails. Unlike a mode, it
-  may change fonts.
+- A theme changes values, never names: names, counts, sizes, weights and styles on offer,
+  mode attributes and which modes have a media query must match the base exactly, or the
+  build fails. Unlike a mode, it may change fonts.
 - One config per site, not a `themes` list in one file: each site builds only its own.
 
 ## Domains

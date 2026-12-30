@@ -72,6 +72,37 @@ That site imports `design-system/generated/alice/styles.css`; the template never
 - A theme changes values, never names. A missing or misspelled colour, a role without a size
   the base has, or a different `count` fails the build.
 
+## Follow the visitor's settings
+
+A mode can also switch by media query, with no JavaScript:
+
+```ts
+// axes.ts
+scheme: {
+	modes: ['dark', 'light'],
+	activation: {
+		attribute: 'data-scheme-mode',
+		media: { light: '(prefers-color-scheme: light)' },
+	},
+},
+size: {
+	modes: ['regular', 's', 'l'],
+	activation: { attribute: 'data-size-mode', media: { s: '(width < 40rem)' } },
+},
+```
+
+| `<html>`                           | Mode                                                                     |
+| ---------------------------------- | ------------------------------------------------------------------------ |
+| `<html>`                           | the matching query's; ordinary values if none (the last wins if several) |
+| `<html data-scheme-mode="dark">`   | dark, whatever the visitor's setting                                     |
+| `<html data-scheme-mode="system">` | not a mode, so the same as no attribute                                  |
+
+- For a light / dark / system toggle, set or remove the attribute on `<html>`. If the choice is
+  stored, set it from an inline script in `<head>` so the page doesn't flash.
+- A mode named on any other element still applies there.
+- `axes.scheme.media.light` from `tokens.js` is the same query, for `matchMedia()`.
+- A misspelled feature (`prefers-colour-scheme`) fails the build. A misspelled value is not caught.
+
 ## What an app gets
 
 `generated/styles.css` (all CSS: tokens, fonts, typography classes),

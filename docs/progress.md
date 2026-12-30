@@ -29,8 +29,8 @@ research in [explorations/agents.md](./explorations/agents.md).
 **B. As the council pages start:**
 
 6. Figma: the plugin's first real sync, then "as typed" text style twins.
-7. Axis activation by media query (`prefers-color-scheme` without JS) and
-   breakpoints (`@custom-media` + compiler step).
+7. ~~Modes that switch by media query, without JS (`activation.media`).~~ Done. Breakpoints as
+   tokens are parked: they are usually the site's own.
 8. First law: listed text roles fit each control height in every mode.
 
 **C. Driven by real designs:** surfaces, states, rows, marks, layout, knobs.

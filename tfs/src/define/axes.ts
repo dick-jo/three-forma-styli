@@ -14,10 +14,29 @@ export type AxisCatalogue = Readonly<
 		string,
 		{
 			readonly modes: readonly [string, ...string[]];
-			readonly activation: { readonly attribute: string };
+			readonly activation: {
+				/** Set on `<html>`, or on any element for everything inside it. */
+				readonly attribute: string;
+				/** Mode → the media query that selects it while `<html>` names no mode; the last match wins. */
+				readonly media?: Readonly<Record<string, string>>;
+			};
 		}
 	>
 >;
+
+/** Rejects media queries for modes the axis does not have. */
+type MediaCheck<T> = {
+	readonly [A in keyof T]: T[A] extends {
+		readonly modes: readonly (infer Mode)[];
+		readonly activation: { readonly media: infer Media };
+	}
+		? {
+				readonly activation: {
+					readonly media: { readonly [M in keyof Media]: M extends Mode ? Media[M] : never };
+				};
+			}
+		: unknown;
+};
 
 /** The project's axes once registered; any axis/mode names before that. */
 export type Axes = Register extends { readonly axes: infer A extends AxisCatalogue }
@@ -46,6 +65,6 @@ export type ModesCheck<T> = T extends { readonly modes: infer M }
 		}
 	: unknown;
 
-export function defineAxes<const T extends AxisCatalogue>(axes: T): T {
+export function defineAxes<const T extends AxisCatalogue>(axes: T & MediaCheck<T>): T {
 	return axes;
 }

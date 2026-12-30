@@ -49,6 +49,14 @@ function modeSelector(attribute: string, mode: string): string {
  * ancestor's mode through one level of re-nesting on the same axis
  * (small → regular → light); deeper same-axis re-nesting is not supported.
  *
+ * A mode with a media query also applies while the root names no mode of its axis (no
+ * attribute, or a value that is not a mode, such as `system`). Its `@media` block sets
+ * only the tokens its axis owns; whatever refers to them is evaluated on the root anyway.
+ * Another axis's block re-declares some of those tokens with ordinary values, so they are
+ * set again there; where a mode of this axis is named, the combined selectors outrank that.
+ * `:where()` keeps the root selector as weak as `:root`, so the app can still override it;
+ * the `@media` blocks come last, so they win over the mode blocks.
+ *
  * `color-scheme` follows colour polarity the same way: on :root, and on every mode
  * of the axis that changes polarity, so `light-dark()` and native controls match
  * the nearest palette.
@@ -95,12 +103,19 @@ export function emitTokensCss(resolved: ResolvedSystem, stacks: FontStacks = {})
 		? colorScheme(resolved.ordinary)
 		: undefined;
 
+	const reach = new Map(
+		axes.map((axis) => {
+			const own = new Set(names.filter((name) => ownAxis.get(name) === axis));
+			return [axis, { own, following: dependents(own) }];
+		})
+	);
+
 	let css = `${GENERATED_HEADER}${block(':root', names, ordinary, rootScheme)}`;
 	let combined = '';
+	let media = '';
 	for (const axis of axes) {
 		const axisModes = modes.filter((mode) => mode.axis === axis);
-		const own = new Set(names.filter((name) => ownAxis.get(name) === axis));
-		const following = dependents(own);
+		const { own, following } = reach.get(axis)!;
 		const declared = names.filter((name) => own.has(name) || following.has(name));
 		for (const mode of axisModes) {
 			const values = new Map(
@@ -118,6 +133,20 @@ export function emitTokensCss(resolved: ResolvedSystem, stacks: FontStacks = {})
 			const nested = `${outer} ${inner}:not(${anyOuter}):not(${outer} ${anyOuter}:not(${outer}) ${inner})`;
 			combined += block(`${outer}${inner},\n${nested}`, both, other.tokens);
 		}
+
+		const named = axisModes.map((mode) => modeSelector(mode.attribute, mode.mode));
+		// In authored order: where two queries match, the later one wins.
+		for (const [name, query] of Object.entries(resolved.input.axes[axis]!.activation.media ?? {})) {
+			const { tokens, values } = axisModes.find((mode) => mode.mode === name)!;
+			const scheme = axis === polarityAxis ? colorScheme(values) : undefined;
+			let rules = block(`:root:where(:not(${named.join(', ')}))`, [...own], tokens, scheme);
+			for (const other of axes.filter((other) => other !== axis)) {
+				const { attribute } = resolved.input.axes[other]!.activation;
+				const both = [...own].filter((name) => reach.get(other)!.following.has(name));
+				rules += block(`[${attribute}]`, both, tokens);
+			}
+			if (rules) media += `@media ${query} {\n${rules.replace(/^(?=.)/gm, '\t')}}\n`;
+		}
 	}
-	return css + combined;
+	return css + combined + media;
 }

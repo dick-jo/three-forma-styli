@@ -67,7 +67,7 @@ const style = (id: string) =>
 
 beforeAll(async () => {
 	browser = await chromium.launch();
-	tab = await browser.newPage();
+	tab = await browser.newPage({ colorScheme: 'dark' });
 	await tab.setContent(page);
 });
 afterAll(() => browser?.close());
@@ -174,5 +174,106 @@ describe('tokens.css in a browser', () => {
 	it('font sizes follow size', async () => {
 		expect(await read('both', 'fs-1')).toBe('0.6875rem');
 		expect(await read('light', 'fs-1')).toBe('0.75rem');
+	});
+});
+
+/**
+ * Every pair of root attributes, under every media state, with every pair of attributes on
+ * an element inside and every pair inside that. Each must read exactly as the modes it
+ * ends up with do when both are named on one element and no media query applies.
+ */
+describe('modes selected by media queries', () => {
+	const SCHEMES = [undefined, 'dark', 'light'];
+	const SIZES = [undefined, 'regular', 's', 'l'];
+	type Pair = { scheme?: string | undefined; size?: string | undefined };
+	const pairs = SCHEMES.flatMap((scheme) => SIZES.map((size): Pair => ({ scheme, size })));
+	const tag = ({ scheme, size }: Pair, inner = '') =>
+		`<i${scheme ? ` data-scheme-mode="${scheme}"` : ''}${size ? ` data-size-mode="${size}"` : ''}>${inner}</i>`;
+	const readAll = (page: Page) =>
+		page.$$eval('html, i', (elements) =>
+			elements.map((element) => {
+				const s = getComputedStyle(element);
+				return ['color-scheme', '--clr-pri-a-lo', '--sp-2', '--gap-s', '--fs-1', '--shd-down-max']
+					.map((name) => s.getPropertyValue(name).trim())
+					.join(' | ');
+			})
+		);
+	const key = ({ scheme = 'dark', size = 'regular' }: Pair) => `${scheme} ${size}`;
+
+	it('match naming the same modes, wherever other modes are named', async () => {
+		const plain = await browser.newPage({ colorScheme: 'dark' }); // neither query matches
+		await plain.setContent(`<style>${css}</style>${pairs.map((pair) => tag(pair)).join('')}`);
+		const [, ...values] = await readAll(plain);
+		const expected = new Map(pairs.map((pair, index) => [key(pair), values[index]]));
+		expect(new Set(expected.values()).size).toBe(6);
+
+		// Three levels naming the same axis is the documented limit of the mode blocks.
+		const deep = (axis: keyof Pair, ...levels: Pair[]) => levels.every((level) => level[axis]);
+		const nested = pairs.map((outer) => ({ outer, inner: pairs }));
+		await plain.setContent(
+			`<style>${css}</style>${nested.map(({ outer, inner }) => tag(outer, inner.map((pair) => tag(pair)).join(''))).join('')}`
+		);
+
+		const wrong: string[] = [];
+		let compared = 0;
+		for (const colorScheme of ['dark', 'light'] as const) {
+			for (const width of [500, 1000, 2000]) {
+				await plain.emulateMedia({ colorScheme });
+				await plain.setViewportSize({ width, height: 600 });
+				const media: Pair = {
+					scheme: colorScheme === 'light' ? 'light' : undefined,
+					size: width === 500 ? 's' : width === 2000 ? 'l' : undefined,
+				};
+				for (const root of [...pairs, { scheme: 'system', size: '' }]) {
+					await plain.evaluate(({ scheme, size }) => {
+						const html = document.documentElement;
+						for (const [name, value] of Object.entries({ scheme, size })) {
+							if (value === undefined) html.removeAttribute(`data-${name}-mode`);
+							else html.setAttribute(`data-${name}-mode`, value);
+						}
+					}, root);
+					const named = root.scheme === 'system' ? {} : root;
+					const under = (above: Pair, own: Pair): Pair => ({
+						scheme: own.scheme ?? above.scheme,
+						size: own.size ?? above.size,
+					});
+					const atRoot = under(media, named);
+					const tree = [
+						{ path: [root], modes: atRoot },
+						...nested.flatMap(({ outer, inner }) => [
+							{ path: [root, outer], modes: under(atRoot, outer) },
+							...inner.map((pair) => ({
+								path: [root, outer, pair],
+								modes: under(under(atRoot, outer), pair),
+							})),
+						]),
+					];
+					const actual = await readAll(plain);
+					expect(actual.length).toBe(tree.length);
+					tree.forEach(({ path, modes }, index) => {
+						const [, outer, pair] = path;
+						if (
+							outer &&
+							pair &&
+							(deep('size', named, outer, pair) || deep('scheme', named, outer, pair))
+						)
+							return;
+						compared += 1;
+						if (actual[index] !== expected.get(key(modes)))
+							wrong.push(`${colorScheme} ${width} ${JSON.stringify(path)}: ${actual[index]}`);
+					});
+				}
+			}
+		}
+		expect(wrong.slice(0, 5)).toEqual([]);
+		expect(compared).toBeGreaterThan(6000);
+	});
+
+	it('an app can still override a token after tokens.css', async () => {
+		const light = await browser.newPage({ colorScheme: 'light' });
+		await light.setContent(`<style>${css}</style><style>:root { --clr-pri: red }</style>`);
+		expect(
+			await light.$eval('html', (html) => getComputedStyle(html).getPropertyValue('--clr-pri'))
+		).toBe('red');
 	});
 });

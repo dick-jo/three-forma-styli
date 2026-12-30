@@ -8,6 +8,7 @@ import {
 import type { SystemInput } from './input.js';
 import { Issues, TfsError, type Issue } from './issues.js';
 import { checkLayers } from './layers.js';
+import { mediaQueryProblem } from './media.js';
 import {
 	allSelections,
 	describeSelection,
@@ -135,7 +136,7 @@ function checkAxes(issues: Issues, axes: SystemInput['axes']): void {
 		const path = `axes.${axis}`;
 		checkIdentity(issues, path, axis);
 		checkKeys(issues, path, axes[axis], ['modes', 'activation']);
-		checkKeys(issues, `${path}.activation`, activation, ['attribute']);
+		checkKeys(issues, `${path}.activation`, activation, ['attribute', 'media']);
 		issues.check(modes.length > 0, `${path}.modes`, `needs at least one mode`);
 		issues.check(new Set(modes).size === modes.length, `${path}.modes`, `lists a mode twice`);
 		for (const mode of modes) checkIdentity(issues, `${path}.modes`, mode);
@@ -151,6 +152,12 @@ function checkAxes(issues: Issues, axes: SystemInput['axes']): void {
 			`"${attribute}" is used by another axis`
 		);
 		attributes.add(attribute);
+		for (const [mode, query] of Object.entries(activation?.media ?? {})) {
+			const queryPath = `${path}.activation.media.${mode}`;
+			issues.check(modes.includes(mode), queryPath, `"${mode}" is not a mode of ${axis}`);
+			const problem = mediaQueryProblem(query);
+			if (problem) issues.add(queryPath, problem);
+		}
 	}
 }
 

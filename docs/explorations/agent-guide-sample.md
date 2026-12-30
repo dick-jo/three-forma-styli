@@ -35,13 +35,13 @@ Components that can be tinted accept: `neu` `pri` `pos` `neg`.
 
 ## Space and size
 
-| Name                        | Positions                                  | For                                |
-| --------------------------- | ------------------------------------------ | ---------------------------------- |
-| `--gap-{p}`                 | `min` 4 · `s` 8 · `l` 16 · `max` 24        | space between things, and padding  |
-| `--sp-{n}`                  | `min` 4 · `1`–`12`, 8px each               | widths, heights, icons; not gaps   |
-| `--sp-ctl-h`, `…-ctl-h-{p}` | `min` 24 · `s` 32 · 40 · `l` 48 · `max` 56 | height of buttons, inputs, selects |
-| `--bdr-{p}`                 | `min` 4 · `s` 8 · `l` 16 · `max` 24        | corner radius                      |
-| `--bdw`                     | 1px                                        | every border                       |
+| Name                        | Positions                                  | For                                                                                          |
+| --------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `--gap-{p}`                 | `min` 4 · `s` 8 · `l` 16 · `max` 24        | flex and grid `gap`; padding                                                                 |
+| `--sp-{n}`                  | `min` 4 · `1`–`12`, 8px each               | widths, heights, icons; not gap or padding                                                   |
+| `--sp-ctl-h`, `…-ctl-h-{p}` | `min` 24 · `s` 32 · 40 · `l` 48 · `max` 56 | shared height for anything that can sit in a row with a button: inputs, selects, tabs, chips |
+| `--bdr-{p}`                 | `min` 4 · `s` 8 · `l` 16 · `max` 24        | corner radius                                                                                |
+| `--bdw`                     | 1px                                        | every border                                                                                 |
 
 ## Text: `class="text--{role}-{size}"`
 

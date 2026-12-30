@@ -39,6 +39,9 @@
 - **Themes:** `defineConfig({ extends: base, system: { colors }, output: { directory: './generated/alice' } })`
   builds another look from the same design system, for several sites on one template. It
   replaces whole entries and must offer exactly the base's names.
+- **Modes by media query:** `activation: { attribute, media: { light: '(prefers-color-scheme: light)' } }`
+  switches a mode without JavaScript while `<html>` names no mode of that axis. A named mode
+  still wins. `tokens.js` exports the queries. Without `media`, generated files are unchanged.
 
 ### Changed
 

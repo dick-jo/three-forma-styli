@@ -9,7 +9,10 @@ import type { ResolvedSystem } from '../resolve/index.js';
 import { tokensFor, type FontStacks } from './tokens.js';
 
 type Shape = {
-	readonly axes: Record<string, { attribute: string; modes: readonly string[] }>;
+	readonly axes: Record<
+		string,
+		{ attribute: string; modes: readonly string[]; media?: Readonly<Record<string, string>> }
+	>;
 	readonly colors: readonly string[];
 	readonly colorGroups: Readonly<Record<string, readonly string[]>>;
 	readonly tokenNames: readonly string[];
@@ -21,7 +24,11 @@ function shape(resolved: ResolvedSystem, stacks: FontStacks): Shape {
 		axes: Object.fromEntries(
 			Object.entries(input.axes).map(([axis, { modes, activation }]) => [
 				axis,
-				{ attribute: activation.attribute, modes },
+				{
+					attribute: activation.attribute,
+					modes,
+					...(activation.media ? { media: activation.media } : {}),
+				},
 			])
 		),
 		colors: Object.keys(input.colors?.tokens ?? {}),
@@ -34,6 +41,13 @@ const json = (value: unknown) => JSON.stringify(value);
 
 function union(values: readonly (string | number)[]): string {
 	return values.length === 0 ? 'never' : values.map((value) => json(value)).join(' | ');
+}
+
+function queriesType(media: Readonly<Record<string, string>>): string {
+	const queries = Object.entries(media).map(
+		([mode, query]) => `readonly ${json(mode)}: ${json(query)}`
+	);
+	return `{ ${queries.join('; ')} }`;
 }
 
 /** ./tokens runtime values. */
@@ -60,8 +74,8 @@ export function emitTokensTypes(resolved: ResolvedSystem, stacks: FontStacks = {
 	];
 	const axesType = Object.entries(axes)
 		.map(
-			([axis, { attribute, modes }]) =>
-				`\treadonly ${json(axis)}: { readonly attribute: ${json(attribute)}; readonly modes: readonly [${modes.map(json).join(', ')}] };`
+			([axis, { attribute, modes, media }]) =>
+				`\treadonly ${json(axis)}: { readonly attribute: ${json(attribute)}; readonly modes: readonly [${modes.map(json).join(', ')}]${media ? `; readonly media: ${queriesType(media)}` : ''} };`
 		)
 		.join('\n');
 	const groupsType = Object.entries(colorGroups)

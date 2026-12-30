@@ -88,6 +88,7 @@ it('any value may differ', () => {
 			s.spacing.ranges.icon = { s: 1, base: 3, l: 4 };
 			s.colors.polarity = 'positive';
 			s.layers.hi = 3;
+			s.axes.size.activation.media.s = '(width < 30rem)';
 			s.fonts.sans = { name: 'Georgia', fallbacks: ['serif'] };
 			s.textRoles.heading.textTransform = 'none';
 			s.textRoles.heading.font = 'mono';
@@ -114,6 +115,11 @@ it.each<[string, (s: any) => void, string[]]>([
 		'the attribute an app sets',
 		(s) => (s.axes.scheme.activation.attribute = 'data-look'),
 		['axes.scheme.activation.attribute: must be data-scheme-mode, as in the config it extends'],
+	],
+	[
+		'the media queries an app can read',
+		(s) => delete s.axes.scheme.activation.media,
+		[`axes.scheme.activation.media.light: ${MISSING}`],
 	],
 	[
 		'shadow directions',

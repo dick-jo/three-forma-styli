@@ -4,7 +4,11 @@ import { axes, colorGroups, colors, cssVar } from './fixtures/everything/expecte
 it('./tokens exposes the real names at runtime', () => {
 	expect(colors).toEqual(['bg', 'ev', 'ink', 'neu', 'pri', 'duo', 'shd']);
 	expect(colorGroups).toEqual({ accents: ['pri', 'duo'] });
-	expect(axes.size).toEqual({ attribute: 'data-size-mode', modes: ['regular', 's', 'l'] });
+	expect(axes.size).toEqual({
+		attribute: 'data-size-mode',
+		modes: ['regular', 's', 'l'],
+		media: { s: '(width < 40rem)', l: '(width >= 120rem)' },
+	});
 	expect(cssVar('clr-pri-a-lo')).toBe('var(--clr-pri-a-lo)');
 });
 

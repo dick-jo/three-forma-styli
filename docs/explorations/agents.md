@@ -22,6 +22,20 @@ each name is for. Today they would read 624 lines of `tokens.css`, which has val
 - A theme (`extends`) has the same names, so it inherits every purpose.
 - Only a new name needs a new line. The build mentions one without a purpose; it never fails.
 
+**Who writes them, and when** (recommended, not ruled): a person, or an agent working with them,
+while designing. The line sits beside the value, is reviewed and is committed. The build only
+arranges these lines into the guide; no AI runs in a build, so the same files always give the
+same output. If a name has no line, the guide says so and nothing is guessed. For example:
+
+```ts
+defineColors({
+	tokens: { bg: oklch(…), ev: oklch(…) },
+	purposes: { ev: 'surfaces raised off the page: cards, menus' }, // field name not ruled
+});
+```
+
+This adds one optional field where the author names things; nothing else in TFS changes.
+
 The same text can also feed Workbench, editor hints and Figma variable descriptions.
 
 **Not proposed:** an MCP server (files already do it), a skill as the main route (often never
