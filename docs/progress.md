@@ -23,6 +23,9 @@ The agreed runbook and where we are. Decisions live in [founder-board.md](./foun
 4. ~~Housekeeping: old branches archived and deleted, dev tools and CI updated.~~ Done.
 5. Publish 0.8.0; deprecate the four `@three-forma-styli/*` packages.
 
+**Capstone (high priority, before publishing):** agents that know a TFS system. Proposal and
+research in [explorations/agents.md](./explorations/agents.md).
+
 **B. As the council pages start:**
 
 6. Figma: the plugin's first real sync, then "as typed" text style twins.
